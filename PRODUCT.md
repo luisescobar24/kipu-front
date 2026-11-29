@@ -1,0 +1,44 @@
+# Kipu
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Personas que investigan oportunidades de contratación pública de equipos, dispositivos e insumos médicos en Perú. El uso comercial por proveedores se desprende de las solicitudes del usuario sobre postores y montos a ofertar; no hay roles ni cuentas de empresas implementados.
+
+## Product Purpose
+
+Encontrar publicaciones recientes de SEACE y revisar antecedentes verificables de ofertas, adjudicaciones y contratos. El usuario confirmó tres vistas: oportunidades, análisis comercial y estado del sistema.
+
+## Operating Context
+
+El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y guardar búsquedas en el navegador. Los avisos existentes enlazan a una publicación mediante `?registro=...`. La aplicación se consulta en escritorio y móvil. El recolector y el enriquecedor trabajan en Windows; la API publicada usa Render, la interfaz GitHub Pages y los datos Supabase.
+
+## Capabilities and Constraints
+
+- Mantener filtros, histórico, exportación, enlaces de avisos y consultas automáticas.
+- Mostrar antecedentes después de enriquecer las publicaciones nuevas, con estados pendientes explícitos.
+- El análisis comercial piloto cubre jeringas hipodérmicas, equipos de infusión y resinas de fotocurado.
+- Los promedios son descriptivos y separan ofertas, adjudicaciones y contratos; requieren especificaciones, unidades y moneda compatibles.
+- Las probabilidades solo se muestran con un modelo validado. El simulador de costos funciona en el navegador.
+- Las visitas a la página solo leen datos. La descarga masiva de documentos permanece desactivada por instrucción del usuario.
+- No sumar publicaciones recientes y procesos históricos como una única cantidad.
+
+## Brand Commitments
+
+Nombre Kipu, interfaz en español y continuidad de su identidad verde petróleo. El usuario solicitó aplicar las skills Emil Kowalski, Impeccable y Taste para mejorar la interfaz existente.
+
+## Evidence on Hand
+
+API y expedientes públicos reales, pruebas automatizadas y comprobaciones de escritorio/móvil en el proyecto backend. No hay testimonios, cifras de desempeño predictivo ni garantías de adjudicación que publicar.
+
+## Product Principles
+
+1. Una observación conserva su fuente y su cobertura.
+2. Las cifras faltantes son desconocidas, no ceros inventados.
+3. La consulta de una oportunidad no inicia búsquedas pesadas.
+4. La información comercial ayuda a investigar y conserva su incertidumbre.

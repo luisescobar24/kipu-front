@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T16:02:57.237272Z",
+  "title": "Design System: Kipu",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cool canvas",
+        "tonalRamp": [
+          "oklch(15.00% 0.0011 197.10)",
+          "oklch(26.43% 0.0021 197.10)",
+          "oklch(37.86% 0.0029 197.10)",
+          "oklch(49.29% 0.0032 197.10)",
+          "oklch(60.71% 0.0030 197.10)",
+          "oklch(72.14% 0.0022 197.10)",
+          "oklch(83.57% 0.0012 197.10)",
+          "oklch(95.00% 0.0003 197.10)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "White paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0119 213.89)",
+          "oklch(26.43% 0.0230 213.89)",
+          "oklch(37.86% 0.0313 213.89)",
+          "oklch(49.29% 0.0346 213.89)",
+          "oklch(60.71% 0.0320 213.89)",
+          "oklch(72.14% 0.0242 213.89)",
+          "oklch(83.57% 0.0133 213.89)",
+          "oklch(95.00% 0.0028 213.89)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted slate",
+        "tonalRamp": [
+          "oklch(15.00% 0.0087 214.61)",
+          "oklch(26.43% 0.0168 214.61)",
+          "oklch(37.86% 0.0229 214.61)",
+          "oklch(49.29% 0.0253 214.61)",
+          "oklch(60.71% 0.0234 214.61)",
+          "oklch(72.14% 0.0177 214.61)",
+          "oklch(83.57% 0.0098 214.61)",
+          "oklch(95.00% 0.0021 214.61)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Soft divider",
+        "tonalRamp": [
+          "oklch(15.00% 0.0033 196.99)",
+          "oklch(26.43% 0.0064 196.99)",
+          "oklch(37.86% 0.0087 196.99)",
+          "oklch(49.29% 0.0097 196.99)",
+          "oklch(60.71% 0.0089 196.99)",
+          "oklch(72.14% 0.0068 196.99)",
+          "oklch(83.57% 0.0037 196.99)",
+          "oklch(95.00% 0.0008 196.99)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Petroleum green",
+        "tonalRamp": [
+          "oklch(15.00% 0.0266 185.35)",
+          "oklch(26.43% 0.0512 185.35)",
+          "oklch(37.86% 0.0698 185.35)",
+          "oklch(49.29% 0.0771 185.35)",
+          "oklch(60.71% 0.0714 185.35)",
+          "oklch(72.14% 0.0540 185.35)",
+          "oklch(83.57% 0.0297 185.35)",
+          "oklch(95.00% 0.0063 185.35)"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Deep petroleum",
+        "tonalRamp": [
+          "oklch(15.00% 0.0233 183.58)",
+          "oklch(26.43% 0.0449 183.58)",
+          "oklch(37.86% 0.0612 183.58)",
+          "oklch(49.29% 0.0676 183.58)",
+          "oklch(60.71% 0.0626 183.58)",
+          "oklch(72.14% 0.0473 183.58)",
+          "oklch(83.57% 0.0261 183.58)",
+          "oklch(95.00% 0.0055 183.58)"
+        ]
+      },
+      "selected": {
+        "role": "primary",
+        "displayName": "Pale green selection",
+        "tonalRamp": [
+          "oklch(15.00% 0.0046 179.46)",
+          "oklch(26.43% 0.0088 179.46)",
+          "oklch(37.86% 0.0120 179.46)",
+          "oklch(49.29% 0.0133 179.46)",
+          "oklch(60.71% 0.0123 179.46)",
+          "oklch(72.14% 0.0093 179.46)",
+          "oklch(83.57% 0.0051 179.46)",
+          "oklch(95.00% 0.0011 179.46)"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Amber state text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0322 72.27)",
+          "oklch(26.43% 0.0620 72.27)",
+          "oklch(37.86% 0.0845 72.27)",
+          "oklch(49.29% 0.0934 72.27)",
+          "oklch(60.71% 0.0864 72.27)",
+          "oklch(72.14% 0.0654 72.27)",
+          "oklch(83.57% 0.0360 72.27)",
+          "oklch(95.00% 0.0076 72.27)"
+        ]
+      },
+      "warning-bg": {
+        "role": "semantic",
+        "displayName": "Amber state wash",
+        "tonalRamp": [
+          "oklch(15.00% 0.0103 83.63)",
+          "oklch(26.43% 0.0199 83.63)",
+          "oklch(37.86% 0.0271 83.63)",
+          "oklch(49.29% 0.0300 83.63)",
+          "oklch(60.71% 0.0278 83.63)",
+          "oklch(72.14% 0.0210 83.63)",
+          "oklch(83.57% 0.0116 83.63)",
+          "oklch(95.00% 0.0025 83.63)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Error red",
+        "tonalRamp": [
+          "oklch(15.00% 0.0491 28.81)",
+          "oklch(26.43% 0.0946 28.81)",
+          "oklch(37.86% 0.1289 28.81)",
+          "oklch(49.29% 0.1425 28.81)",
+          "oklch(60.71% 0.1319 28.81)",
+          "oklch(72.14% 0.0998 28.81)",
+          "oklch(83.57% 0.0550 28.81)",
+          "oklch(95.00% 0.0117 28.81)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus green",
+        "tonalRamp": [
+          "oklch(15.00% 0.0278 187.29)",
+          "oklch(26.43% 0.0536 187.29)",
+          "oklch(37.86% 0.0731 187.29)",
+          "oklch(49.29% 0.0808 187.29)",
+          "oklch(60.71% 0.0748 187.29)",
+          "oklch(72.14% 0.0566 187.29)",
+          "oklch(83.57% 0.0312 187.29)",
+          "oklch(95.00% 0.0066 187.29)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field line",
+        "tonalRamp": [
+          "oklch(15.00% 0.0067 196.78)",
+          "oklch(26.43% 0.0130 196.78)",
+          "oklch(37.86% 0.0177 196.78)",
+          "oklch(49.29% 0.0195 196.78)",
+          "oklch(60.71% 0.0181 196.78)",
+          "oklch(72.14% 0.0137 196.78)",
+          "oklch(83.57% 0.0075 196.78)",
+          "oklch(95.00% 0.0016 196.78)"
+        ]
+      },
+      "control-line": {
+        "role": "neutral",
+        "displayName": "Control line",
+        "tonalRamp": [
+          "oklch(15.00% 0.0071 196.76)",
+          "oklch(26.43% 0.0137 196.76)",
+          "oklch(37.86% 0.0186 196.76)",
+          "oklch(49.29% 0.0206 196.76)",
+          "oklch(60.71% 0.0191 196.76)",
+          "oklch(72.14% 0.0144 196.76)",
+          "oklch(83.57% 0.0079 196.76)",
+          "oklch(95.00% 0.0017 196.76)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Primary hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.0207 183.39)",
+          "oklch(26.43% 0.0398 183.39)",
+          "oklch(37.86% 0.0543 183.39)",
+          "oklch(49.29% 0.0600 183.39)",
+          "oklch(60.71% 0.0555 183.39)",
+          "oklch(72.14% 0.0420 183.39)",
+          "oklch(83.57% 0.0231 183.39)",
+          "oklch(95.00% 0.0049 183.39)"
+        ]
+      },
+      "outline-hover": {
+        "role": "primary",
+        "displayName": "Outline hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.0027 177.32)",
+          "oklch(26.43% 0.0052 177.32)",
+          "oklch(37.86% 0.0071 177.32)",
+          "oklch(49.29% 0.0079 177.32)",
+          "oklch(60.71% 0.0073 177.32)",
+          "oklch(72.14% 0.0055 177.32)",
+          "oklch(83.57% 0.0030 177.32)",
+          "oklch(95.00% 0.0006 177.32)"
+        ]
+      },
+      "control-hover": {
+        "role": "primary",
+        "displayName": "Control hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.0031 179.60)",
+          "oklch(26.43% 0.0059 179.60)",
+          "oklch(37.86% 0.0080 179.60)",
+          "oklch(49.29% 0.0089 179.60)",
+          "oklch(60.71% 0.0082 179.60)",
+          "oklch(72.14% 0.0062 179.60)",
+          "oklch(83.57% 0.0034 179.60)",
+          "oklch(95.00% 0.0007 179.60)"
+        ]
+      },
+      "link-hover": {
+        "role": "primary",
+        "displayName": "Link hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.0194 180.43)",
+          "oklch(26.43% 0.0373 180.43)",
+          "oklch(37.86% 0.0509 180.43)",
+          "oklch(49.29% 0.0562 180.43)",
+          "oklch(60.71% 0.0520 180.43)",
+          "oklch(72.14% 0.0394 180.43)",
+          "oklch(83.57% 0.0217 180.43)",
+          "oklch(95.00% 0.0046 180.43)"
+        ]
+      },
+      "match-ink": {
+        "role": "semantic",
+        "displayName": "Match ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0253 170.01)",
+          "oklch(26.43% 0.0487 170.01)",
+          "oklch(37.86% 0.0664 170.01)",
+          "oklch(49.29% 0.0734 170.01)",
+          "oklch(60.71% 0.0679 170.01)",
+          "oklch(72.14% 0.0514 170.01)",
+          "oklch(83.57% 0.0283 170.01)",
+          "oklch(95.00% 0.0060 170.01)"
+        ]
+      },
+      "neutral-bg": {
+        "role": "neutral",
+        "displayName": "Neutral badge background",
+        "tonalRamp": [
+          "oklch(15.00% 0.0015 214.33)",
+          "oklch(26.43% 0.0030 214.33)",
+          "oklch(37.86% 0.0041 214.33)",
+          "oklch(49.29% 0.0045 214.33)",
+          "oklch(60.71% 0.0042 214.33)",
+          "oklch(72.14% 0.0031 214.33)",
+          "oklch(83.57% 0.0017 214.33)",
+          "oklch(95.00% 0.0004 214.33)"
+        ]
+      },
+      "neutral-ink": {
+        "role": "neutral",
+        "displayName": "Neutral badge ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0093 217.07)",
+          "oklch(26.43% 0.0180 217.07)",
+          "oklch(37.86% 0.0245 217.07)",
+          "oklch(49.29% 0.0271 217.07)",
+          "oklch(60.71% 0.0251 217.07)",
+          "oklch(72.14% 0.0190 217.07)",
+          "oklch(83.57% 0.0105 217.07)",
+          "oklch(95.00% 0.0022 217.07)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Page headline",
+        "purpose": "Main page heading, compact variant at 600px."
+      },
+      "headline-compact": {
+        "displayName": "Compact page headline",
+        "purpose": "Phone page h1."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Main h2 across the workspace."
+      },
+      "item-title": {
+        "displayName": "Item title",
+        "purpose": "Card h3; local price headings use a smaller observed size."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Desktop base; paragraphs are limited to 75ch."
+      },
+      "body-compact": {
+        "displayName": "Compact body",
+        "purpose": "Phone base body size."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Filter labels; button and navigation weights are distinct."
+      },
+      "button": {
+        "displayName": "Button label",
+        "purpose": "Shared text button treatment."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Dates, entity names, source and coverage details."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Compact annotations and badge-adjacent information."
+      },
+      "dashboard-number": {
+        "displayName": "Dashboard figure",
+        "purpose": "Commercial metric strip, using tabular figures."
+      },
+      "input": {
+        "displayName": "Field input",
+        "purpose": "Regular-weight input text inside the labeled filter fields."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 18px 90px #102f3440",
+        "purpose": "Native modal sheet, above a #18333891 backdrop."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 28px #173d3726",
+        "purpose": "Fixed status feedback near the bottom center."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Button press transform; source custom property --ease-out."
+      },
+      {
+        "name": "control-color",
+        "value": "160ms ease",
+        "purpose": "Button and route-link color/background transitions."
+      },
+      {
+        "name": "button-press",
+        "value": "120ms cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Active scale(.98) on buttons when not focus-visible."
+      },
+      {
+        "name": "loading-spinner",
+        "value": ".75s linear infinite",
+        "purpose": "Source spinner rotation while loading."
+      },
+      {
+        "name": "reduced-motion",
+        "value": ".01ms",
+        "purpose": "Reduced-motion preference removes animations and reduces transition duration."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compressed-desktop",
+        "value": "1180px"
+      },
+      {
+        "name": "sidebar-date-stack-min",
+        "value": "901px"
+      },
+      {
+        "name": "stacked-workspace",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main search action, with the existing deep petroleum fill and press response.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg>Buscar oportunidades</button>",
+      "css": ".ds-button-primary{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--accent-strong,#10574f);color:var(--paper,#ffffff)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-primary:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-primary:disabled{opacity:.55;cursor:wait}.ds-button-primary:active:not(:focus-visible){transform:scale(.98)}@media(hover:hover) and (pointer:fine){.ds-button-primary:hover{background:#0c4942}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary refresh, export and pagination controls.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M6 7a7 7 0 0 1 12-2l2 2M4 17l2 2a7 7 0 0 0 12-2\"/></svg>Actualizar análisis</button>",
+      "css": ".ds-button-outline{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--paper,#ffffff);color:var(--ink,#163137);border-color:#b9cccc}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-outline:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-outline:disabled{opacity:.55;cursor:wait}.ds-button-outline:active:not(:focus-visible){transform:scale(.98)}@media(hover:hover) and (pointer:fine){.ds-button-outline:hover{background:#eef5f3}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+    },
+    {
+      "name": "Subtle button",
+      "kind": "button",
+      "refersTo": "button-subtle",
+      "description": "Low-emphasis saved-search action; the source has no special hover fill.",
+      "html": "<button class=\"ds-button-subtle\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>Guardar búsqueda</button>",
+      "css": ".ds-button-subtle{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:transparent;color:var(--muted,#52666b)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-subtle:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-subtle:disabled{opacity:.55;cursor:wait}.ds-button-subtle:active:not(:focus-visible){transform:scale(.98)}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+    },
+    {
+      "name": "Labeled search field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Filter search input with a visible label, inline SVG and shared focus treatment.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-search\">Producto o palabra clave</label><div class=\"ds-search-field\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg><input id=\"ds-search\" type=\"search\" placeholder=\"Ej. tomógrafo, jeringa…\" autocomplete=\"off\"></div>",
+      "css": ".ds-field-label{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:block;font-size:.875rem;line-height:1.55;font-weight:550;color:var(--ink,#163137);margin:15px 0 7px}.ds-search-field{position:relative}.ds-search-field .ds-icon{position:absolute;left:11px;top:13px;width:17px;height:17px;color:var(--muted,#52666b);pointer-events:none}.ds-search-field input{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;width:100%;min-width:0;min-height:44px;padding:9px 11px 9px 35px;border:1px solid #bacccc;border-radius:7px;background:var(--paper,#ffffff);color:var(--ink,#163137);font-size:.875rem;line-height:1.55;caret-color:var(--accent,#176b63)}.ds-search-field input::placeholder{color:#64777b;opacity:1}.ds-search-field input:focus-visible{outline:3px solid #277d76;outline-offset:3px}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Three named routes with a pale green current destination, retained on compact screens.",
+      "html": "<nav class=\"ds-main-nav\" aria-label=\"Principal\"><a class=\"ds-route-link\" href=\"#/oportunidades\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg><span>Oportunidades</span></a><a class=\"ds-route-link\" aria-current=\"page\" href=\"#/dashboard\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4v16h16M8 16v-4m5 4V8m5 8v-6\"/></svg><span>Análisis comercial</span></a><a class=\"ds-route-link\" href=\"#/estado\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h4l3-8 4 16 3-8h4\"/></svg><span>Estado del sistema</span></a></nav>",
+      "css": ".ds-main-nav{display:flex;justify-content:center;gap:8px}.ds-route-link{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:flex;gap:9px;align-items:center;padding:11px 14px;min-height:46px;border-radius:8px;color:var(--muted,#52666b);text-decoration:none;font-size:.875rem;font-weight:600;line-height:1.55;transition:background-color 160ms ease,color 160ms ease}.ds-route-link[aria-current=\"page\"]{background:var(--selected,#e6f2ef);color:var(--accent-strong,#10574f)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-route-link:focus-visible{outline:3px solid #277d76;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-route-link:hover{background:#eaf2f0;color:var(--accent-strong,#10574f)}}@media(max-width:1180px){.ds-route-link{padding-inline:10px;font-size:.8125rem}}@media(max-width:900px){.ds-main-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-block:8px}.ds-route-link{justify-content:center;text-align:center;padding:10px 6px;min-height:48px}}@media(max-width:600px){.ds-route-link{flex-direction:column;gap:5px;font-size:.8125rem;line-height:1.3;min-height:62px}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+    },
+    {
+      "name": "State badges",
+      "kind": "chip",
+      "refersTo": "badge-match",
+      "description": "Static medical-match, review and neutral labels; these badges do not act as filters.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-match\">Coincidencia médica</span><span class=\"ds-badge ds-review\">Por revisar</span><span class=\"ds-badge ds-neutral\">Sin lectura registrada</span></div>",
+      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:8px}.ds-badge{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;width:fit-content;border-radius:5px;padding:4px 8px;font-size:.75rem;font-weight:550;line-height:1.45}.ds-match{background:var(--selected,#e6f2ef);color:#185b48}.ds-review{background:var(--warning-bg,#fff4df);color:var(--warning,#82581a)}.ds-neutral{background:#edf1f2;color:#4c6167}"
+    },
+    {
+      "name": "Data panel",
+      "kind": "card",
+      "refersTo": "data-panel",
+      "description": "Flat dashboard container with the shared outline, radius and internal list divisions.",
+      "html": "<section class=\"ds-data-panel\"><h2>Familias del análisis</h2><ul class=\"ds-family-list\"><li><strong>Equipos de infusión</strong></li><li><strong>Jeringas hipodérmicas</strong></li><li><strong>Resinas de fotocurado</strong></li></ul><p class=\"ds-quiet\">Una convocatoria nueva incorpora sus antecedentes al terminar la lectura del expediente.</p></section>",
+      "css": ".ds-data-panel{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;min-width:0;background:var(--paper,#ffffff);color:var(--ink,#163137);border:1px solid var(--line,#dce5e5);border-radius:var(--radius,14px);padding:24px;font-size:1rem;line-height:1.55}.ds-data-panel h2{margin:0 0 20px;font-size:1.25rem;line-height:1.35;font-weight:650;letter-spacing:-.015em}.ds-family-list{margin:0;padding:0;list-style:none}.ds-family-list li{padding:14px 0;border-bottom:1px solid var(--line,#dce5e5)}.ds-family-list li:first-child{padding-top:0}.ds-family-list li:last-child{border:0}.ds-family-list strong{display:block}.ds-quiet{max-width:75ch;margin:20px 0 0;color:var(--muted,#52666b);font-size:.875rem;line-height:1.65}@media(max-width:900px){.ds-family-list{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.ds-family-list li{padding:0;border:0}}@media(max-width:600px){.ds-family-list{grid-template-columns:1fr;gap:16px}.ds-data-panel{padding:20px 16px;font-size:.9375rem}}"
+    },
+    {
+      "name": "Record-opening link",
+      "kind": "button",
+      "refersTo": "record-link",
+      "description": "The existing left-aligned button treatment for opening a procurement record.",
+      "html": "<button class=\"ds-record-link\" type=\"button\">LP-SM-6-2026-HRL-C-1</button>",
+      "css": ".ds-record-link{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:block;min-height:44px;padding:8px 0;border:0;background:none;color:var(--accent-strong,#10574f);font-size:.9375rem;font-weight:650;line-height:1.5;text-align:left;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere;cursor:pointer}.ds-record-link:focus-visible{outline:3px solid #277d76;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-record-link:hover{color:#073f37}}.ds-record-link:disabled{opacity:.55;cursor:wait}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kipu · Operate",
+    "overview": "Kipu is a working interface for reading procurement records in Spanish. Its established petroleum green identity, cool light canvas and white panels support repeated searching, comparison and source checking. Compact headings and visible labels keep the content ahead of decoration.\n\nThe implemented system uses one system sans family, tabular figures and restrained outlines. Desktop and mobile keep the same named destinations and controls; grids change to preserve useful reading width. This record describes the shipped implementation in `src/ui/theme.css`, with local detail conventions from `src/intelligence.css`, rather than proposing a new identity. `PRODUCT.md` supplies the Kipu name, Spanish interface and continuity of green; `docs/SUPERFICIES.md` records the confirmed Operate direction.",
+    "keyCharacteristics": [
+      "Petroleum green identifies actions, selected destinations and record links.",
+      "White working surfaces sit on a cool neutral canvas with thin boundaries.",
+      "A compact system sans hierarchy supports long record names and tabular data.",
+      "Responsive layouts retain visible navigation labels and explicit state text."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Use the pale green fill with deep petroleum text to identify the current navigation destination; retain the visible destination label and `aria-current=\"page\"`.",
+        "section": "colors"
+      },
+      {
+        "name": "The State Text Rule",
+        "body": "Keep a written state beside a colored badge or status dot; color alone does not explain a record's coverage or operational condition.",
+        "section": "colors"
+      },
+      {
+        "name": "The Comparable Numbers Rule",
+        "body": "Use `font-variant-numeric: tabular-nums` for metrics, amounts and service facts so changing values retain stable alignment.",
+        "section": "typography"
+      },
+      {
+        "name": "The Overlay Depth Rule",
+        "body": "Preserve flat data panels; use the implemented shadows for dialogs and toasts that sit above the workspace.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** preserve the Kipu name, Spanish interface and petroleum green identity.",
+      "**Do** use the existing shell, shared panel radius, thin boundaries and spacing steps for new workspace surfaces.",
+      "**Do** keep visible labels, written coverage states, keyboard focus and source context beside records and numbers.",
+      "**Do** use tabular figures for comparable amounts, counts and service facts.",
+      "**Do** follow the observed breakpoint behavior and retain useful table scrolling where the implementation preserves column relationships.",
+      "**Do** keep control motion brief and honor reduced-motion preference."
+    ],
+    "donts": [
+      "**Don't** infer an interactive chip from the static status-badge styling.",
+      "**Don't** apply the overlay shadows to ordinary data panels.",
+      "**Don't** substitute green or amber alone for a written state.",
+      "**Don't** promote local legacy detail styles or decorative uppercase captions into reusable global type roles."
+    ]
+  }
+}

@@ -1,5 +1,13 @@
 # Kipu Front
 
+## Tres vistas de trabajo
+
+- `#/oportunidades`: buscador, filtros, histórico y detalle de convocatorias.
+- `#/dashboard`: procesos relacionados, proveedores observados y referencias de precio por producto, unidad y moneda.
+- `#/estado`: actividad del recolector, cola de enriquecimiento y últimas lecturas por objeto.
+
+Las rutas hash admiten abrir y recargar directamente en GitHub Pages. Los enlaces existentes `?registro=...` siguen funcionando. Al abrir una convocatoria nueva, la ficha consulta sus antecedentes almacenados mientras estén pendientes; al llegar el análisis conserva los costos y el margen que se hayan escrito en el simulador. Estas lecturas no crean trabajos ni envían correos.
+
 Propietario del proyecto: **luisescobar24**. Repositorios: [frontend](https://github.com/luisescobar24/kipu-front) y [backend](https://github.com/luisescobar24/kipu-back). Página: <https://luisescobar24.github.io/kipu-front/>. API en Render: <https://kipu-back.onrender.com>. El workflow de Pages debe terminar correctamente para publicar cada actualización de la interfaz y su configuración.
 
 Página de consulta de oportunidades médicas de SEACE. TypeScript estricto + Vite, HTML semántico y CSS adaptable a escritorio y móvil. Consulta el proyecto separado `C:\Users\luise\Desktop\Kipu Back` por API HTTP.
@@ -79,7 +87,11 @@ Nginx sirve solo archivos estáticos como usuario sin privilegios, puerto 8080. 
 - `src/api.ts`: conexión, cancelación, límites de espera y errores de API.
 - `src/types.ts`: contrato explícito de respuesta.
 - `src/format.ts`: fechas de Perú, importes, seguridad de enlaces y búsquedas locales.
-- `src/styles.css` y `readability.css`: diseño adaptable y ajustes de lectura.
+- `src/ui/theme.css`: tokens de color, tipografía, estados y composición adaptable.
+- `src/application/`: navegación y ciclo de consultas de cada vista.
+- `src/domain/`: cálculos puros de cobertura.
+- `src/views/`: shell, paneles y actualización del expediente.
+- `PRODUCT.md` y `docs/SUPERFICIES.md`: contexto confirmado y contrato de las tres vistas.
 - `tests/`: reglas de presentación; `e2e/`: flujos en navegador con fixtures exclusivas de pruebas.
 - `.github/`: CI, despliegue y plantilla de revisión.
 

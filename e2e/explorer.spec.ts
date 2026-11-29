@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { intelligence } from './fixtures/intelligence';
+import { commercialOverview, intelligenceStatus } from './fixtures/dashboard';
 
 const record = {
   id: 'test-record', dataset: 'recientes', entity: 'HOSPITAL DE PRUEBA',
@@ -15,11 +17,73 @@ test.beforeEach(async ({ page }) => {
     let body: unknown;
     if (url.pathname.endsWith('/metadata')) body = { dictionary: { version: 'test', categorias: [{ id: 'jeringas', nombre: 'Jeringas', grupo: 'insumos', revision: false }], nota: 'Coincidencias textuales' }, years: [2026], objects: ['Bien'], coverage: {}, notes: [] };
     else if (url.pathname.endsWith('/collector/status')) body = { worker_online: false, runtime: {}, objects: {}, interval_seconds: 300, mode: 'consulta_periodica', note: '' };
+    else if (url.pathname.endsWith('/intelligence/overview')) body = commercialOverview;
+    else if (url.pathname.endsWith('/intelligence/status')) body = intelligenceStatus;
     else if (url.pathname.endsWith('/summary')) body = { total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, entities: 1, medical: 1, review: 0, amounts: [], top_entities: [{ entity: record.entity, total: 1 }], series: [{ label: '2026-11', total: 1 }], dataset: 'recientes', unit: 'publicaciones' };
     else if (url.pathname.endsWith('/records/test-record')) body = record;
+    else if (url.pathname.endsWith('/records/test-record/intelligence')) body = { status: 'not_enriched', process: null };
     else body = { items: url.searchParams.get('q') === 'no-existe' ? [] : [record], total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, page: 1, page_size: 20, unit: 'publicaciones' };
     return route.fulfill({ json: body });
   });
+});
+
+test('separa las tres vistas, permite recargar su ruta y conserva los filtros', async ({ page }) => {
+  await page.goto('/#/dashboard');
+  await expect(page.getByRole('heading', { name: 'Análisis comercial', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Expedientes con antecedentes', exact: true })).toBeVisible();
+  await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Estado del sistema', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Cola de enriquecimiento', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Estado del sistema', exact: true })).toBeVisible();
+  await expect(page.getByText('Validación pendiente', { exact: true })).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Oportunidades', exact: true }).click();
+  await page.getByLabel('Producto o palabra clave').fill('jeringa');
+  await page.getByRole('button', { name: 'Buscar oportunidades' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Análisis comercial', exact: true }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Oportunidades', exact: true }).click();
+  await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringa');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('incorpora los antecedentes que terminan después de abrir una convocatoria nueva', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+  await page.route('**/api/v1/records/test-record/intelligence', route => {
+    reads++;
+    return route.fulfill({ json: reads === 1 ? { status: 'pending', process: { ...intelligence.process, dossier: null, analysis: null, enrichment_status: 'pending' } } : intelligence });
+  });
+  await page.goto('/?registro=test-record');
+  await expect(page.getByText('Expediente pendiente de lectura en SEACE.', { exact: false })).toBeVisible();
+  await page.clock.fastForward(15000);
+  await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.clock.fastForward(45000);
+  expect(reads).toBe(2);
+});
+
+test('conserva costos privados y secciones abiertas al actualizar el análisis', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+  const writes: string[] = [];
+  page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()); });
+  await page.route('**/api/v1/records/test-record/intelligence', route => {
+    reads++;
+    const result = structuredClone(intelligence);
+    result.process!.analysis_stale = reads === 1;
+    return route.fulfill({ json: result });
+  });
+  await page.goto('/?registro=test-record');
+  await page.getByText('Simular mi precio mínimo', { exact: true }).click();
+  await page.getByLabel('Costo total de mi oferta', { exact: true }).fill('800');
+  await page.getByLabel('Margen sobre ventas (%)', { exact: true }).fill('20');
+  await page.getByLabel('Uso la misma moneda y tratamiento de impuestos para costos y precio.').check();
+  await page.getByRole('button', { name: 'Calcular precio mínimo' }).click();
+  await page.clock.fastForward(15000);
+  await expect.poll(() => reads).toBe(2);
+  await expect(page.getByLabel('Costo total de mi oferta', { exact: true })).toHaveValue('800');
+  await expect(page.locator('#offer-output')).toContainText('1000.00');
+  expect(writes).toEqual([]);
 });
 
 test('búsqueda, detalle, contenido externo seguro y guardado', async ({ page }) => {
@@ -46,7 +110,7 @@ test('búsqueda, detalle, contenido externo seguro y guardado', async ({ page })
 
 test('informa errores de conexión y fechas invertidas', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#search-results')).toBeVisible();
   if (await page.locator('#filters-toggle').isVisible()) await page.locator('#filters-toggle').click();
   await page.getByLabel('Desde', { exact: true }).fill('2026-12-01');
   await page.getByLabel('Hasta', { exact: true }).fill('2026-11-01');
@@ -64,6 +128,43 @@ test('abre el enlace que llegaría por correo', async ({ page }) => {
   await expect(page.getByRole('heading', { name: record.nomenclature })).toBeVisible();
 });
 
+test('muestra antecedentes comprobables y calcula costos solo en el navegador', async ({ page }, testInfo) => {
+  const writes: string[] = [];
+  page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()); });
+  await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({ json: intelligence }));
+  await page.goto('/?registro=test-record');
+  await expect(page.getByRole('heading', { name: 'Expediente y antecedentes' })).toBeVisible();
+  await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Muestra limitada: menos de tres procesos.')).toBeVisible();
+  await expect(page.locator('.price-reference')).toContainText('Promedio unitario:');
+  await expect(page.locator('.price-reference')).toContainText('Referencia para la cantidad actual según el promedio:');
+  await expect(page.locator('.price-reference')).toContainText('Mediana unitaria:');
+  await page.getByText('Datos e información disponible', { exact: true }).click();
+  await expect(page.getByText('Sin enlace público', { exact: true })).toBeVisible();
+  await page.getByText('Ítems, ofertas y resultado de compra', { exact: true }).click();
+  await expect(page.locator('.intelligence-view img')).toHaveCount(0);
+  await expect(page.getByText('La cobertura del listado de postores es incompleta o no está disponible.')).toBeVisible();
+  await page.getByText('Simular mi precio mínimo', { exact: true }).click();
+  await page.getByLabel('Costo total de mi oferta', { exact: true }).fill('800');
+  await page.getByLabel('Margen sobre ventas (%)', { exact: true }).fill('20');
+  await page.getByLabel('Uso la misma moneda y tratamiento de impuestos para costos y precio.').check();
+  await page.getByRole('button', { name: 'Calcular precio mínimo' }).click();
+  await expect(page.locator('#offer-output')).toContainText('1000.00');
+  expect(writes).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.locator('#dialog').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('intelligence.png'), fullPage: true });
+});
+
+test('conserva el detalle cuando el análisis falla y descarta respuestas tras cerrar', async ({ page }) => {
+  await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({ status: 503, json: { detail: 'No disponible' } }));
+  await page.goto('/?registro=test-record');
+  await expect(page.getByRole('heading', { name: record.nomenclature })).toBeVisible();
+  await expect(page.getByText('El análisis histórico no está disponible en este momento.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+});
+
 test('renueva los resultados con los filtros y retoma al volver a la pestaña', async ({ page }) => {
   await page.clock.install();
   let name = record.nomenclature;
@@ -75,7 +176,7 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
     return route.fulfill({ json: { items: [{ ...record, nomenclature: name }], total: 1, page: 1, page_size: 20, unit: 'publicaciones' } });
   });
   await page.goto('/');
-  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#search-results')).toBeVisible();
   await page.getByLabel('Producto o palabra clave').fill('jeringas');
   await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
   await expect.poll(() => query).toBe('jeringas');
@@ -83,7 +184,7 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
   await page.clock.fastForward(61000);
   await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
-  await expect(page.locator('#data-sync')).toContainText('Actualización automática cada minuto');
+  await expect(page.locator('#data-sync')).toContainText('Actualización automática cada 15 segundos');
   await expect(page.locator('#loading')).toBeHidden();
   const before = requests;
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }));
@@ -101,12 +202,34 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
 test('conserva los resultados cuando falla una actualización automática', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
-  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#search-results')).toBeVisible();
   await page.route('**/api/v1/records?**', route => route.abort());
   await page.clock.fastForward(61000);
   await expect(page.locator('#data-sync')).toContainText('Conservamos los resultados');
-  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#search-results')).toBeVisible();
   await expect(page.getByRole('button', { name: record.nomenclature, exact: true })).toBeVisible();
   await expect(page.locator('#error-state')).toBeHidden();
   await expect(page.locator('#loading')).toBeHidden();
+});
+
+test('una consulta lenta del estado no retrasa las nuevas oportunidades', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.locator('#search-results')).toBeVisible();
+  let releaseStatus!: () => void;
+  const statusGate = new Promise<void>(resolve => { releaseStatus = resolve; });
+  let statusRequested = false;
+  await page.route('**/api/v1/collector/status', async route => {
+    statusRequested = true;
+    await statusGate;
+    await route.fulfill({ json: { worker_online: false, runtime: {}, objects: {}, interval_seconds: 60, mode: '', note: '' } });
+  });
+  await page.route('**/api/v1/records?**', route => route.fulfill({ json: {
+    items: [{ ...record, nomenclature: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO' }], total: 1, page: 1, page_size: 20, unit: 'publicaciones',
+  } }));
+  try {
+    await page.clock.fastForward(15001);
+    await expect.poll(() => statusRequested).toBe(true);
+    await expect(page.getByRole('button', { name: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO', exact: true })).toBeVisible();
+  } finally { releaseStatus(); }
 });
