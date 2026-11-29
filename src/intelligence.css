@@ -1,0 +1,33 @@
+.intelligence-view { margin-top: 30px; border-top: 1px solid var(--line, #deded9); padding-top: 22px; }
+.intelligence-view h3 { margin-top: 0; }
+.intelligence-view h4 { margin: 16px 0 10px; font-size: 1rem; }
+.intelligence-view h5 { font-size: .9rem; margin: 0 0 8px; }
+.intelligence-section { border-top: 1px solid #e7e7e1; padding: 16px 0; }
+.intelligence-section summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
+.intelligence-section p { line-height: 1.55; }
+.intelligence-item { margin-top: 12px; padding: 12px 16px; background: #f8f8f4; border-radius: 8px; overflow-wrap: anywhere; }
+.intelligence-item p { margin: 6px 0; }
+.coverage-list, .process-timeline, .supplier-ranking, .award-list, .comparable-list, .evidence-list { list-style: none; padding: 0; }
+.intelligence-view .coverage-list { display: block; }
+.coverage-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
+.process-timeline li { display: grid; gap: 5px; margin-bottom: 14px; border-left: 2px solid #c4a56b; padding-left: 14px; }
+.process-timeline span, .comparable-list span, .evidence-list span, .intelligence-party span, .award-list li > span { display: block; font-size: .85rem; color: #64655f; }
+.supplier-ranking li { display: flex; gap: 12px; border-bottom: 1px solid #e7e7e1; padding: 12px 0; }
+.supplier-ranking strong, .supplier-ranking .quiet, .intelligence-table td strong, .intelligence-table td span { display: block; }
+.supplier-ranking p { margin: 6px 0; font-size: .85rem; }
+.supplier-position { background: #eee7d8; color: #5d481b; border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; flex-shrink: 0; }
+.intelligence-view .table-scroll { overflow-x: auto; max-width: 100%; }
+.intelligence-table { min-width: 490px; display: table; width: 100%; }
+.intelligence-table thead { position: static; width: auto; height: auto; clip: auto; display: table-header-group; }
+.intelligence-table tbody { display: table-row-group; }
+.intelligence-table tr { display: table-row; padding: 0; }
+.intelligence-table td, .intelligence-table th { display: table-cell; padding: 12px; font-size: .875rem; }
+.award-list li, .comparable-list li, .evidence-list li { margin: 12px 0; overflow-wrap: anywhere; }
+.price-reference { border-top: 1px solid var(--line); padding: 16px 0 0; margin: 16px 0; }
+.sample-note { color: #76581f; font-size: .85rem; }
+.offer-simulator { display: grid; gap: 10px; }
+.offer-simulator input[type=number] { min-width: 0; width: 100%; height: 42px; padding: 8px 12px; border: 1px solid #cfd9cf; background: white; color: inherit; }
+.offer-simulator .cost-basis { display: flex; align-items: flex-start; gap: 8px; font-weight: normal; line-height: 1.5; }
+.offer-simulator input[type=checkbox] { width: 16px; flex-shrink: 0; margin-top: 3px; }
+.offer-simulator output { display: block; font-weight: 600; line-height: 1.5; }
+@media (max-width: 600px) { .intelligence-item { padding: 10px; } .coverage-list .badge { font-size: .7rem; } }

@@ -1,3 +1,5 @@
+import type { Price } from './intelligence';
+
 export type Dataset = 'recientes' | 'historico';
 export interface Filters {
   dataset: Dataset; q: string; entity: string; year: string; object: string;
@@ -26,7 +28,27 @@ export interface Metadata {
 }
 export interface CollectorStatus {
   worker_online: boolean;
-  runtime: { heartbeat?: string; next_run?: string; running?: boolean };
+  runtime: { heartbeat?: string; next_run?: string; running?: boolean; last_finished?: string; last_cycle_seconds?: number; last_cycle_ok?: boolean };
   objects: Record<string, { ultima_exitosa?: string; ultimo_error?: string; desde_revisado?: string; hasta_revisado?: string; periodo_sin_recuperar?: { desde: string; hasta: string } }>;
   interval_seconds: number; mode: string; note: string;
+}
+
+export interface IntelligenceStatus {
+  processes: number; enriched: number; complete_bidder_lists: number;
+  jobs: Record<string, number>; database_bytes: number; database_limit_bytes?: number;
+  runtime: { enabled?: boolean; running?: boolean; heartbeat?: string; last_error?: string | null };
+  probabilities: { status: string; reason?: string };
+}
+
+export interface CommercialOverview {
+  generated_at: string; scope: string;
+  counts: { processes: number; suppliers: number; price_references: number };
+  families: { family: string; processes: number; complete_bidder_lists: number }[];
+  recent_processes: { process_id: string; record_id: string | null; nomenclature: string; entity: string;
+    description: string; year: number | null; published_at: string | null; observed_at: string | null;
+    suppliers_ranked: number; price_references: number | null; enrichment_status: string; analysis_ready: boolean }[];
+  suppliers: { id: string; name: string; ruc: string | null; consortium: boolean;
+    bid_processes: number; award_processes: number; contract_processes: number }[];
+  price_references: { process_id: string; record_id: string | null; nomenclature: string;
+    item_key: string; description: string; price: Price }[];
 }

@@ -1,0 +1,6 @@
+export function el<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (!found) throw new Error(`Falta el elemento ${selector}`);
+  return found;
+}
+

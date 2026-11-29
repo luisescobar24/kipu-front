@@ -1,25 +1,18 @@
-import './styles.css';
-import './readability.css';
+import './ui/theme.css';
+import './intelligence.css';
+import { renderShell } from './views/shell';
+import { el } from './ui/dom';
+import { icon } from './ui/icons';
+import { watchIntelligence } from './application/intelligence-watch';
+import { updateIntelligenceView } from './views/intelligence-view';
+import { routeFromHash } from './application/navigation';
+import type { AppRoute } from './application/navigation';
+import { dashboardController } from './application/dashboard-controller';
+import { renderCommercial, renderOperations } from './views/dashboards';
+import type { IntelligenceResponse } from './intelligence';
 import { API_BASE, api, configurationError, downloadCsv } from './api';
 import { DEFAULT_FILTERS, dateTime, escapeHtml as e, money, number, queryParams, readSaved, safeSource, validateDates } from './format';
-import type { CollectorStatus, Filters, Metadata, Page, Procurement, Summary } from './types';
-
-const icons: Record<string, string> = {
-  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
-  arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
-  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
-  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-  close: '<path d="m6 6 12 12M6 18 18 6"/>',
-  refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-2l2 2M4 17l2 2a7 7 0 0 0 12-2"/>',
-  external: '<path d="M14 3h7v7m0-7L11 13M10 3H3v18h18v-7"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
-};
-const icon = (name: string) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
-function el<T extends HTMLElement = HTMLElement>(selector: string): T {
-  const found = document.querySelector<T>(selector);
-  if (!found) throw new Error(`Falta el elemento ${selector}`);
-  return found;
-}
+import type { CollectorStatus, CommercialOverview, Filters, IntelligenceStatus, Metadata, Page, Procurement, Summary } from './types';
 
 let filters: Filters = { ...DEFAULT_FILTERS };
 let metadata: Metadata | null = null;
@@ -29,57 +22,10 @@ let refreshInProgress = false;
 let statusInProgress = false;
 let pollInProgress = false;
 let lastDataRead: string | null = null;
+let detailRequest: AbortController | null = null;
 let toastTimer: ReturnType<typeof setTimeout>;
 
-el('#app').innerHTML = `
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="./" aria-label="Kipu, inicio"><span class="brand-mark">k<span></span></span><span>kipu<span class="brand-caption">Inteligencia para conectar</span></span></a>
-    <nav aria-label="Principal"><a class="nav-active" href="#resultados">Explorar oportunidades</a><button id="saved-open" class="nav-button">${icon('bookmark')} Mis búsquedas</button><button id="help-open" class="nav-button">Cómo funciona <span aria-hidden="true">↗</span></button></nav>
-  </div></header>
-  <main>
-    <section class="hero"><div class="shell hero-inner"><div>
-      <p class="eyebrow"><span class="tiny-line"></span> CONTRATACIONES PÚBLICAS · PERÚ</p>
-      <h1>La información correcta.<br><em>Tu próxima oportunidad.</em></h1>
-      <p class="hero-copy">Encuentra convocatorias de equipos, dispositivos e insumos médicos.<br class="desktop-only"> Explora, identifica coincidencias y revisa cada oportunidad en SEACE.</p>
-    </div><div class="hero-aside"><span class="hero-symbol" aria-hidden="true">↗</span><div class="hero-note"><span class="status-dot"></span> Una mirada a las compras públicas<span>Datos abiertos. Decisiones informadas.</span></div></div></div></section>
-    <div class="shell workspace">
-      <div class="section-bar"><div class="tabs" role="group" aria-label="Conjunto de datos"><button class="tab active" data-dataset="recientes" aria-pressed="true">Convocatorias recientes</button><button class="tab" data-dataset="historico" aria-pressed="false">Explorar histórico</button></div><button id="coverage-open" class="status-link"><span id="worker-dot" class="status-dot neutral"></span><span id="worker-label">Consultando estado</span> <span aria-hidden="true">↗</span></button></div>
-      <div class="workspace-grid">
-        <aside class="filter-panel"><form id="filters"><div class="panel-heading"><h2>Afina tu búsqueda</h2><button type="reset" class="text-button">Limpiar</button></div>
-          <label for="q">Producto o palabra clave</label><div class="search-input">${icon('search')}<input id="q" name="q" type="search" maxlength="200" placeholder="Ej. tomógrafo, jeringa…" autocomplete="off"></div>
-          <button type="button" id="filters-toggle" class="advanced-toggle" aria-expanded="false">Más filtros <span aria-hidden="true">＋</span></button>
-          <label for="entity">Entidad convocante</label><input id="entity" name="entity" maxlength="200" placeholder="Nombre de la entidad">
-          <div class="field-pair"><div><label for="year">Año de convocatoria</label><select id="year" name="year"><option value="">Todos los años</option></select></div></div>
-          <label for="object">Objeto de contratación</label><select id="object" name="object"><option value="">Todos los objetos</option><option>Bien</option><option>Servicio</option><option>Obra</option><option>Consultoría de Obra</option></select>
-          <label for="medical">Tipo de coincidencia</label><select id="medical" name="medical"><option value="match">Coincidencia médica</option><option value="review">Por revisar</option><option value="all">Todas las publicaciones</option></select>
-          <label for="category">Categoría del producto</label><select id="category" name="category"><option value="">Todas las categorías</option></select>
-          <fieldset class="date-fields"><legend>Fecha de publicación</legend><div><label for="date_from">Desde</label><input id="date_from" name="date_from" type="date"></div><div><label for="date_to">Hasta</label><input id="date_to" name="date_to" type="date"></div></fieldset>
-          <p id="filter-error" class="field-error" role="alert" hidden></p><button class="button primary full" type="submit">${icon('search')} Buscar oportunidades</button>
-          <button class="button subtle full" id="save-search" type="button">${icon('bookmark')} Guardar búsqueda</button>
-        </form><div class="filter-footnote"><span class="mini-label">UN DATO ÚTIL</span><p>Las palabras clave ayudan a encontrar coincidencias. Revisa el detalle para confirmar que el producto corresponde a tu empresa.</p></div></aside>
-        <div class="content-column" id="resultados" tabindex="-1">
-          <div class="content-heading"><div><p class="eyebrow dark">EXPLORA CON CRITERIO</p><h2 id="dataset-title">Oportunidades recientes</h2></div><button id="refresh" class="button outline small">${icon('refresh')} Actualizar</button></div>
-          <p id="dataset-note" class="context-note">Publicaciones detectadas en el buscador de SEACE. Su vigencia se confirma en la fuente oficial.</p>
-          <p id="data-sync" class="context-note" role="status" hidden></p>
-          <div id="error-state" class="error-state" role="alert" hidden></div>
-          <div id="loading" class="loading" role="status"><span class="spinner"></span><span>Consultando oportunidades…<br><span class="quiet">El primer acceso puede tardar cerca de un minuto.</span></span></div>
-          <div id="dashboard" hidden>
-            <section class="metrics" aria-label="Resumen de la selección" id="metrics"></section>
-            <div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3><span class="mini-label">SELECCIÓN ACTUAL</span></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades con más publicaciones</h3></div><ol id="top-entities"></ol></section></div>
-            <section class="card results-card" aria-labelledby="results-title"><div class="results-toolbar"><div><h3 id="results-title">Convocatorias encontradas</h3><p id="results-count"></p></div><div class="result-actions"><label class="sr-only" for="sort">Ordenar resultados</label><select id="sort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option></select><button id="export" class="button outline small">${icon('download')} Exportar CSV</button></div></div>
-              <div class="table-scroll"><table><caption class="sr-only">Resultados de la búsqueda de contrataciones públicas</caption><thead><tr><th>Convocatoria / entidad</th><th>Producto o servicio</th><th>Publicación</th><th>Monto informado</th><th><span class="sr-only">Ver detalle</span></th></tr></thead><tbody id="records"></tbody></table></div>
-              <div id="empty" class="empty-state" hidden><span class="empty-symbol">${icon('search')}</span><h3>No encontramos coincidencias</h3><p>Prueba otra palabra, amplía las fechas o selecciona todos los tipos de coincidencia.</p></div>
-              <div class="pagination"><span id="page-info"></span><div><button id="previous" class="button outline small" aria-label="Página anterior">← Anterior</button><button id="next" class="button outline small" aria-label="Página siguiente">Siguiente →</button></div></div>
-            </section>
-          </div>
-          <div class="email-strip"><span class="email-icon">${icon('mail')}</span><div><h3>Las oportunidades también pueden llegar a tu correo</h3><p>Avisos de nuevas coincidencias médicas del diccionario, con un enlace al detalle.</p></div><button id="alerts-info" class="text-button">Ver cómo funciona ↗</button></div>
-        </div>
-      </div>
-      <footer><span class="footer-brand">kipu<span>Una conexión con nuevas oportunidades.</span></span><p>Fuente: SEACE / OECE · Datos públicos de Perú<br>Las coincidencias no sustituyen la revisión de la convocatoria oficial.</p><button id="footer-coverage" class="text-button">Fuentes y cobertura ↗</button></footer>
-    </div>
-  </main>
-  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="mini-label">KIPU · OBSERVATORIO</span><button id="dialog-close" class="icon-button" aria-label="Cerrar">${icon('close')}</button></div><div id="dialog-body"></div></dialog>
-  <div id="toast" class="toast" role="status" hidden></div>`;
+el('#app').innerHTML = renderShell();
 
 function toast(message: string) {
   el('#toast').textContent = message; el('#toast').hidden = false;
@@ -91,6 +37,7 @@ function showDialog(html: string) {
   if (!dialog.open) dialog.showModal();
 }
 el('#dialog-close').onclick = () => el<HTMLDialogElement>('#dialog').close();
+el<HTMLDialogElement>('#dialog').addEventListener('close', () => detailRequest?.abort());
 el<HTMLDialogElement>('#dialog').addEventListener('click', event => { if (event.target === event.currentTarget) el<HTMLDialogElement>('#dialog').close(); });
 
 function renderSummary(summary: Summary) {
@@ -128,17 +75,17 @@ async function refresh(background = false) {
   const signal = activeRequest.signal;
   refreshInProgress = true;
   if (!background) {
-    el('#error-state').hidden = true; el('#loading').hidden = false; el('#dashboard').hidden = true;
+    el('#error-state').hidden = true; el('#loading').hidden = false; el('#search-results').hidden = true;
     el<HTMLButtonElement>('#refresh').disabled = true;
   }
   try {
     const params = queryParams(filters);
     const [page, summary] = await Promise.all([api<Page>(`/api/v1/records?${params}`, signal), api<Summary>(`/api/v1/summary?${params}`, signal)]);
     if (signal.aborted) return;
-    renderSummary(summary); renderPage(page); el('#dashboard').hidden = false;
+    renderSummary(summary); renderPage(page); el('#search-results').hidden = false;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
-    el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset === 'recientes' && filters.page === 1 ? ' · Actualización automática cada minuto.' : ''}`;
+    el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset === 'recientes' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
     el('#data-sync').hidden = false;
   } catch (error) {
     if (signal.aborted) return;
@@ -190,7 +137,7 @@ el<HTMLFormElement>('#filters').onsubmit = event => {
 el('#filters-toggle').onclick = () => {
   const expanded = el('.filter-panel').classList.toggle('show-advanced');
   el('#filters-toggle').setAttribute('aria-expanded', String(expanded));
-  el('#filters-toggle').innerHTML = `${expanded ? 'Menos filtros' : 'Más filtros'} <span aria-hidden="true">${expanded ? '−' : '＋'}</span>`;
+  el('#filters-toggle').innerHTML = `${expanded ? 'Menos filtros' : 'Más filtros'} ${icon('chevron')}`;
 };
 el<HTMLFormElement>('#filters').onreset = () => { filters = { ...DEFAULT_FILTERS, dataset: filters.dataset, object: filters.dataset === 'historico' ? 'Bien' : '' }; setTimeout(() => { syncForm(); void refresh(); }, 0); };
 document.querySelectorAll<HTMLButtonElement>('[data-dataset]').forEach(button => { button.onclick = () => {
@@ -209,14 +156,44 @@ el('#export').onclick = async () => {
 };
 
 async function openRecord(ident: string) {
+  detailRequest?.abort();
+  const active = new AbortController();
+  detailRequest = active;
   showDialog('<h2 id="dialog-title">Detalle de la convocatoria</h2><p class="quiet">Cargando información…</p>');
   try {
-    const record = await api<Procurement>(`/api/v1/records/${encodeURIComponent(ident)}`);
+    const record = await api<Procurement>(`/api/v1/records/${encodeURIComponent(ident)}`, active.signal);
+    if (active.signal.aborted) return;
     const share = new URL(location.href); share.search = ''; share.hash = ''; share.searchParams.set('registro', record.id);
     showDialog(`<span class="badge ${record.medical_mask ? 'match' : 'review'}">${record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica'}</span><h2 id="dialog-title">${e(record.nomenclature)}</h2><p class="detail-entity">${e(record.entity)}</p><p class="detail-description">${e(record.description)}</p><dl class="detail-grid"><div><dt>Publicado en SEACE</dt><dd>${e(dateTime(record.published_at))}</dd></div><div><dt>Monto informado</dt><dd>${e(money(record.amount, record.currency))}</dd></div><div><dt>Objeto · año de convocatoria</dt><dd>${e(record.object)} · ${record.year || 'Sin año'}</dd></div><div><dt>Conjunto de datos</dt><dd>${record.dataset === 'historico' ? 'Proceso consolidado histórico' : 'Publicación reciente'}</dd></div></dl><h3>Palabras y categorías identificadas</h3><div class="keywords">${record.evidence.length ? record.evidence.map(item => `<span>${e(item)}</span>`).join('') : '<p class="quiet">Sin coincidencias en el diccionario.</p>'}</div><div class="detail-note">Confirma las especificaciones y el cronograma en SEACE. Si el portal abre el buscador, usa la nomenclatura <strong>${e(record.nomenclature)}</strong> para ubicar el procedimiento.</div><div class="dialog-actions"><a class="button primary" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><button class="button outline" id="copy-record">Copiar enlace</button><button class="text-button" id="copy-name">Copiar nomenclatura</button></div>`);
     el('#copy-record').onclick = () => void copy(share.href);
     el('#copy-name').onclick = () => void copy(record.nomenclature);
-  } catch (error) { showDialog(`<h2 id="dialog-title">No se pudo abrir el detalle</h2><p>${e(error instanceof Error ? error.message : 'Intenta nuevamente.')}</p>`); }
+    const section = document.createElement('section');
+    section.className = 'intelligence-view';
+    section.setAttribute('aria-label', 'Expediente y análisis histórico');
+    section.innerHTML = '<h3>Histórico y análisis comercial</h3><p class="quiet" role="status">Consultando el expediente almacenado…</p>';
+    el('#dialog-body').append(section);
+    void loadIntelligence(record.id, section, active.signal);
+  } catch (error) { if (!active.signal.aborted) showDialog(`<h2 id="dialog-title">No se pudo abrir el detalle</h2><p>${e(error instanceof Error ? error.message : 'Intenta nuevamente.')}</p>`); }
+}
+function loadIntelligence(ident: string, section: HTMLElement, signal: AbortSignal) {
+  let received = false;
+  watchIntelligence({
+    signal, visible: () => !document.hidden && section.isConnected,
+    load: async activeSignal => {
+      const result = await api<IntelligenceResponse>(`/api/v1/records/${encodeURIComponent(ident)}/intelligence`, activeSignal);
+      if (!['available', 'pending', 'not_enriched'].includes(result.status)) throw new Error('Respuesta de análisis no reconocida.');
+      return result;
+    },
+    onResult: result => { if (section.isConnected) { received = true; updateIntelligenceView(section, result); } },
+    onError: () => {
+      if (!section.isConnected) return;
+      if (!received) section.innerHTML = '<h3>Histórico y análisis comercial</h3><p class="quiet">El análisis histórico no está disponible en este momento. Puedes consultar el detalle de la convocatoria en SEACE.</p>';
+      else if (!section.querySelector('[data-intelligence-retry]')) {
+        const notice = document.createElement('p'); notice.className = 'quiet'; notice.dataset.intelligenceRetry = '';
+        notice.textContent = 'Actualización pendiente. Se conservan los antecedentes de la última lectura.'; section.append(notice);
+      }
+    },
+  });
 }
 async function copy(value: string) {
   try { await navigator.clipboard.writeText(value); toast('Copiado al portapapeles.'); }
@@ -236,7 +213,7 @@ el('#save-search').onclick = () => {
 el('#saved-open').onclick = () => {
   const saved = readSaved();
   showDialog(`<h2 id="dialog-title">Mis búsquedas</h2><p class="quiet">Hasta cinco búsquedas guardadas en este navegador. Los avisos por correo se configuran por separado.</p><div class="saved-list">${saved.length ? saved.map((item, index) => `<div><button class="saved-search" data-saved="${index}"><strong>${e(item.q || item.entity || 'Todas las oportunidades')}</strong><span>${item.dataset === 'recientes' ? 'Recientes' : 'Histórico'} · ${e(item.year || 'Todos los años')} · ${item.medical === 'match' ? 'Coincidencia médica' : item.medical === 'review' ? 'Por revisar' : 'Todas'}</span></button><button class="text-button" data-delete="${index}" aria-label="Eliminar búsqueda ${index + 1}">Eliminar</button></div>`).join('') : '<div class="empty-state"><h3>Aquí aparecerán tus búsquedas</h3><p>Elige tus filtros y pulsa «Guardar búsqueda».</p></div>'}</div>`);
-  document.querySelectorAll<HTMLButtonElement>('[data-saved]').forEach(button => { button.onclick = () => { filters = { ...DEFAULT_FILTERS, ...saved[Number(button.dataset.saved)] }; syncForm(); el<HTMLDialogElement>('#dialog').close(); void refresh(); }; });
+  document.querySelectorAll<HTMLButtonElement>('[data-saved]').forEach(button => { button.onclick = () => { filters = { ...DEFAULT_FILTERS, ...saved[Number(button.dataset.saved)] }; syncForm(); el<HTMLDialogElement>('#dialog').close(); if (currentRoute !== 'opportunities') location.hash = '#/oportunidades'; else void refresh(); }; });
   document.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach(button => { button.onclick = () => { try { localStorage.setItem('kipu.saved.v1', JSON.stringify(saved.filter((_, i) => i !== Number(button.dataset.delete)))); el('#saved-open').click(); } catch { toast('No se pudo eliminar.'); } }; });
 };
 const alertsInfo = () => showDialog(`<h2 id="dialog-title">Alertas de nuevas convocatorias</h2><p>Kipu avisa a los destinatarios registrados cuando detecta una nueva convocatoria con «Coincidencia médica», aunque la publicación se haya recuperado con demora.</p><ol class="steps"><li><strong>Coincidencia médica.</strong><span>Se utiliza el diccionario y el criterio de la lista principal. Las publicaciones que quedan únicamente «por revisar» no generan correos.</span></li><li><strong>Recibe el aviso.</strong><span>El correo incluye la entidad, la descripción, las coincidencias del diccionario, las horas de publicación y detección, y un enlace al detalle.</span></li><li><strong>Revisa la oportunidad.</strong><span>Confirma las especificaciones y los plazos en SEACE antes de participar.</span></li></ol><div class="detail-note">Todos los destinatarios reciben las mismas alertas. No se aplican filtros por empresa ni palabras clave individuales. TI administra las altas y bajas. Los avisos no caducan por antigüedad y no se duplican por volver a revisar la misma publicación. Se intenta revisar cada minuto; las respuestas o restricciones de SEACE y la entrega de correo pueden causar demoras. El histórico y la base inicial no generan avisos.</div>`);
@@ -256,10 +233,12 @@ async function loadStatus() {
   } catch { el('#worker-label').textContent = 'Estado no disponible'; el('#worker-dot').className = 'status-dot neutral'; }
   finally { statusInProgress = false; }
 }
-function coverageDialog() {
+async function coverageDialog() {
+  if (!metadata) { try { metadata = await api<Metadata>('/api/v1/metadata'); } catch { /* Preserve explicit unavailable coverage. */ } }
+  if (!lastStatus) await loadStatus();
   const history = metadata?.coverage.historico;
   const recent = metadata?.coverage.recientes;
-  showDialog(`<h2 id="dialog-title">Fuentes y cobertura</h2><h3>Convocatorias recientes</h3><p>${e(recent?.note || 'Todavía no hay una cobertura reciente registrada en esta instalación.')}</p><div class="coverage-list">${lastStatus ? Object.entries(lastStatus.objects).map(([object, state]) => `<div><strong>${e(object)}</strong><span>Última lectura correcta: ${e(dateTime(state.ultima_exitosa))}</span><span>Período revisado: ${e(state.desde_revisado || '—')} a ${e(state.hasta_revisado || '—')}</span>${state.ultimo_error ? `<p class="field-error">${e(state.ultimo_error)}</p>` : ''}${state.periodo_sin_recuperar ? `<p class="field-error">Período sin recuperar: ${e(state.periodo_sin_recuperar.desde)} a ${e(state.periodo_sin_recuperar.hasta)}</p>` : ''}</div>`).join('') : '<p class="quiet">Estado del recolector no disponible.</p>'}</div><h3>Histórico de procesos consolidados</h3><p>${history ? `${number(history.imported || 0)} filas procesadas en la última importación. ${history.complete ? 'Importación completa del archivo de origen.' : 'Importación parcial; el conteo no representa todo el archivo de origen.'}` : 'Aún no se ha importado el histórico en esta instalación.'}</p>${history?.cutoff ? `<p>Corte de la fuente: ${e(dateTime(history.cutoff))}</p>` : ''}<p>${e(history?.note || '')}</p><div class="detail-note">No sumar los conteos del histórico y los recientes. La detección periódica puede tener demoras o interrupciones; publicar no significa que el proceso siga abierto.</div><div class="dialog-actions"><a class="button outline" href="https://www.gob.pe/oece" target="_blank" rel="noopener noreferrer">OECE ${icon('external')}</a><a class="text-button" href="https://contratacionesabiertas.oece.gob.pe/descargas" target="_blank" rel="noopener noreferrer">Datos abiertos oficiales ↗</a></div>`);
+  showDialog(`<h2 id="dialog-title">Fuentes y cobertura</h2><h3>Convocatorias recientes</h3><p>${e(recent?.note || 'Todavía no hay una cobertura reciente registrada en esta instalación.')}</p><div class="coverage-list">${lastStatus ? Object.entries(lastStatus.objects).map(([object, state]) => `<div><strong>${e(object)}</strong><span>Última lectura correcta: ${e(dateTime(state.ultima_exitosa))}</span><span>Período revisado: ${e(state.desde_revisado || '—')} a ${e(state.hasta_revisado || '—')}</span>${state.ultimo_error ? `<p class="field-error">${e(state.ultimo_error)}</p>` : ''}${state.periodo_sin_recuperar ? `<p class="field-error">Período sin recuperar: ${e(state.periodo_sin_recuperar.desde)} a ${e(state.periodo_sin_recuperar.hasta)}</p>` : ''}</div>`).join('') : '<p class="quiet">Estado del recolector no disponible.</p>'}</div><h3>Histórico de procesos consolidados</h3><p>${history ? `${number(history.imported || 0)} filas procesadas en la última importación. ${history.complete ? 'Importación completa del archivo de origen.' : 'Importación parcial; el conteo no representa todo el archivo de origen.'}` : 'Aún no se ha importado el histórico en esta instalación.'}</p>${history?.cutoff ? `<p>Corte de la fuente: ${e(dateTime(history.cutoff))}</p>` : ''}<p>${e(history?.note || '')}</p><div class="detail-note">No sumar los conteos del histórico y los recientes. La detección periódica puede tener demoras o interrupciones; publicar no significa que el proceso siga abierto.</div><div class="dialog-actions"><a class="button outline" href="https://www.gob.pe/oece" target="_blank" rel="noopener noreferrer">OECE ${icon('external')}</a><a class="text-button" href="https://contratacionesabiertas.oece.gob.pe/descargas" target="_blank" rel="noopener noreferrer">Datos abiertos oficiales ${icon('external')}</a></div>`);
 }
 el('#coverage-open').onclick = coverageDialog;
 el('#footer-coverage').onclick = coverageDialog;
@@ -280,13 +259,43 @@ async function init() {
   const ident = new URLSearchParams(location.search).get('registro');
   if (ident && /^[a-zA-Z0-9_:-]{1,100}$/.test(ident)) await openRecord(ident);
 }
-void init();
+let currentRoute: AppRoute = routeFromHash(location.hash) ?? 'opportunities';
+let searchStarted = false;
+const commercial = dashboardController({ root: el('#commercial-view'),
+  load: signal => api<CommercialOverview>('/api/v1/intelligence/overview', signal),
+  render: renderCommercial, onOpen: ident => { void openRecord(ident); } });
+const operations = dashboardController({ root: el('#operations-view'),
+  load: async signal => {
+    const [collector, intelligence] = await Promise.all([
+      api<CollectorStatus>('/api/v1/collector/status', signal), api<IntelligenceStatus>('/api/v1/intelligence/status', signal),
+    ]);
+    return { collector, intelligence };
+  }, render: renderOperations, onOpen: ident => { void openRecord(ident); } });
+
+function activateRoute(route: AppRoute, focus = false) {
+  currentRoute = route;
+  const views = { opportunities: '#explorer-view', commercial: '#commercial-view', operations: '#operations-view' };
+  for (const [key, selector] of Object.entries(views)) el(selector).hidden = key !== route;
+  document.querySelectorAll<HTMLAnchorElement>('[data-route]').forEach(link => {
+    if (link.dataset.route === route) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  });
+  commercial.stop(); operations.stop();
+  if (route === 'commercial') commercial.start();
+  if (route === 'operations') operations.start();
+  if (route === 'opportunities' && !searchStarted) { searchStarted = true; void init(); }
+  if (focus) {
+    el<HTMLDialogElement>('#dialog').close();
+    el(views[route]).querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  }
+  document.title = `${route === 'opportunities' ? 'Oportunidades' : route === 'commercial' ? 'Análisis comercial' : 'Estado del sistema'} · Kipu`;
+}
+activateRoute(currentRoute);
+window.addEventListener('hashchange', () => { const route = routeFromHash(location.hash); if (route) activateRoute(route, true); });
 async function pollUpdates() {
-  if (document.hidden || configurationError() || pollInProgress) return;
+  if (currentRoute !== 'opportunities' || document.hidden || configurationError() || pollInProgress) return;
   pollInProgress = true;
   try {
-    await loadStatus();
-    if (!document.hidden) await refresh(true);
+    await Promise.allSettled([loadStatus(), refresh(true)]);
   } finally { pollInProgress = false; }
 }
 setInterval(() => { void pollUpdates(); }, 15000);
