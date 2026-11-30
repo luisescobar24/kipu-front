@@ -143,6 +143,8 @@ tr:last-child td { border-bottom: 0; }
 .record-link { display: block; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent-strong); font-size: inherit; font-weight: 650; line-height: 1.5; text-align: left; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
 .entity-name, .object-label { display: block; color: var(--muted); font-size: .75rem; line-height: 1.6; margin-top: 7px; }
 .description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
+.antecedent-status { color: var(--muted); font-size: .8125rem; line-height: 1.55; margin-top: 12px; }
+.antecedent-link { display: block; min-height: 44px; padding: 8px 0; font-size: .8125rem; text-align: left; }
 .badge { display: inline-flex; align-items: center; width: fit-content; border-radius: 5px; padding: 4px 8px; font-size: .75rem; font-weight: 550; line-height: 1.45; }
 .match { background: var(--selected); color: #185b48; }
 .review { background: var(--warning-bg); color: var(--warning); }
