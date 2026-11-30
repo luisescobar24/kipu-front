@@ -240,6 +240,8 @@ The opportunities workspace uses a 252px filter column and a flexible result col
 
 The body has a 320px minimum width. The operations table has a 670px minimum width inside its scroll container; the detail intelligence table uses 490px. These table exceptions preserve column relationships instead of compressing cells beyond their content.
 
+Supplier product evidence stays inside native disclosures under each company. Summaries have a 44px minimum target; evidence rows wrap within the dialog and retain the existing text/link hierarchy, with `.875rem` supporting text. Item disclosures can show the catalog code, unknown equipment compatibility and scoped technical excerpts. These are local detail conventions; they introduce no new global tokens or animated state.
+
 ## Elevation & Depth
 
 The working surface is flat: panels, metric bands and tables are separated by background changes and thin divider lines, without resting card shadows. Elevation is reserved for overlays already implemented by the app.

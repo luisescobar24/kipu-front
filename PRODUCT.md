@@ -22,9 +22,10 @@ El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y gua
 
 - Mantener filtros, histórico, exportación, enlaces de avisos y consultas automáticas.
 - Mostrar antecedentes después de enriquecer las publicaciones nuevas, con estados pendientes explícitos.
-- El análisis comercial piloto cubre jeringas hipodérmicas, equipos de infusión y resinas de fotocurado.
+- El análisis comercial piloto cubre jeringas hipodérmicas, jeringas perfusoras, equipos de infusión y resinas de fotocurado. Las empresas requieren coincidencias del producto, no solo de su familia.
 - Los promedios son descriptivos y separan ofertas, adjudicaciones y contratos; requieren especificaciones, unidades y moneda compatibles.
 - Las probabilidades solo se muestran con un modelo validado. El simulador de costos funciona en el navegador.
+- Una descripción idéntica de jeringa perfusora con otro CUBSO puede mostrarse por separado como antecedente por verificar. No alimenta precios ni probabilidades hasta verificar su equivalencia.
 - Las visitas a la página solo leen datos. La descarga masiva de documentos permanece desactivada por instrucción del usuario.
 - No sumar publicaciones recientes y procesos históricos como una única cantidad.
 

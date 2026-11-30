@@ -46,7 +46,7 @@ export interface CommercialOverview {
   families: { family: string; processes: number; complete_bidder_lists: number }[];
   recent_processes: { process_id: string; record_id: string | null; nomenclature: string; entity: string;
     description: string; year: number | null; published_at: string | null; observed_at: string | null;
-    suppliers_ranked: number; price_references: number | null; enrichment_status: string; analysis_ready: boolean }[];
+    suppliers_ranked: number; suppliers_to_review?: number; price_references: number | null; enrichment_status: string; analysis_ready: boolean }[];
   suppliers: { id: string; name: string; ruc: string | null; consortium: boolean;
     bid_processes: number; award_processes: number; contract_processes: number }[];
   price_references: { process_id: string; record_id: string | null; nomenclature: string;

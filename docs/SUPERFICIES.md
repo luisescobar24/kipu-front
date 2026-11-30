@@ -35,3 +35,9 @@ No hubo seed ni ronda de comps: se trata de una extensión delimitada del sistem
 | `#/estado` | Recolector, enriquecimiento, cola y cobertura |
 
 Las rutas usan hash para funcionar al abrir o recargar en GitHub Pages. Los enlaces existentes `?registro=...` siguen abriendo la ficha.
+
+## Antecedentes del producto
+
+La ficha separa los procesos de la misma familia de las empresas con coincidencias del producto. Cada empresa permite desplegar convocatorias e ítems de respaldo, criterios coincidentes y características pendientes. La falta de compatibilidad con el equipo permanece explícita. Los estados distinguen comparación pendiente, cobertura fuera del alcance, historial de producto insuficiente y productos comparables sin proveedores observables. El despliegue usa los `details` nativos existentes y conserva su navegación con teclado y su foco.
+
+Los catálogos en conflicto tienen una lista aparte y sin numeración, «Antecedentes por verificar». La fuente muestra ambos CUBSO y la advertencia de equivalencia pendiente. Estos casos no se presentan como coincidencias confirmadas ni reciben probabilidades o referencias de precio.

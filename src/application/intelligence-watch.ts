@@ -23,7 +23,7 @@ export function watchIntelligence(options: IntelligenceWatch): void {
       const result = await options.load(signal);
       if (signal.aborted) return;
       options.onResult(result);
-      if (result.status !== 'available' || !result.process?.analysis || result.process.analysis_stale) schedule();
+      if (result.status !== 'available' || !result.process?.analysis || result.process.analysis_stale || result.process.analysis.candidate_policy !== 'matching_product_v1') schedule();
     } catch {
       if (!signal.aborted) { options.onError(); schedule(); }
     }

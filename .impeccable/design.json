@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T16:02:57.237272Z",
+  "generatedAt": "2026-11-30T03:03:00.979885+00:00",
   "title": "Design System: Kipu",
   "extensions": {
     "colorMeta": {
@@ -480,7 +480,8 @@
       "Petroleum green identifies actions, selected destinations and record links.",
       "White working surfaces sit on a cool neutral canvas with thin boundaries.",
       "A compact system sans hierarchy supports long record names and tabular data.",
-      "Responsive layouts retain visible navigation labels and explicit state text."
+      "Responsive layouts retain visible navigation labels and explicit state text.",
+      "Supplier product evidence uses native disclosures inside the dossier, with 44px summaries, wrapped source rows and .875rem supporting text. Catalog identifiers, scoped technical excerpts and unknown compatibility stay beside the relevant item."
     ],
     "rules": [
       {
