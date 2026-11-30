@@ -206,6 +206,11 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
   await page.getByLabel('Producto o palabra clave').fill('jeringas');
   await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
   await expect.poll(() => query).toBe('jeringas');
+  // The request observer runs before both responses have rendered. Finish the manual
+  // refresh before advancing virtual time; otherwise the background guard skips it.
+  await expect(page.locator('#loading')).toBeHidden();
+  await expect(page.locator('#search-results')).toBeVisible();
+  await expect(page.locator('#results-count')).toContainText('jeringas');
   name = 'LP-NUEVA-LECTURA';
   await page.clock.fastForward(61000);
   await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
