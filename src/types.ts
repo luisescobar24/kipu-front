@@ -12,7 +12,12 @@ export interface Procurement {
   currency: string; medical_mask: number; review_mask: number; evidence: string[];
   source_url: string; source_id: string | null; version: string; first_seen: string | null;
 }
-export interface Page { items: Procurement[]; total: number; page: number; page_size: number; unit: string; }
+export interface AntecedentSummary {
+  state: 'unlinked' | 'pending' | 'reading' | 'retry' | 'analyzing' | 'outside_scope' | 'available' | 'review' | 'researching' | 'related' | 'insufficient';
+  suppliers: number; suppliers_to_review: number; price_references: number; related_processes: number;
+  updating: boolean; observed_at: string | null;
+}
+export interface Page { items: Procurement[]; total: number; page: number; page_size: number; unit: string; antecedents?: Record<string,AntecedentSummary>; }
 export interface Summary {
   total: number; entities: number; medical: number; review: number;
   first_publication: string | null; last_publication: string | null;

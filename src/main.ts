@@ -1,6 +1,7 @@
 import './ui/theme.css';
 import './intelligence.css';
 import { renderShell } from './views/shell';
+import { renderOpportunityRow } from './views/opportunity-row';
 import { el } from './ui/dom';
 import { icon } from './ui/icons';
 import { watchIntelligence } from './application/intelligence-watch';
@@ -55,14 +56,14 @@ function renderSummary(summary: Summary) {
 function renderPage(page: Page) {
   currentPage = page;
   el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Filtros seleccionados'}`;
-  el('#records').innerHTML = page.items.map(record => `<tr><td><button class="record-link" data-record="${e(record.id)}">${e(record.nomenclature)}</button><span class="entity-name">${e(record.entity)}</span><span class="object-label">${e(record.object)} · ${record.year || 'Año no definido'}</span></td><td><p class="description">${e(record.description)}</p><span class="badge ${record.medical_mask ? 'match' : record.review_mask ? 'review' : 'neutral'}">${record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica'}</span></td><td class="date-cell">${e(dateTime(record.published_at))}</td><td class="amount-cell">${e(money(record.amount, record.currency))}<span>${record.amount ? e(record.currency) : 'Dato de la fuente'}</span></td><td><button class="detail-button" data-record="${e(record.id)}" aria-label="Ver detalle de ${e(record.nomenclature)}">${icon('arrow')}</button></td></tr>`).join('');
+  el('#records').innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
   el('#empty').hidden = page.total !== 0;
   const totalPages = Math.max(Math.ceil(page.total / page.page_size), 1);
   el('#page-info').textContent = page.total ? `${number((page.page - 1) * page.page_size + 1)}–${number(Math.min(page.page * page.page_size, page.total))} de ${number(page.total)}` : '0 resultados';
   el<HTMLButtonElement>('#previous').disabled = page.page <= 1;
   el<HTMLButtonElement>('#next').disabled = page.page >= totalPages || page.page >= 10000;
   el<HTMLButtonElement>('#export').disabled = !page.total;
-  el('#records').querySelectorAll<HTMLButtonElement>('[data-record]').forEach(button => { button.onclick = () => void openRecord(button.dataset.record!); });
+  el('#records').querySelectorAll<HTMLButtonElement>('[data-record]').forEach(button => { button.onclick = () => void openRecord(button.dataset.record!,button.dataset.antecedents==='true'); });
 }
 async function refresh(background = false) {
   if (background && (refreshInProgress || !currentPage || filters.dataset !== 'recientes' || filters.page !== 1 || el<HTMLDialogElement>('#dialog').open)) return;
@@ -155,7 +156,7 @@ el('#export').onclick = async () => {
   finally { button.disabled = !currentPage?.total; }
 };
 
-async function openRecord(ident: string) {
+async function openRecord(ident: string,focusAntecedents=false) {
   detailRequest?.abort();
   const active = new AbortController();
   detailRequest = active;
@@ -172,6 +173,11 @@ async function openRecord(ident: string) {
     section.setAttribute('aria-label', 'Expediente y análisis histórico');
     section.innerHTML = '<h3>Histórico y análisis comercial</h3><p class="quiet" role="status">Consultando el expediente almacenado…</p>';
     el('#dialog-body').append(section);
+    if(focusAntecedents) {
+      section.tabIndex=-1;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:'start'});
+    }
     void loadIntelligence(record.id, section, active.signal);
   } catch (error) { if (!active.signal.aborted) showDialog(`<h2 id="dialog-title">No se pudo abrir el detalle</h2><p>${e(error instanceof Error ? error.message : 'Intenta nuevamente.')}</p>`); }
 }

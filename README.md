@@ -101,4 +101,6 @@ Limitaciones: las búsquedas guardadas pertenecen a este navegador, sin cuenta n
 
 Una convocatoria nueva conserva su primera comparación mientras el trabajador busca una muestra de antecedentes del producto en SEACE. La ficha informa si esa búsqueda está en cola, en curso, en reintento o leyendo expedientes. Consulta los datos guardados cada 15 segundos mientras quede trabajo pendiente, aunque ya exista un análisis; al cerrar cancela las consultas y conserva los costos locales durante las actualizaciones. La búsqueda histórica automática se origina en el recolector y el enriquecedor, nunca en una visita a la web.
 
+Las filas de oportunidades muestran su estado de antecedentes y un botón para abrir directamente esa sección. Los resultados confirmados, las empresas por verificar, las lecturas pendientes y los productos sin análisis comercial se identifican por separado. El listado usa el resumen `antecedents` de su respuesta paginada; no realiza una consulta individual de expediente por cada fila.
+
 Documentación técnica de referencia: [Vite / GitHub Pages](https://vite.dev/guide/static-deploy#github-pages), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages). Auditoría de dependencias: [DEPENDENCIAS.md](docs/DEPENDENCIAS.md). Validación realizada: [VALIDACION.md](docs/VALIDACION.md).

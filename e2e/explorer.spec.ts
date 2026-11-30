@@ -55,6 +55,28 @@ test('permite revisar por qué una empresa tiene antecedentes del producto', asy
   await expect(page.locator('.supplier-proofs a')).toHaveAttribute('href',/registro=old-record/);
 });
 
+test('muestra el estado de antecedentes en recientes y permite abrirlos directamente',async({page})=>{
+  await page.clock.install();
+  let ready=false,detailReads=0;
+  await page.route('**/api/v1/records?**',route=>route.fulfill({json:{items:[record],total:1,page:1,page_size:20,unit:'publicaciones',
+    antecedents:{'test-record':{state:ready ? 'available':'pending',suppliers:ready ? 1:0,suppliers_to_review:0,
+      price_references:0,related_processes:0,updating:!ready,observed_at:null}}}}));
+  await page.route('**/api/v1/records/test-record/intelligence',route=>{detailReads++;return route.fulfill({json:intelligence});});
+  await page.goto('/');
+  await expect(page.locator('.antecedent-status')).toHaveText('Antecedentes en cola');
+  expect(detailReads).toBe(0);
+  ready=true;
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.clock.fastForward(15001);
+  await expect(page.locator('.antecedent-status')).toHaveText('1 empresa con antecedentes');
+  const button=page.getByRole('button',{name:`Revisar antecedentes de ${record.nomenclature}`,exact:true});
+  await button.focus(); await button.press('Enter');
+  await expect(page.getByRole('heading',{name:'Expediente y antecedentes',exact:true})).toBeInViewport();
+  expect(await page.locator('.intelligence-view').evaluate(el=>el===document.activeElement)).toBe(true);
+  expect(detailReads).toBe(1);
+  expect(await button.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+});
+
 test('muestra un extracto técnico verificable sin interpretar su contenido como HTML', async ({ page }) => {
   const sample=structuredClone(intelligence);
   const item=sample.process!.dossier!.items[0];
