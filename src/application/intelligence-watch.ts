@@ -23,7 +23,9 @@ export function watchIntelligence(options: IntelligenceWatch): void {
       const result = await options.load(signal);
       if (signal.aborted) return;
       options.onResult(result);
-      if (result.status !== 'available' || !result.process?.analysis || result.process.analysis_stale || result.process.analysis.candidate_policy !== 'matching_product_v1') schedule();
+      const historyPending=result.process?.history_search && result.process.history_search.status!=='ready';
+      const enrichmentPending=['pending','running','retry'].includes(result.process?.enrichment_status || '');
+      if (result.status !== 'available' || !result.process?.analysis || result.process.analysis_stale || result.process.analysis.candidate_policy !== 'matching_product_v1' || historyPending || enrichmentPending) schedule();
     } catch {
       if (!signal.aborted) { options.onError(); schedule(); }
     }

@@ -112,6 +112,28 @@ test('conserva costos privados y secciones abiertas al actualizar el análisis',
   expect(writes).toEqual([]);
 });
 
+test('actualiza los nuevos históricos sin perder la comparación inicial ni los costos locales', async ({ page }) => {
+  await page.clock.install();
+  let reads=0;
+  await page.route('**/api/v1/records/test-record/intelligence', route => {
+    const result=structuredClone(intelligence);
+    reads++;
+    result.process!.history_search={status:reads===1 ? 'reading':'ready',processes_found:2,dossiers_pending:reads===1 ? 1:0,completed_at:null};
+    return route.fulfill({json:result});
+  });
+  await page.goto('/?registro=test-record');
+  await expect(page.locator('.history-search-status')).toContainText('queda 1 expediente por leer');
+  await expect(page.getByRole('heading',{name:'Empresas con antecedentes del producto'})).toBeVisible();
+  await page.getByText('Simular mi precio mínimo',{exact:true}).click();
+  await page.getByLabel('Costo total de mi oferta',{exact:true}).fill('800');
+  await page.clock.fastForward(15000);
+  await expect(page.locator('.history-search-status')).toContainText('Se completó una búsqueda acotada');
+  await expect(page.getByLabel('Costo total de mi oferta',{exact:true})).toHaveValue('800');
+  await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await page.clock.fastForward(60000);
+  expect(reads).toBe(2);
+});
+
 test('búsqueda, detalle, contenido externo seguro y guardado', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

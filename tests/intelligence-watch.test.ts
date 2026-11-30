@@ -34,6 +34,34 @@ describe('antecedentes de una ficha recién publicada', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
+  it('continúa esperando los históricos de una convocatoria nueva aunque exista un análisis preliminar', async () => {
+    const controller=new AbortController();
+    const pending=structuredClone(intelligence);
+    pending.process!.history_search={status:'reading',processes_found:2,dossiers_pending:1,completed_at:null};
+    const ready=structuredClone(pending);
+    ready.process!.history_search!.status='ready'; ready.process!.history_search!.dossiers_pending=0;
+    const load=vi.fn().mockResolvedValueOnce(pending).mockResolvedValue(ready);
+    watchIntelligence({load,onResult:vi.fn(),onError:vi.fn(),signal:controller.signal});
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(load).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(load).toHaveBeenCalledTimes(2);
+    controller.abort();
+  });
+
+  it('espera la nueva lectura si un expediente histórico ya analizado se publica entre los recientes', async () => {
+    const controller=new AbortController();
+    const pending=structuredClone(intelligence);
+    pending.process!.enrichment_status='pending';
+    const load=vi.fn().mockResolvedValueOnce(pending).mockResolvedValue(intelligence);
+    watchIntelligence({load,onResult:vi.fn(),onError:vi.fn(),signal:controller.signal});
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(load).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(load).toHaveBeenCalledTimes(2);
+    controller.abort();
+  });
+
   it('aplaza las lecturas con la pestaña oculta y recupera una falla sin solapar consultas', async () => {
     const controller = new AbortController();
     let visible = false;
