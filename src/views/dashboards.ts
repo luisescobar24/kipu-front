@@ -3,7 +3,7 @@ import { completionPercent, recentHeartbeat } from '../domain/coverage';
 import type { CollectorStatus, CommercialOverview, IntelligenceStatus } from '../types';
 
 const families: Record<string, string> = {
-  jeringa_hipodermica: 'Jeringas hipodérmicas', equipo_infusion: 'Equipos de infusión', resina_fotocurado: 'Resinas de fotocurado',
+  jeringa_hipodermica: 'Jeringas hipodérmicas', equipo_infusion: 'Equipos de infusión', resina_fotocurado: 'Resinas de fotocurado', jeringa_perfusora: 'Jeringas perfusoras',
 };
 const kinds: Record<string, string> = { bid: 'Ofertas', award: 'Adjudicaciones', contract: 'Contratos' };
 const empty = (text: string) => `<p class="empty-inline">${e(text)}</p>`;
@@ -26,7 +26,7 @@ export function renderCommercial(data: CommercialOverview): string {
   const recent = data.recent_processes.map(item => `<li class="commercial-process">
     <div>${recordButton(item.record_id, item.nomenclature)}<span class="process-entity">${e(item.entity)}</span>
     <p>${e(item.description)}</p></div><div class="process-signals">${item.analysis_ready ? `<span>${number(item.suppliers_ranked)} empresas con antecedentes</span>
-    <span>${item.price_references == null ? 'Referencias de precio: información no disponible' : `${number(item.price_references)} referencias de precio`}</span>` : '<span>Antecedentes en preparación</span>'}<time>${e(dateTime(item.observed_at))}</time></div></li>`).join('');
+    <span>${item.price_references == null ? 'Referencias de precio: información no disponible' : `${number(item.price_references)} referencias de precio`}</span>${item.suppliers_to_review ? `<span>${number(item.suppliers_to_review)} empresas por verificar</span>` : ''}` : '<span>Antecedentes en preparación</span>'}<time>${e(dateTime(item.observed_at))}</time></div></li>`).join('');
   const suppliers = data.suppliers.map(item => `<li><div><strong>${e(item.name)}</strong><span>${item.ruc ? `RUC ${e(item.ruc)}` : item.consortium ? 'Consorcio' : 'RUC no publicado'}</span></div>
     <p>${number(item.bid_processes)} procesos con ofertas · ${number(item.award_processes)} con adjudicación · ${number(item.contract_processes)} con contrato</p></li>`).join('');
   const prices = data.price_references.slice(0, 6).map(item => `<li class="commercial-price"><div class="price-heading"><span class="badge neutral">${e(kinds[item.price.kind] || item.price.kind)}</span>${recordButton(item.record_id, item.nomenclature)}</div>

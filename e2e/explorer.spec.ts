@@ -46,6 +46,32 @@ test('separa las tres vistas, permite recargar su ruta y conserva los filtros', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('permite revisar por qué una empresa tiene antecedentes del producto', async ({ page }) => {
+  await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({json:intelligence}));
+  await page.goto('/?registro=test-record');
+  await expect(page.getByRole('heading',{name:'Empresas con antecedentes del producto'})).toBeVisible();
+  await page.locator('.supplier-proof summary').click();
+  await expect(page.locator('.supplier-proofs')).toContainText('Coincide en: código CUBSO, gramaje, contenido del kit, unidad.');
+  await expect(page.locator('.supplier-proofs a')).toHaveAttribute('href',/registro=old-record/);
+});
+
+test('muestra un extracto técnico verificable sin interpretar su contenido como HTML', async ({ page }) => {
+  const sample=structuredClone(intelligence);
+  const item=sample.process!.dossier!.items[0];
+  item.description='JERINGA PERFUSORA 200 CC PARA TOMOGRAFÍA';
+  item.cubso='4214260900046128'; item.family='jeringa_perfusora'; item.specification={compatibility:['stellant']};
+  item.technical_evidence=[{document_name:'Bases integradas.docx',observed_at:'2026-11-28T20:00:00Z',excerpt:'Jeringa de 200 cc compatible con STELLANT. <img src=x onerror=alert(1)>'}];
+  await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({json:sample}));
+  await page.goto('/?registro=test-record');
+  await page.getByText('Ítems, ofertas y resultado de compra',{exact:true}).click();
+  const summary=page.getByText('Ver extracto de las bases',{exact:true});
+  await summary.focus(); await summary.press('Enter');
+  await expect(page.getByText('Bases integradas.docx',{exact:true})).toBeVisible();
+  await expect(page.getByText('Código CUBSO: 4214260900046128',{exact:true})).toBeVisible();
+  await expect(page.locator('.intelligence-view img')).toHaveCount(0);
+  expect(await summary.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+});
+
 test('incorpora los antecedentes que terminan después de abrir una convocatoria nueva', async ({ page }) => {
   await page.clock.install();
   let reads = 0;

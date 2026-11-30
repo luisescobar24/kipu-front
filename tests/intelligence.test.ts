@@ -46,4 +46,50 @@ describe('referencias de precio por cantidad solicitada', () => {
     expect(html).not.toContain('Promedio unitario:');
     expect(html).not.toContain('Referencia para la cantidad actual según el promedio:');
   });
+
+  it('explica el producto que vincula una empresa y conserva el enlace a la fuente', () => {
+    const html=renderIntelligence(structuredClone(intelligence));
+    expect(html).toContain('Empresas con antecedentes del producto');
+    expect(html).toContain('Ver 1 proceso de respaldo');
+    expect(html).toContain('Coincide en: código CUBSO, gramaje, contenido del kit, unidad.');
+    expect(html).toContain('registro=old-record');
+    expect(html).toContain('Puede incluir otros hospitales de esa entidad.');
+  });
+
+  it('oculta rankings anteriores que todavía se basaban solo en la familia', () => {
+    const sample=structuredClone(intelligence);
+    delete sample.process!.analysis!.candidate_policy;
+    const html=renderIntelligence(sample);
+    expect(html).toContain('Los antecedentes se están recalculando');
+    expect(html).not.toContain('supplier-position');
+  });
+
+  it('separa los catálogos en conflicto y nunca asigna probabilidades al antecedente por verificar', () => {
+    const sample=structuredClone(intelligence);
+    const analysis=sample.process!.analysis!;
+    const lead=structuredClone(analysis.supplier_ranking[0]);
+    lead.participation_probability=.99;
+    lead.evidence![0].warnings=['catalog_code_conflict','device_compatibility_unknown'];
+    lead.evidence![0].target_cubso='4214260900046128';
+    analysis.supplier_ranking=[]; analysis.suppliers_to_review=[lead];
+    analysis.probabilities={status:'calibrated'};
+    const html=renderIntelligence(sample);
+    expect(html).toContain('Antecedentes por verificar');
+    expect(html).toContain('El código CUBSO es distinto.');
+    expect(html).toContain('CUBSO actual: 4214260900046128');
+    expect(html).not.toContain('Participación estimada:');
+    expect(html).not.toContain('supplier-position');
+  });
+
+  it('distingue historial insuficiente y productos fuera del alcance de una lectura pendiente', () => {
+    const sample=structuredClone(intelligence);
+    sample.process!.analysis!.supplier_ranking=[];
+    sample.process!.analysis!.supplier_status='insufficient_product_history';
+    expect(renderIntelligence(sample)).toContain('No hay empresas con antecedentes del producto suficientemente comparables');
+    sample.process!.analysis!.status='outside_pilot';
+    sample.process!.analysis!.items=[];
+    const html=renderIntelligence(sample);
+    expect(html).toContain('El producto todavía no está cubierto');
+    expect(html).not.toContain('El análisis de comparables está pendiente.');
+  });
 });

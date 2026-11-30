@@ -1,0 +1,11 @@
+# Comparación por producto y trazabilidad
+
+Se conservan las tres rutas y el diseño existente. La ficha muestra las empresas con coincidencias del producto y sus procesos de respaldo, agrupando oferta, adjudicación y contrato para evitar repetir el mismo ítem. Los catálogos en conflicto tienen una lista separada y sin porcentajes ni referencias de precio.
+
+En `LP-ABR-8-2026-ESSALUD/RAHVCA-2`, el ítem es una jeringa perfusora de 200 cc para tomografía, CUBSO `4214260900046128`. La búsqueda pública dirigida encontró tres procesos en 2025 y 2026. El proceso `LP-ABR-3-2025-ESSALUD/RAHVCA-1` tiene descripción idéntica, misma capacidad, presentación y uso, pero CUBSO `4214260200178392`. TAROSO E.I.R.L., RUC `20503307961`, tiene una oferta, una adjudicación y un contrato observados allí. Se muestra por verificar la equivalencia; no se mezcla con líneas de infusión o jeringas de 20/50 ml.
+
+Se respaldaron los expedientes antes de reclasificar y recalcular los análisis. La carga histórica conservó cero correos históricos. Las bases actuales se leyeron de forma acotada, sin conservar el PDF, y no se extrajo un modelo de equipo verificable: la compatibilidad permanece desconocida. El lector limita el archivo a 12 MB y el texto a 40 páginas/200.000 caracteres. No hay OCR ni lectura de DOC binario, y el descargador masivo permanece desactivado.
+
+Validación: 99 pruebas locales del backend y comprobación de PostgreSQL y contenedores en GitHub; 20 pruebas unitarias del frontend, 26 pruebas de navegador de escritorio/móvil y compilación de producción. La revisión visual con datos reales cubre 1440, 1024, 390 y 720 píxeles CSS; este último con escala 2 para comprobar una composición equivalente a ampliar el escritorio. No se observaron errores de página, escrituras desde la interfaz ni desbordamientos del diálogo. La previsualización local usa un proxy de lectura para su origen; la publicación se comprueba de nuevo con CORS real.
+
+Las capturas y los informes de ejecución quedan fuera del repositorio. La captura y el enriquecimiento siguen en Windows, con la API en Render y la web en GitHub Pages. Las probabilidades permanecen desactivadas hasta contar con validación temporal suficiente.

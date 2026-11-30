@@ -12,8 +12,9 @@ export const intelligence: IntelligenceResponse = {
       sections: { items: { status: 'available', rows: 1, note: '', observed_at: '2026-11-28T20:00:00Z' }, bids: { status: 'partial', rows: 1, note: '', observed_at: '2026-11-28T20:00:00Z' }, contracts: { status: 'not_visible', rows: 0, note: '', observed_at: '2026-11-28T20:00:00Z' } },
     },
     analysis: {
-      status: 'antecedents_available', as_of: '2026-11-28T20:00:00Z',
-      supplier_ranking: [{ supplier: { key: 'ruc:20523290194', name: 'IMPORT MEDICA M&T S.A.C.', ruc: '20523290194', consortium: false }, submitted_bids: 1, awards: 0, contracts: 0, same_buyer: 1, identity_quality: 'ruc' }],
+      status: 'antecedents_available', as_of: '2026-11-28T20:00:00Z', candidate_policy: 'matching_product_v1', supplier_status: 'available',
+      supplier_ranking: [{ supplier: { key: 'ruc:20523290194', name: 'IMPORT MEDICA M&T S.A.C.', ruc: '20523290194', consortium: false }, submitted_bids: 1, awards: 0, contracts: 0, same_buyer: 1, identity_quality: 'ruc', evidence_total: 1,
+        evidence: [{ process_id: 'historic', record_id: 'old-record', nomenclature: 'AS-SM-28-2023-DIRIS LS-2', entity: 'DIRIS LIMA SUR', source_url: 'https://prod2.seace.gob.pe/', basis: 'same_catalog_and_attributes', kind: 'bid', event_at: '2023-12-28T19:28:23-05:00', target_item_key: '1', item_key: '1', description: 'KIT DE RESINA FOTOCURADO DE 4G X 4 JERINGAS', cubso: '4215245300135867', criteria: ['cubso','grams','pack','unit'], warnings: [], contract_number: null }] }],
       related_processes: [{ process_id: 'historic', record_id: 'old-record', nomenclature: 'AS-SM-28-2023-DIRIS LS-2', entity: 'DIRIS LIMA SUR', source_url: 'https://prod2.seace.gob.pe/', basis: 'same_family' }],
       items: [{ item_key: '1', description: 'KIT DE RESINA FOTOCURADO DE 4G X 4 JERINGAS', status: 'descriptive_reference', comparables: [], prices: [{ kind: 'bid', currency: 'PEN', unit: 'Unidad', process_count: 1, mean_unit_price: '400.00', mean_reference_total: '240000.00', median_unit_price: '400.00', min_unit_price: '400.00', max_unit_price: '400.00', reference_total: '240000.00', status: 'limited_sample' }] }],
     },

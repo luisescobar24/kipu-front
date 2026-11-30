@@ -12,9 +12,16 @@
 .coverage-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
 .process-timeline li { display: grid; gap: 5px; margin-bottom: 14px; border-left: 2px solid #c4a56b; padding-left: 14px; }
 .process-timeline span, .comparable-list span, .evidence-list span, .intelligence-party span, .award-list li > span { display: block; font-size: .85rem; color: #64655f; }
-.supplier-ranking li { display: flex; gap: 12px; border-bottom: 1px solid #e7e7e1; padding: 12px 0; }
+.supplier-ranking > li { display: flex; gap: 12px; border-bottom: 1px solid #e7e7e1; padding: 12px 0; }
+.supplier-ranking > li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.supplier-proof { margin-top: 8px; }
+.supplier-proof summary { min-height: 44px; padding: 10px 0; }
+.intelligence-item details summary { min-height: 44px; padding: 10px 0; }
+.supplier-proofs { list-style: none; padding: 0; }
+.supplier-proofs li { padding: 12px 0; border-top: 1px solid var(--line); }
+.supplier-proofs a { font-weight: 600; }
 .supplier-ranking strong, .supplier-ranking .quiet, .intelligence-table td strong, .intelligence-table td span { display: block; }
-.supplier-ranking p { margin: 6px 0; font-size: .85rem; }
+.supplier-ranking p { margin: 6px 0; font-size: .875rem; }
 .supplier-position { background: #eee7d8; color: #5d481b; border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; flex-shrink: 0; }
 .intelligence-view .table-scroll { overflow-x: auto; max-width: 100%; }
 .intelligence-table { min-width: 490px; display: table; width: 100%; }
