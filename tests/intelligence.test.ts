@@ -47,6 +47,18 @@ describe('referencias de precio por cantidad solicitada', () => {
     expect(html).not.toContain('Referencia para la cantidad actual según el promedio:');
   });
 
+  it('explica la búsqueda automática sin ocultar la primera comparación disponible', () => {
+    const sample=structuredClone(intelligence);
+    sample.process!.history_search={status:'reading',processes_found:2,dossiers_pending:1,completed_at:null};
+    const html=renderIntelligence(sample);
+    expect(html).toContain('queda 1 expediente por leer');
+    expect(html).toContain('La ficha se actualizará automáticamente.');
+    expect(html).toContain('Empresas con antecedentes del producto');
+    expect(html).toContain('Mediana unitaria:');
+    sample.process!.history_search.status='retry';
+    expect(renderIntelligence(sample)).toContain('Se conservan los antecedentes ya leídos.');
+  });
+
   it('explica el producto que vincula una empresa y conserva el enlace a la fuente', () => {
     const html=renderIntelligence(structuredClone(intelligence));
     expect(html).toContain('Empresas con antecedentes del producto');

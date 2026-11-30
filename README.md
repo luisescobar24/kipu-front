@@ -99,4 +99,6 @@ Aplicar ramas pequeñas y pull requests con problema, cambio y pruebas. Para una
 
 Limitaciones: las búsquedas guardadas pertenecen a este navegador, sin cuenta ni sincronización. Los avisos de correo son administrados por TI; no hay un alta pública de destinatarios. Las coincidencias son textuales, no una recomendación de participación. El histórico importado puede ser parcial y no se suma a publicaciones recientes.
 
+Una convocatoria nueva conserva su primera comparación mientras el trabajador busca una muestra de antecedentes del producto en SEACE. La ficha informa si esa búsqueda está en cola, en curso, en reintento o leyendo expedientes. Consulta los datos guardados cada 15 segundos mientras quede trabajo pendiente, aunque ya exista un análisis; al cerrar cancela las consultas y conserva los costos locales durante las actualizaciones. La búsqueda histórica automática se origina en el recolector y el enriquecedor, nunca en una visita a la web.
+
 Documentación técnica de referencia: [Vite / GitHub Pages](https://vite.dev/guide/static-deploy#github-pages), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages). Auditoría de dependencias: [DEPENDENCIAS.md](docs/DEPENDENCIAS.md). Validación realizada: [VALIDACION.md](docs/VALIDACION.md).
