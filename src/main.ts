@@ -232,9 +232,9 @@ async function loadStatus() {
   statusInProgress = true;
   try {
     lastStatus = await api<CollectorStatus>('/api/v1/collector/status');
-    const errors = Object.values(lastStatus.objects).some(state => !!state.ultimo_error);
+    const errors = lastStatus.runtime.last_cycle_ok===false || !!lastStatus.source_access || Object.values(lastStatus.objects).some(state => !!state.ultimo_error);
     el('#worker-dot').className = `status-dot ${lastStatus.worker_online && !errors ? '' : 'neutral'}`;
-    el('#worker-label').textContent = !lastStatus.worker_online ? 'Seguimiento sin actividad reciente' : errors ? 'Seguimiento con incidencias' : lastStatus.runtime.running ? 'Revisando SEACE' : `Seguimiento activo · cada ${Math.round(lastStatus.interval_seconds / 60)} min`;
+    el('#worker-label').textContent = !lastStatus.worker_online ? 'Seguimiento sin actividad reciente' : lastStatus.source_access ? 'Consultas SEACE en pausa' : errors ? 'Seguimiento con incidencias' : lastStatus.runtime.running ? 'Revisando SEACE' : `Seguimiento activo · cada ${Math.round(lastStatus.interval_seconds / 60)} min`;
     el('#coverage-open').title = lastStatus.note;
   } catch { el('#worker-label').textContent = 'Estado no disponible'; el('#worker-dot').className = 'status-dot neutral'; }
   finally { statusInProgress = false; }

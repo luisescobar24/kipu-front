@@ -20,4 +20,12 @@ describe('verdad y recuperación en los paneles', () => {
     overview.recent_processes[0].price_references = 0;
     expect(renderCommercial(overview)).toContain('0 referencias de precio');
   });
+  it('muestra consultas pausadas aunque el proceso de Python siga respondiendo',()=>{
+    const html=renderOperations({collector:{worker_online:true,runtime:{last_cycle_ok:false},objects:{},interval_seconds:60,mode:'consulta_periodica',note:'',
+      source_access:{code:'seace_validacion_requerida',message:'Source validation',seconds:900,until:'2026-12-02T03:45:00Z'}},intelligence:structuredClone(intelligenceStatus)});
+    expect(html).toContain('Consultas pausadas');
+    expect(html).toContain('Próximo intento:');
+    expect(html).toContain('SEACE está rechazando la validación');
+    expect(html).not.toContain('seace_validacion_requerida');
+  });
 });

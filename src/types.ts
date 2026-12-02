@@ -33,6 +33,7 @@ export interface Metadata {
 }
 export interface CollectorStatus {
   worker_online: boolean;
+  source_access?: {code: string; message: string; until: string; seconds: number} | null;
   runtime: { heartbeat?: string; next_run?: string; running?: boolean; last_finished?: string; last_cycle_seconds?: number; last_cycle_ok?: boolean };
   objects: Record<string, { ultima_exitosa?: string; ultimo_error?: string; desde_revisado?: string; hasta_revisado?: string; periodo_sin_recuperar?: { desde: string; hasta: string } }>;
   interval_seconds: number; mode: string; note: string;

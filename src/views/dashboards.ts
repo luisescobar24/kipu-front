@@ -11,6 +11,7 @@ export function sourceIssue(code: string): string {
   const messages: Record<string, string> = {
     source_limit: 'SEACE limitó temporalmente las consultas. El servicio conserva la información leída y reintentará respetando la espera del portal.',
     source_blocked: 'SEACE rechazó temporalmente la consulta. El servicio conserva la última lectura y volverá a intentar el acceso.',
+    seace_validacion_requerida: 'SEACE está rechazando la validación del buscador. Las consultas se han pausado y los últimos datos guardados se conservan.',
     not_found: 'El expediente no pudo localizarse en SEACE. Confirma su nomenclatura en la fuente; la tarea permanece pendiente de reintento.',
     entidad_no_encontrada: 'La entidad no pudo localizarse en el buscador de SEACE. Confirma la nomenclatura en la fuente; la consulta se reintentará.',
     PoolTimeout: 'La conexión con la base de datos tardó más de lo esperado. El servicio volverá a intentar la consulta.',
@@ -49,12 +50,16 @@ export function renderCommercial(data: CommercialOverview): string {
 export function renderOperations(data: { collector: CollectorStatus; intelligence: IntelligenceStatus }): string {
   const { collector, intelligence: intel } = data;
   const online = !!intel.runtime.enabled && recentHeartbeat(intel.runtime.heartbeat);
+  const paused=collector.source_access;
+  const collectionIssue=collector.runtime.last_cycle_ok===false || Object.values(collector.objects).some(s=>!!s.ultimo_error);
+  const collectionLabel=!collector.worker_online ? 'Sin actividad reciente' : paused ? 'Consultas pausadas' : collectionIssue ? 'Con incidencias' : 'Activo';
+  const intelligenceLabel=!online ? 'Sin actividad reciente' : paused ? 'Consultas pausadas' : intel.runtime.last_error ? 'Con incidencias' : 'Activo';
   const progress = completionPercent(intel.enriched, intel.processes);
   const jobs: Record<string, string> = { pending: 'Pendientes', running: 'En lectura', retry: 'En reintento', complete: 'Completados' };
   const rows = Object.entries(collector.objects).map(([object, state]) => `<tr><th scope="row">${e(object)}</th><td>${e(dateTime(state.ultima_exitosa))}</td><td>${e(state.desde_revisado || 'Sin fecha')}<span>al ${e(state.hasta_revisado || 'Sin fecha')}</span></td><td>${state.ultimo_error ? `<span class="badge review">Con incidencia</span><p>${e(sourceIssue(state.ultimo_error))}</p>` : state.ultima_exitosa ? '<span class="badge match">Lectura registrada</span>' : '<span class="badge neutral">Sin lectura registrada</span>'}</td></tr>`).join('');
-  return `<div class="service-grid"><section class="data-panel service-panel"><div class="panel-title"><h2>Captura de publicaciones</h2><span class="badge ${collector.worker_online ? 'match' : 'review'}">${collector.worker_online ? 'Activo' : 'Sin actividad reciente'}</span></div>
+  return `<div class="service-grid"><section class="data-panel service-panel"><div class="panel-title"><h2>Captura de publicaciones</h2><span class="badge ${collector.worker_online && !paused && !collectionIssue ? 'match' : 'review'}">${collectionLabel}</span></div>
     <p>Intervalo objetivo de ${number(collector.interval_seconds)} segundos.</p><dl class="service-facts"><div><dt>Último latido</dt><dd>${e(dateTime(collector.runtime.heartbeat))}</dd></div><div><dt>Duración del último ciclo</dt><dd>${collector.runtime.last_cycle_seconds !== undefined ? `${number(collector.runtime.last_cycle_seconds)} segundos` : 'Sin registro'}</dd></div></dl>
-    <p class="quiet">${e(collector.note)}</p></section><section class="data-panel service-panel"><div class="panel-title"><h2>Enriquecimiento de expedientes</h2><span class="badge ${online ? 'match' : 'review'}">${online ? 'Activo' : 'Sin actividad reciente'}</span></div>
+    ${paused ? `<p class="field-error" role="status">${e(sourceIssue(paused.code))} Próximo intento: <time datetime="${e(paused.until)}">${e(dateTime(paused.until))}</time>.</p>` : ''}<p class="quiet">${e(collector.note)}</p></section><section class="data-panel service-panel"><div class="panel-title"><h2>Enriquecimiento de expedientes</h2><span class="badge ${online && !paused && !intel.runtime.last_error ? 'match' : 'review'}">${intelligenceLabel}</span></div>
     <p>${number(intel.enriched)} de ${number(intel.processes)} expedientes con lectura almacenada.</p>${progress !== null ? `<progress max="100" value="${progress}" aria-label="Expedientes enriquecidos">${progress}%</progress>` : ''}
     <dl class="service-facts"><div><dt>Listas completas de postores</dt><dd>${number(intel.complete_bidder_lists)}</dd></div><div><dt>Último latido</dt><dd>${e(dateTime(intel.runtime.heartbeat))}</dd></div></dl>
     ${intel.runtime.last_error ? `<p class="field-error">${e(sourceIssue(intel.runtime.last_error))}</p>` : ''}</section></div>

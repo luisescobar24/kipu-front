@@ -308,3 +308,21 @@ test('una consulta lenta del estado no retrasa las nuevas oportunidades', async 
     await expect(page.getByRole('button', { name: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO', exact: true })).toBeVisible();
   } finally { releaseStatus(); }
 });
+
+test('distingue un Python activo de consultas pausadas por SEACE y refleja la recuperación',async({page})=>{
+  await page.clock.install();
+  let paused=true;
+  await page.route('**/api/v1/collector/status',route=>route.fulfill({json:{worker_online:true,
+    runtime:{last_cycle_ok:!paused},objects:{},interval_seconds:60,mode:'consulta_periodica',note:'',
+    source_access:paused ? {code:'seace_validacion_requerida',message:'Source validation',seconds:900,until:'2026-12-02T03:45:00Z'}:null}}));
+  await page.goto('/#/estado');
+  const panel=page.locator('.service-panel').filter({has:page.getByRole('heading',{name:'Captura de publicaciones',exact:true})});
+  await expect(panel.locator('.badge')).toHaveText('Consultas pausadas');
+  await expect(panel).toContainText('Próximo intento:');
+  await expect(panel.locator('.badge.match')).toHaveCount(0);
+  await expect(page.locator('#operations-view [data-dashboard-body]')).toHaveAttribute('aria-busy','false');
+  paused=false;
+  await page.clock.fastForward(30001);
+  await expect(panel.locator('.badge')).toHaveText('Activo');
+  await expect(panel).not.toContainText('Próximo intento:');
+});
