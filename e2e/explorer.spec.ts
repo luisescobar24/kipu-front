@@ -55,6 +55,21 @@ test('permite revisar por qué una empresa tiene antecedentes del producto', asy
   await expect(page.locator('.supplier-proofs a')).toHaveAttribute('href',/registro=old-record/);
 });
 
+test('permite revisar antecedentes por descripción con el expediente de SEACE pendiente',async({page})=>{
+  const sample=structuredClone(intelligence);
+  sample.status='pending';sample.process!.dossier=null;
+  sample.process!.publication_history={status:'related',checked_at:'2026-12-02T10:00:00Z',scanned_processes:20,
+    related_processes:[{process_id:'old',record_id:'old-record',nomenclature:'LP-ANTERIOR-DESFIBRILADOR',
+      entity:'Hospital anterior',description:'Adquisición de desfibrilador con monitor',source_url:record.source_url,
+      basis:'description_only',published_at:'2026-11-01T12:00:00Z',matched_terms:['desfibrilador']}]};
+  await page.route('**/api/v1/records/test-record/intelligence',route=>route.fulfill({json:sample}));
+  await page.goto('/?registro=test-record');
+  await expect(page.getByRole('heading',{name:'Primer cruce con el histórico'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'LP-ANTERIOR-DESFIBRILADOR',exact:true})).toHaveAttribute('href',/registro=old-record/);
+  await expect(page.getByText('Expediente pendiente de lectura en SEACE.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
 test('muestra el estado de antecedentes en recientes y permite abrirlos directamente',async({page})=>{
   await page.clock.install();
   let ready=false,detailReads=0;

@@ -8,6 +8,10 @@ interface Bid { supplier: Party; item_key: string | null; amount: Amount; curren
 interface Contract { number: string; supplier: Party; amount: Amount; currency: string | null; signed_at: string | null; ends_at: string | null; events: { kind: string; action: string; amount: Amount; currency: string | null; published_at: string | null }[]; }
 interface Section { status: string; rows: number; note: string; observed_at: string | null; }
 interface Comparable { process_id: string; record_id: string | null; nomenclature: string; entity: string; source_url: string; basis: string; similarity_score?: number; }
+interface PublicationHistory {
+  status: 'related' | 'no_matches'; checked_at: string; scanned_processes: number;
+  related_processes: (Comparable & {description: string; published_at: string; matched_terms: string[]})[];
+}
 interface SupplierProof extends Comparable { kind: string; event_at: string; target_item_key: string; item_key: string; description: string; cubso: string | null; target_cubso?: string | null; criteria: string[]; warnings: string[]; contract_number: string | null; }
 interface SupplierEntry { supplier: Party; submitted_bids: number; awards: number; contracts: number; same_buyer: number; identity_quality: string; participation_probability?: number; evidence?: SupplierProof[]; evidence_total?: number; }
 export interface Price { kind: string; currency: string; unit: string; process_count: number; mean_unit_price?: string | null; mean_reference_total?: string | null; median_unit_price: string; min_unit_price: string; max_unit_price: string; reference_total: string; status: string; }
@@ -26,6 +30,7 @@ export interface IntelligenceResponse {
     id: string; enrichment_status: string; error_code: string | null; observed_at: string | null; next_review_at: string;
     analysis: Analysis | null; analysis_stale: boolean;
     history_search?: {status: 'pending' | 'running' | 'retry' | 'reading' | 'ready'; processes_found: number; dossiers_pending: number; completed_at: string | null} | null;
+    publication_history?: PublicationHistory | null;
     dossier: null | { buyer_ruc: string | null; submission_deadline: string | null;
       timeline: { stage: string; starts_at: string | null; ends_at: string | null }[];
       items: Item[]; bids: Bid[]; awards: { supplier: Party; item_key: string | null; amount: Amount; currency: string | null }[];
@@ -87,11 +92,21 @@ function renderPriceReference(p: Price): string {
     ${p.status === 'limited_sample' ? '<p class="sample-note">Muestra limitada: menos de tres procesos.</p>' : ''}</div>`;
 }
 
+function renderPublicationHistory(history?: PublicationHistory | null): string {
+  if (!history) return '';
+  const references=history.related_processes.slice(0,5);
+  return `<section class="intelligence-section"><h4>Primer cruce con el histórico</h4>
+    <p class="quiet">Coincidencias de descripción con publicaciones anteriores guardadas. La equivalencia técnica, las empresas y los precios requieren una verificación adicional.</p>
+    ${references.length ? `<ul class="comparable-list">${references.map(item=>`<li>${recordLink(item)}<span>${e(item.entity)} · ${e(dateTime(item.published_at))}</span><p>${e(item.description)}</p><p class="quiet">Coincidencias en la descripción: ${e(item.matched_terms.join(', '))}.</p></li>`).join('')}</ul>` : '<p class="quiet" role="status">Sin coincidencias por descripción en las publicaciones guardadas que se revisaron.</p>'}
+    <p class="quiet">Revisado: ${e(dateTime(history.checked_at))}.</p></section>`;
+}
+
 export function renderIntelligence(response: IntelligenceResponse): string {
   const process = response.process;
   if (!process || response.status === 'not_enriched') return '<h3>Histórico y análisis comercial</h3><p class="quiet">Este expediente todavía no se ha incorporado al enriquecimiento.</p>';
   const dossier = process.dossier;
-  if (!dossier) return `<h3>Histórico y análisis comercial</h3><p class="quiet">Expediente pendiente de lectura en SEACE.${process.enrichment_status === 'retry' ? ' Se reintentará automáticamente.' : ''}</p>`;
+  const preliminary=renderPublicationHistory(process.publication_history);
+  if (!dossier) return `<h3>Histórico y análisis comercial</h3>${preliminary}<p class="quiet">Expediente pendiente de lectura en SEACE.${process.enrichment_status === 'retry' ? ' Se reintentará automáticamente.' : ''}</p>`;
   const analysis = process.analysis;
   const search=process.history_search;
   const searchMessage=!search ? '' : search.status==='pending' ? 'La búsqueda de históricos del producto está en cola y se iniciará automáticamente. Se conserva la primera comparación con los datos guardados.'
@@ -117,7 +132,7 @@ export function renderIntelligence(response: IntelligenceResponse): string {
   const references = analysis?.items.map(i => `<article class="intelligence-item"><h4>Ítem ${e(i.item_key)} · ${e(i.description)}</h4>${i.prices.length ? i.prices.map(renderPriceReference).join('') : `<p class="quiet">${i.status === 'insufficient_specifications' ? 'Faltan especificaciones equivalentes para comparar precios.' : 'Todavía no hay importes históricos comparables para este ítem.'}</p>`}${i.comparables.length ? `<details><summary>${number(i.comparables.length)} ítems con especificación y unidad equivalentes</summary><ul class="comparable-list">${i.comparables.slice(0, 5).map(c => `<li>${recordLink(c)}<span>${e(c.entity)}</span></li>`).join('')}</ul></details>` : ''}</article>`).join('');
   const related = analysis?.related_processes.slice(0, 5).map(c => `<li>${recordLink(c)}<span>${e(c.entity)} · Misma familia de producto</span></li>`).join('');
   return `<h3>Expediente y antecedentes</h3><p class="quiet">Lectura del expediente: ${e(dateTime(process.observed_at))}${dossier.buyer_ruc ? ` · RUC de la entidad ${e(dossier.buyer_ruc)}` : ''}</p>${searchMessage ? `<p class="quiet history-search-status" role="status">${e(searchMessage)}</p>` : ''}
-    <details class="intelligence-section"><summary>Datos e información disponible</summary><ul class="coverage-list">${coverage}</ul>${timeline ? `<h4>Cronograma informado</h4><ol class="process-timeline">${timeline}</ol>` : ''}</details>
+    ${preliminary}<details class="intelligence-section"><summary>Datos e información disponible</summary><ul class="coverage-list">${coverage}</ul>${timeline ? `<h4>Cronograma informado</h4><ol class="process-timeline">${timeline}</ol>` : ''}</details>
     <details class="intelligence-section"><summary>Ítems, ofertas y resultado de compra</summary>${items || '<p class="quiet">Los ítems todavía no se han podido leer.</p>'}<h4>Ofertas presentadas</h4><p class="quiet">${dossier.bidders_complete ? 'Listado público leído completo.' : 'La cobertura del listado de postores es incompleta o no está disponible.'}</p>${bids ? `<div class="table-scroll"><table class="intelligence-table"><thead><tr><th>Postor</th><th>Ítem</th><th>Monto ofertado</th></tr></thead><tbody>${bids}</tbody></table></div>` : '<p class="quiet">Sin ofertas observables en esta lectura.</p>'}<h4>Adjudicaciones</h4>${awards ? `<ul class="award-list">${awards}</ul>` : '<p class="quiet">Sin adjudicaciones observables.</p>'}<h4>Contratos</h4>${contracts || '<p class="quiet">Sin contratos observables.</p>'}<p class="quiet">La fecha final de vigencia no acredita entrega ni pago.</p></details>
     <section class="intelligence-section"><h4>Empresas con antecedentes del producto</h4>${ranking ? `<ol class="supplier-ranking">${ranking}</ol>` : `<p class="quiet" role="status">${e(reviews ? 'No hay coincidencias confirmadas. Los antecedentes con un código de catálogo distinto aparecen a continuación para su revisión.' : supplierEmpty)}</p>`}${reviews ? `<h5>Antecedentes por verificar</h5><p class="quiet">Coinciden la descripción, capacidad, uso y presentación, pero el código CUBSO es distinto. Estos antecedentes requieren verificar las bases; no se utilizan para calcular precios ni probabilidades de participación.</p><ul class="supplier-ranking supplier-review-list">${reviews}</ul>` : ''}<p class="quiet">El orden prioriza ofertas observadas, antecedentes con la entidad y procesos con contrato; entre antecedentes equivalentes considera los más recientes. No confirma quién postulará. Los porcentajes requieren un modelo validado con ganadores y no ganadores.</p></section>
     <section class="intelligence-section"><h4>Referencias de precio</h4>${references || `<p class="quiet">${analysis?.status === 'outside_pilot' ? 'El producto todavía no está cubierto por las referencias automáticas de precio.' : 'El análisis de comparables está pendiente.'}</p>`}<p class="quiet">El promedio y la mediana son referencias históricas. Cada proceso aporta una observación; las ofertas de un mismo ítem se resumen por su mediana. El rango observado no es un intervalo de predicción. Para decidir tu oferta, revisa también tus costos y las condiciones de la convocatoria.</p></section>

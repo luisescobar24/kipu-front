@@ -1,5 +1,7 @@
 # Kipu Front
 
+Las convocatorias recientes muestran un primer cruce con publicaciones anteriores guardadas, incluso si el expediente de SEACE sigue pendiente. «Revisar antecedentes» abre sus referencias por descripción, con fechas y enlaces. Ese cruce preliminar permanece separado de empresas y precios verificados; una revisión sin coincidencias también queda indicada.
+
 ## Tres vistas de trabajo
 
 - `#/oportunidades`: buscador, filtros, histórico y detalle de convocatorias.

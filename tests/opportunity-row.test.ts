@@ -16,6 +16,10 @@ describe('antecedentes visibles en las oportunidades',()=>{
     expect(antecedentLabel({...summary,state:'review',suppliers_to_review:1})).toBe('1 empresa por verificar');
     expect(antecedentLabel({...summary,state:'available',suppliers:2,price_references:1,suppliers_to_review:1})).toBe('2 empresas con antecedentes · 1 referencia de precio · 1 empresa por verificar');
   });
+  it('distingue el cruce por descripción de las empresas y los precios verificados',()=>{
+    expect(antecedentLabel({...summary,state:'preliminary',textual_references:1})).toBe('Histórico preliminar · 1 coincidencia por descripción');
+    expect(antecedentLabel({...summary,state:'preliminary',textual_references:0})).toBe('Histórico revisado · sin coincidencias por descripción');
+  });
   it('permite llegar a los antecedentes de la fila y escapa el contenido de la fuente',()=>{
     const html=renderOpportunityRow(record,{...summary,state:'review',suppliers_to_review:1,updating:true});
     expect(html).toContain('1 empresa por verificar · Actualización en curso');
