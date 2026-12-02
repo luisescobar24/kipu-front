@@ -22,6 +22,7 @@ El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y gua
 
 - Mantener filtros, histórico, exportación, enlaces de avisos y consultas automáticas.
 - Mostrar antecedentes después de enriquecer las publicaciones nuevas, con estados pendientes explícitos.
+- Generar un primer cruce por descripción con publicaciones guardadas, incluso mientras la lectura de SEACE está pendiente. Sus referencias permanecen separadas de empresas, especificaciones y precios verificados.
 - El análisis comercial piloto cubre jeringas hipodérmicas, jeringas perfusoras, equipos de infusión y resinas de fotocurado. Las empresas requieren coincidencias del producto, no solo de su familia.
 - Los promedios son descriptivos y separan ofertas, adjudicaciones y contratos; requieren especificaciones, unidades y moneda compatibles.
 - Las probabilidades solo se muestran con un modelo validado. El simulador de costos funciona en el navegador.

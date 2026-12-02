@@ -20,6 +20,25 @@ describe('referencias de precio por cantidad solicitada', () => {
   beforeEach(() => vi.stubGlobal('location', { href: 'http://127.0.0.1:5173/' }));
   afterEach(() => vi.unstubAllGlobals());
 
+  it('muestra referencias por descripción mientras el expediente sigue pendiente, sin inferir empresas o precios', () => {
+    const sample=structuredClone(intelligence);
+    sample.status='pending';sample.process!.dossier=null;
+    sample.process!.publication_history={status:'related',checked_at:'2026-12-02T10:00:00Z',scanned_processes:20,
+      related_processes:[{process_id:'old',record_id:'old-record',nomenclature:'LP-ANTERIOR',entity:'Hospital anterior',
+        source_url:'https://prod2.seace.gob.pe/',basis:'description_only',description:'Desfibrilador <img src=x>',
+        published_at:'2026-11-01T12:00:00Z',matched_terms:['desfibrilador']}]};
+    const html=renderIntelligence(sample);
+    expect(html).toContain('Primer cruce con el histórico');
+    expect(html).toContain('LP-ANTERIOR');
+    expect(html).toContain('registro=old-record');
+    expect(html).toContain('Expediente pendiente de lectura en SEACE.');
+    expect(html).not.toContain('supplier-position');
+    expect(html).not.toContain('Mediana unitaria:');
+    expect(html).not.toContain('<img');
+    sample.process!.publication_history.related_processes=[];
+    expect(renderIntelligence(sample)).toContain('Sin coincidencias por descripción en las publicaciones guardadas que se revisaron.');
+  });
+
   it('muestra promedio y mediana con sus totales y conserva el aviso de muestra limitada', () => {
     const sample = structuredClone(intelligence);
     const price = sample.process!.analysis!.items[0].prices[0];

@@ -10,6 +10,9 @@ export function antecedentLabel(summary?: AntecedentSummary): string {
     summary.suppliers_to_review ? n(summary.suppliers_to_review,'empresa por verificar','empresas por verificar'):''].filter(Boolean).join(' · ');
   if(summary.state==='review') return n(summary.suppliers_to_review,'empresa por verificar','empresas por verificar');
   if(summary.state==='related') return n(summary.related_processes,'proceso relacionado','procesos relacionados');
+  if(summary.state==='preliminary') return summary.textual_references
+    ? `Histórico preliminar · ${n(summary.textual_references,'coincidencia por descripción','coincidencias por descripción')}`
+    : 'Histórico revisado · sin coincidencias por descripción';
   return {pending:'Antecedentes en cola',reading:'Leyendo expediente',retry:'Lectura pendiente de reintento',
     analyzing:'Preparando antecedentes',researching:'Buscando antecedentes históricos',outside_scope:'Producto sin análisis comercial automático',
     insufficient:'Sin antecedentes comparables en los datos leídos',unlinked:'Expediente sin lectura programada'}[summary.state];
@@ -17,6 +20,6 @@ export function antecedentLabel(summary?: AntecedentSummary): string {
 
 export function renderOpportunityRow(record: Procurement,summary?: AntecedentSummary): string {
   const label=antecedentLabel(summary);
-  const updating=summary?.updating && ['available','review','related'].includes(summary.state);
+  const updating=summary?.updating && ['available','review','related','preliminary'].includes(summary.state);
   return `<tr><td><button class="record-link" data-record="${e(record.id)}">${e(record.nomenclature)}</button><span class="entity-name">${e(record.entity)}</span><span class="object-label">${e(record.object)} · ${record.year || 'Año no definido'}</span></td><td><p class="description">${e(record.description)}</p><span class="badge ${record.medical_mask ? 'match' : record.review_mask ? 'review' : 'neutral'}">${record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica'}</span><p class="antecedent-status">${e(label)}${updating ? ' · Actualización en curso':''}</p><button class="text-button antecedent-link" data-record="${e(record.id)}" data-antecedents="true" aria-label="Revisar antecedentes de ${e(record.nomenclature)}">Revisar antecedentes</button></td><td class="date-cell">${e(dateTime(record.published_at))}</td><td class="amount-cell">${e(money(record.amount,record.currency))}<span>${record.amount ? e(record.currency):'Dato de la fuente'}</span></td><td><button class="detail-button" data-record="${e(record.id)}" aria-label="Ver detalle de ${e(record.nomenclature)}">${icon('arrow')}</button></td></tr>`;
 }
