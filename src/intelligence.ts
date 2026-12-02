@@ -96,7 +96,7 @@ function renderPublicationHistory(history?: PublicationHistory | null): string {
   if (!history) return '';
   const references=history.related_processes.slice(0,5);
   return `<section class="intelligence-section"><h4>Primer cruce con el histórico</h4>
-    <p class="quiet">Comparación preliminar con publicaciones guardadas, anteriores a esta convocatoria. Las especificaciones, empresas y precios de estos procesos están pendientes de verificar.</p>
+    <p class="quiet">Coincidencias de descripción con publicaciones anteriores guardadas. La equivalencia técnica, las empresas y los precios requieren una verificación adicional.</p>
     ${references.length ? `<ul class="comparable-list">${references.map(item=>`<li>${recordLink(item)}<span>${e(item.entity)} · ${e(dateTime(item.published_at))}</span><p>${e(item.description)}</p><p class="quiet">Coincidencias en la descripción: ${e(item.matched_terms.join(', '))}.</p></li>`).join('')}</ul>` : '<p class="quiet" role="status">Sin coincidencias por descripción en las publicaciones guardadas que se revisaron.</p>'}
     <p class="quiet">Revisado: ${e(dateTime(history.checked_at))}.</p></section>`;
 }
