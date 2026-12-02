@@ -103,4 +103,6 @@ Una convocatoria nueva conserva su primera comparación mientras el trabajador b
 
 Las filas de oportunidades muestran su estado de antecedentes y un botón para abrir directamente esa sección. Los resultados confirmados, las empresas por verificar, las lecturas pendientes y los productos sin análisis comercial se identifican por separado. El listado usa el resumen `antecedents` de su respuesta paginada; no realiza una consulta individual de expediente por cada fila.
 
+El estado operativo separa el latido de Python de una lectura correcta de SEACE. Si la API informa una pausa de acceso, muestra «Consultas pausadas», conserva las fechas de la última lectura válida e informa el próximo intento. Un proceso vivo con un ciclo fallido se presenta con incidencias. La pausa puede afectar al recolector y al enriquecedor a la vez; al recuperar la fuente, sus siguientes consultas actualizan el panel.
+
 Documentación técnica de referencia: [Vite / GitHub Pages](https://vite.dev/guide/static-deploy#github-pages), [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages). Auditoría de dependencias: [DEPENDENCIAS.md](docs/DEPENDENCIAS.md). Validación realizada: [VALIDACION.md](docs/VALIDACION.md).
