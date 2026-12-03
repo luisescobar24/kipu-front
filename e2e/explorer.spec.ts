@@ -22,6 +22,7 @@ test.beforeEach(async ({ page }) => {
     else if (url.pathname.endsWith('/summary')) body = { total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, entities: 1, medical: 1, review: 0, amounts: [], top_entities: [{ entity: record.entity, total: 1 }], series: [{ label: '2026-11', total: 1 }], dataset: 'recientes', unit: 'publicaciones' };
     else if (url.pathname.endsWith('/records/test-record')) body = record;
     else if (url.pathname.endsWith('/records/test-record/intelligence')) body = { status: 'not_enriched', process: null };
+    else if (url.pathname.endsWith('/bases')) body = { status: 'pending', documents: [], chat_online: false };
     else body = { items: url.searchParams.get('q') === 'no-existe' ? [] : [record], total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, page: 1, page_size: 20, unit: 'publicaciones' };
     return route.fulfill({ json: body });
   });
@@ -340,4 +341,49 @@ test('distingue un Python activo de consultas pausadas por SEACE y refleja la re
   await page.clock.fastForward(30001);
   await expect(panel.locator('.badge')).toHaveText('Activo');
   await expect(panel).not.toContainText('Próximo intento:');
+});
+
+test('bases: muestra citas por página y permite conversar sin perder el documento', async ({ page }) => {
+  test.setTimeout(60000);
+  const documentId = 'a'.repeat(64);
+  const annexId = 'b'.repeat(64);
+  const claim = { text: 'La entrega es de 10 días calendario.', quote: 'El plazo de entrega es de 10 días calendario.', document_id: annexId, name: 'Anexo TDR de prueba.pdf', kind: 'pdf', page: 22 };
+  await page.route('**/api/v1/records/test-record/bases**', route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname.endsWith('/pages/23')) return route.fulfill({ status: 503, json: { detail: 'Texto temporalmente no disponible.' } });
+    if (pathname.endsWith('/pages/22')) return route.fulfill({ json: { position: 22, text: 'El plazo de entrega es de 10 días calendario. Se presenta una muestra.', name: claim.name, kind: 'pdf' } });
+    if (pathname.endsWith('/chat') && route.request().method() === 'POST') {
+      expect(route.request().postDataJSON().document_id).toBe(documentId);
+      return route.fulfill({ status: 202, json: { id: '11111111-1111-4111-8111-111111111111', status: 'pending' } });
+    }
+    if (pathname.includes('/chat/')) return route.fulfill({ json: { status: 'complete', answer: { claims: [claim], requires_review: true } } });
+    return route.fulfill({ json: { status: 'available', chat_online: true, documents: [
+      { id: documentId, name: 'Bases administrativas de prueba.pdf', kind: 'pdf', page_count: 72, unreadable: [], original_available: true, summary_error: null, summary: { claims: [claim], requires_review: true } },
+      { id: annexId, name: claim.name, kind: 'pdf', page_count: 30, unreadable: [], original_available: true, summary_error: null, summary: null }
+    ] } });
+  });
+  await page.goto('/?registro=test-record');
+  await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeVisible();
+  await page.locator('.bases-view h3').evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await page.screenshot({ path: test.info().outputPath('bases-summary.png'), scale: 'css' });
+  await page.getByRole('button', { name: 'Página PDF 22', exact: true }).click();
+  await expect(page.locator('[data-bases-text]')).toContainText('Se presenta una muestra.');
+  await expect(page.locator('[data-bases-number]')).toHaveValue('22');
+  await expect(page.locator('[data-bases-select]')).toHaveValue(documentId);
+  await expect(page.locator('[data-bases-page-label]')).toContainText(claim.name);
+  await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', /original\.pdf#page=22$/);
+  await page.locator('.bases-reader').evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await page.screenshot({ path: test.info().outputPath('bases-reader.png'), scale: 'css' });
+  await page.locator('[data-bases-number]').fill('23');
+  await page.getByRole('button', { name: 'Ver texto', exact: true }).click();
+  await expect(page.locator('[data-bases-text]')).toContainText('Texto temporalmente no disponible.');
+  await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', new RegExp(annexId + '/original\\.pdf#page=23$'));
+  await page.locator('.bases-chat summary').click();
+  await page.getByLabel('Tu pregunta').fill('¿Cuál es el plazo de entrega?');
+  await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
+  await expect(page.locator('[data-bases-messages]')).toContainText('La entrega es de 10 días calendario.', { timeout: 20000 });
+  await expect(page.locator('[data-bases-select]')).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.bases-chat').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath('bases-with-citations.png'), fullPage: true });
 });

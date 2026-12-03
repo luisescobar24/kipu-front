@@ -1,5 +1,7 @@
 import './ui/theme.css';
 import './intelligence.css';
+import './bases.css';
+import { mountBases } from './bases';
 import { renderShell } from './views/shell';
 import { renderOpportunityRow } from './views/opportunity-row';
 import { el } from './ui/dom';
@@ -168,6 +170,9 @@ async function openRecord(ident: string,focusAntecedents=false) {
     showDialog(`<span class="badge ${record.medical_mask ? 'match' : 'review'}">${record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica'}</span><h2 id="dialog-title">${e(record.nomenclature)}</h2><p class="detail-entity">${e(record.entity)}</p><p class="detail-description">${e(record.description)}</p><dl class="detail-grid"><div><dt>Publicado en SEACE</dt><dd>${e(dateTime(record.published_at))}</dd></div><div><dt>Monto informado</dt><dd>${e(money(record.amount, record.currency))}</dd></div><div><dt>Objeto · año de convocatoria</dt><dd>${e(record.object)} · ${record.year || 'Sin año'}</dd></div><div><dt>Conjunto de datos</dt><dd>${record.dataset === 'historico' ? 'Proceso consolidado histórico' : 'Publicación reciente'}</dd></div></dl><h3>Palabras y categorías identificadas</h3><div class="keywords">${record.evidence.length ? record.evidence.map(item => `<span>${e(item)}</span>`).join('') : '<p class="quiet">Sin coincidencias en el diccionario.</p>'}</div><div class="detail-note">Confirma las especificaciones y el cronograma en SEACE. Si el portal abre el buscador, usa la nomenclatura <strong>${e(record.nomenclature)}</strong> para ubicar el procedimiento.</div><div class="dialog-actions"><a class="button primary" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><button class="button outline" id="copy-record">Copiar enlace</button><button class="text-button" id="copy-name">Copiar nomenclatura</button></div>`);
     el('#copy-record').onclick = () => void copy(share.href);
     el('#copy-name').onclick = () => void copy(record.nomenclature);
+    const basesSection = document.createElement('section');
+    el('#dialog-body').append(basesSection);
+    void mountBases(record.id, basesSection, active.signal);
     const section = document.createElement('section');
     section.className = 'intelligence-view';
     section.setAttribute('aria-label', 'Expediente y análisis histórico');

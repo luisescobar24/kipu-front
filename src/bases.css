@@ -1,0 +1,23 @@
+.bases-view { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #d4dfdc; }
+.bases-view h3 { margin: 0 0 1rem; }
+.bases-view h4 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.bases-label { display: grid; gap: .4rem; font-weight: 600; }
+.bases-label select, .bases-label textarea { width: 100%; max-width: 100%; min-width: 0; font: inherit; border: 1px solid #849d95; border-radius: .5rem; padding: .65rem; background: white; color: #203c35; }
+.bases-label select { text-overflow: ellipsis; }
+.bases-draft { color: #5e4925; font-size: .875rem; }
+.bases-findings { padding-left: 1.2rem; }
+.bases-findings li { margin: 1rem 0; }
+.bases-findings p { margin: 0 0 .25rem; line-height: 1.6; }
+.bases-findings blockquote { margin: .4rem 0 .75rem; padding: .65rem .8rem; border: 1px solid #d4dfdc; border-radius: .5rem; color: #36574e; background: #f5f8f6; font-size: .875rem; overflow-wrap: anywhere; }
+.bases-citation { text-decoration: underline; text-underline-offset: .18em; }
+.bases-source-name { display: block; font-size: .8rem; color: #36574e; overflow-wrap: anywhere; margin: .35rem 0 .15rem; }
+.bases-reader, .bases-chat { border-top: 1px solid #d4dfdc; padding: 1rem 0; }
+.bases-reader summary, .bases-chat summary { cursor: pointer; font-weight: 650; padding: .25rem 0; }
+.bases-page-controls, .bases-chat-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.bases-page-controls label { display: grid; gap: .35rem; }
+.bases-page-controls input { width: 6rem; font: inherit; padding: .5rem; border: 1px solid #849d95; border-radius: .4rem; }
+.bases-reader pre { font: inherit; font-size: .9rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 26rem; overflow-y: auto; padding: 1rem; background: #f5f8f6; border: 1px solid #d4dfdc; border-radius: .5rem; }
+.bases-exchange { margin: 1.25rem 0; padding-bottom: .75rem; border-bottom: 1px solid #d4dfdc; }
+.bases-chat-actions span { font-size: .875rem; color: #3b5b52; }
+.bases-view :is(button, a, select, textarea, input, summary):focus-visible { outline: 3px solid #246e59; outline-offset: 3px; }
+@media (max-width: 560px) { .bases-page-controls { align-items: start; } .bases-chat-actions { align-items: start; flex-direction: column; } }
