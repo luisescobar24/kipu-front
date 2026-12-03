@@ -28,7 +28,7 @@ El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y gua
 - Las probabilidades solo se muestran con un modelo validado. El simulador de costos funciona en el navegador.
 - Una descripción idéntica de jeringa perfusora con otro CUBSO puede mostrarse por separado como antecedente por verificar. No alimenta precios ni probabilidades hasta verificar su equivalencia.
 - Las visitas a la página solo leen datos. La descarga masiva de documentos permanece desactivada por instrucción del usuario.
-- La ficha permite leer bases por página y consultar borradores de resumen con citas. El piloto de OCR y Qwen3 4B está limitado a cinco convocatorias. Las preguntas explícitas al asistente crean trabajos en la cola; abrir una ficha no inicia descargas ni generación.
+- La ficha permite leer bases por página y consultar borradores de resumen con citas. El piloto de OCR y Qwen3 4B está limitado a las diez convocatorias recientes seleccionadas expresamente. Las preguntas explícitas al asistente crean trabajos en la cola; abrir una ficha no inicia descargas ni generación.
 - No sumar publicaciones recientes y procesos históricos como una única cantidad.
 
 ## Brand Commitments
