@@ -1,0 +1,169 @@
+import { expect, test, type Page } from '@playwright/test';
+import { intelligence } from './fixtures/intelligence';
+import { recordSections, type RecordSection } from '../src/application/navigation';
+
+const record = { id: 'test-record', dataset: 'recientes', entity: 'HOSPITAL DE PRUEBA',
+  nomenclature: 'LP-1-2026-TEST', description: 'Adquisición de jeringas descartables para uso médico.',
+  year: 2026, published_at: '2026-12-03T10:00:00-05:00', object: 'Bien', amount: null, currency: 'PEN',
+  medical_mask: 1, review_mask: 0, evidence: ['Jeringas'], source_url: 'https://prod2.seace.gob.pe/seacebus-uiwd-pub/buscadorPublico/buscadorPublico.xhtml', source_id: null, version: '3', first_seen: null };
+const primary = 'a'.repeat(64), annex = 'b'.repeat(64);
+const longQuote = 'Texto documental de prueba para comprobar la expansión de una cita extensa. '.repeat(15);
+const answer = { requires_review: true, claims: [
+  { text: 'Plazos', quote: 'La entrega se realiza en diez días calendario.', document_id: annex, name: 'Anexo de entrega.pdf', kind: 'pdf', page: 2 },
+  { text: 'Detalle documental de prueba', quote: longQuote, document_id: primary, name: 'Bases administrativas.pdf', kind: 'pdf', page: 1 },
+] };
+const overview = { status: 'available', chat_online: true, documents: [
+  { id: primary, name: 'Bases administrativas.pdf', kind: 'pdf', page_count: 3, unreadable: [], summary: answer, summary_error: null, original_available: false },
+  { id: annex, name: 'Anexo de entrega.pdf', kind: 'pdf', page_count: 2, unreadable: [], summary: null, summary_error: null, original_available: false },
+] };
+
+async function section(page: Page, id: RecordSection) {
+  await expect(page.locator('.record-layout')).toBeVisible();
+  const mobile = page.getByRole('combobox', { name: 'Sección de la convocatoria', exact: true });
+  if (await mobile.isVisible()) await mobile.selectOption(id);
+  else await page.getByRole('navigation', { name: 'Secciones de la convocatoria' }).getByRole('link', { name: recordSections.find(s => s.id === id)!.label, exact: true }).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/**', route => {
+    const url = new URL(route.request().url());
+    let body: unknown;
+    if (url.pathname.endsWith('/metadata')) body = { dictionary: { version: 'test', categorias: [], nota: '' }, years: [2026], objects: ['Bien'], coverage: {}, notes: [] };
+    else if (url.pathname.endsWith('/collector/status')) body = { worker_online: false, runtime: {}, objects: {}, interval_seconds: 60, mode: 'consulta_periodica', note: '' };
+    else if (url.pathname.endsWith('/summary')) body = { total: 1, entities: 1, medical: 1, review: 0, amounts: [], top_entities: [], series: [], dataset: 'recientes', unit: 'publicaciones' };
+    else if (url.pathname.endsWith('/records/test-record')) body = record;
+    else if (url.pathname.endsWith('/intelligence')) body = intelligence;
+    else if (url.pathname.endsWith('/bases')) body = overview;
+    else if (url.pathname.includes('/pages/')) body = { text: `Texto ${url.pathname.includes(annex) ? 'del anexo' : 'de las bases'} en la página ${url.pathname.split('/').at(-1)}.` };
+    else body = { items: [record], total: 1, page: 1, page_size: 20, unit: 'publicaciones' };
+    return route.fulfill({ json: body });
+  });
+});
+
+test('abre una página propia y vuelve a la búsqueda conservando filtros y orden', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Producto o palabra clave').fill('jeringas');
+  await page.getByRole('button', { name: 'Buscar oportunidades' }).click();
+  await page.locator('#sort').selectOption('oldest');
+  const entry = page.getByRole('link', { name: record.nomenclature, exact: true });
+  await expect(entry).toHaveAttribute('href', '#/convocatoria/test-record');
+  await entry.click();
+  await expect(page).toHaveURL(/#\/convocatoria\/test-record$/);
+  await expect(page.getByRole('heading', { name: record.nomenclature, exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
+  await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
+  await expect(page.locator('#sort')).toHaveValue('oldest');
+  await entry.click(); await page.goBack();
+  await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
+});
+
+test('acepta los enlaces anteriores y permite recargar una sección independiente', async ({ page }) => {
+  await page.goto('/?registro=test-record');
+  await expect(page).toHaveURL(/#\/convocatoria\/test-record$/);
+  await section(page, 'resumen');
+  await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeVisible();
+  await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeFocused();
+  const fullQuote = page.locator('.bases-summary details blockquote');
+  await expect(fullQuote).toBeHidden();
+  await page.getByText('Leer cita completa', { exact: true }).click();
+  await expect(fullQuote).toHaveText(longQuote.trim());
+  await expect(fullQuote).toBeVisible();
+  await page.getByText('Contraer cita', { exact: true }).click();
+  await expect(fullQuote).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Ver página PDF 1 de Bases administrativas.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('una cita abre su anexo y conserva el chat al cambiar de sección o cerrar ayuda', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.clock.install();
+  const posts: unknown[] = [];
+  let acceptPost!: () => void;
+  const postGate = new Promise<void>(resolve => { acceptPost = resolve; });
+  await page.route('**/api/v1/records/test-record/bases/chat', async route => {
+    posts.push(route.request().postDataJSON());
+    await postGate;
+    return route.fulfill({ status: 202, json: { id: '11111111-1111-4111-8111-111111111111', status: 'pending' } });
+  });
+  await page.route('**/api/v1/records/test-record/bases/chat/*', route => route.fulfill({ json: { id: '11111111-1111-4111-8111-111111111111', status: 'complete', answer } }));
+  await page.goto('/#/convocatoria/test-record/resumen');
+  await page.getByRole('button', { name: 'Ver página PDF 2 de Anexo de entrega.pdf', exact: true }).click();
+  await expect(page.locator('[data-bases-text]')).toHaveText('Texto del anexo en la página 2.');
+  await expect(page.locator('#bases-document-reader')).toHaveValue(annex);
+  await expect(page.locator('#bases-page-number')).toHaveValue('2');
+  await expect(page.getByRole('button', { name: 'Siguiente', exact: true })).toBeDisabled();
+  expect(posts).toHaveLength(0);
+  await section(page, 'asistente');
+  await expect(page.locator('#bases-document-chat')).toHaveValue(primary);
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('¿Cuál es el plazo?');
+  await section(page, 'general'); await section(page, 'asistente');
+  await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('¿Cuál es el plazo?');
+  await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('Mi siguiente consulta');
+  acceptPost();
+  await expect(page.locator('[data-bases-request-status]')).toHaveText('Consulta en cola…');
+  await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('Mi siguiente consulta');
+  await page.getByRole('button', { name: 'Cómo funciona', exact: true }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.clock.fastForward(3100);
+  await expect(page.locator('[data-bases-messages]')).toContainText(answer.claims[0]!.quote);
+  expect(posts).toEqual([{ document_id: primary, question: '¿Cuál es el plazo?', history: [] }]);
+  await section(page, 'documentos'); await expect(page.locator('#bases-page-number')).toHaveValue('2');
+  await section(page, 'asistente');
+  await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('Mi siguiente consulta');
+  await expect(page.locator('[data-bases-messages]')).toContainText('¿Cuál es el plazo?');
+});
+
+test('avanzar desde el pie de una página larga muestra el inicio de la siguiente', async ({ page }) => {
+  await page.route('**/api/v1/records/test-record/bases/*/pages/*', route => {
+    const number = new URL(route.request().url()).pathname.split('/').at(-1);
+    return route.fulfill({ json: { text: `Inicio de la página ${number}.\n${'Texto documental de prueba.\n'.repeat(100)}` } });
+  });
+  await page.goto('/#/convocatoria/test-record/documentos');
+  const text = page.locator('[data-bases-text]');
+  await expect(text).toContainText('Inicio de la página 1.');
+  await expect(page.getByRole('heading', { name: 'Bases y documentos', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Página siguiente', exact: true }).click();
+  await expect(text).toContainText('Inicio de la página 2.');
+  await expect(text).toBeFocused();
+  const y = await text.evaluate(node => node.getBoundingClientRect().top);
+  expect(y).toBeGreaterThanOrEqual(20);
+  expect(y).toBeLessThan(200);
+  await expect(page.locator('#bases-page-number')).toHaveValue('2');
+});
+
+test('recupera una lectura pendiente y explica la desconexión sin borrar lo consultado', async ({ page }) => {
+  let ready = false, online = false;
+  await page.route('**/api/v1/records/test-record/bases', route => route.fulfill({ json: ready ? { ...overview, chat_online: online } : { status: 'pending', documents: [], chat_online: false } }));
+  await page.goto('/#/convocatoria/test-record/resumen');
+  await expect(page.getByRole('heading', { name: 'Lectura de bases no disponible', exact: true })).toBeVisible();
+  ready = true;
+  await page.getByRole('button', { name: 'Actualizar lectura', exact: true }).click();
+  await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();
+  await section(page, 'asistente');
+  await expect(page.getByRole('button', { name: 'Consultar las bases', exact: true })).toBeDisabled();
+  await expect(page.getByText('Asistente desconectado.', { exact: false })).toBeVisible();
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('¿Qué experiencia necesito?');
+  online = true;
+  await page.getByRole('button', { name: 'Actualizar disponibilidad', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Consultar las bases', exact: true })).toBeEnabled();
+  await page.route('**/api/v1/records/test-record/bases/chat', route => route.fulfill({ status: 503, json: { detail: 'El asistente se ha desconectado.' } }));
+  await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
+  await expect(page.locator('[data-bases-messages]')).toContainText('El asistente se ha desconectado.');
+  await expect(page.getByRole('button', { name: 'Consultar las bases', exact: true })).toBeDisabled();
+  await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('¿Qué experiencia necesito?');
+});
+
+test('abrir y recorrer la convocatoria solo lee datos públicos', async ({ page }) => {
+  const writes: string[] = [];
+  page.on('request', request => { if (request.method() === 'POST') writes.push(request.url()); });
+  await page.goto('/#/convocatoria/test-record');
+  for (const id of ['resumen', 'documentos', 'asistente', 'analisis', 'general'] as RecordSection[]) await section(page, id);
+  expect(writes).toEqual([]);
+  await expect(page.getByRole('heading', { name: 'Información general', exact: true })).toBeVisible();
+});

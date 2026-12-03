@@ -16,6 +16,12 @@ Modo: Operate. Extensión de la aplicación existente, conservando nombre, color
 
 **INTERACTION.** El cambio de ruta conserva filtros. Una ficha pendiente se actualiza al terminar el enriquecimiento. El cálculo de costos conserva sus valores dentro del navegador durante esa actualización.
 
+Desde el 3 de diciembre de 2026, por elección expresa del usuario, cada convocatoria tiene una página independiente. La cabecera conserva su identidad y el acceso a SEACE; la navegación separa Información general, Resumen ejecutivo, Bases y documentos, Consultar las bases y Análisis comercial. En escritorio se presenta como una navegación lateral; en móvil, como un selector nativo visible. El resumen y el lector usan texto con ancho de lectura limitado. La lectura de una página se integra al desplazamiento de la web, sin el segundo scroll del antiguo diálogo.
+
+El retorno conserva conjunto de datos, filtros, orden y posición de los resultados. Las secciones de una misma convocatoria conservan su DOM: el cambio de sección no borra preguntas, respuestas, página leída ni costos del simulador. Las citas cambian al lector y seleccionan el documento y página de respaldo sin cambiar el documento elegido para conversar. Abrir o cerrar Ayuda y Mis búsquedas no cancela la consulta documental. Resumen, documentos y asistente comparten una lectura inicial de metadatos; el análisis se consulta al entrar a su sección. Ninguna navegación crea una pregunta ni descarga o genera documentos.
+
+En el buscador, producto y tipo de coincidencia permanecen visibles; entidad, año, objeto, categoría y fechas se agrupan bajo Más filtros. Una búsqueda guardada con condiciones avanzadas las despliega para que no queden aplicadas sin contexto visible. Se conservan los tres destinos principales y el sistema existente de color, tipografía y controles; no se sustituye por una portada promocional.
+
 **MOTION.** Estados de botón precisos, transiciones breves de color y opacidad, sin entradas de listas ni animaciones de lectura. La preferencia de movimiento reducido elimina desplazamientos decorativos.
 
 No hubo seed ni ronda de comps: se trata de una extensión delimitada del sistema existente con sus tres destinos confirmados. La guía `new-work.md` de Impeccable indica: «Never run the script for a local extension or a precisely specified narrow request; shape those directly». La revisión aplica el contrato Operate y capturas del producto implementado.
@@ -33,8 +39,31 @@ No hubo seed ni ronda de comps: se trata de una extensión delimitada del sistem
 | `#/oportunidades` | Publicaciones, filtros, histórico y expedientes |
 | `#/dashboard` | Antecedentes, familias, proveedores y precios observados |
 | `#/estado` | Recolector, enriquecimiento, cola y cobertura |
+| `#/convocatoria/<id>` | Información general de una publicación |
+| `#/convocatoria/<id>/resumen` | Borrador de resumen con referencias |
+| `#/convocatoria/<id>/documentos` | Lector de bases por página |
+| `#/convocatoria/<id>/asistente` | Conversación sobre las bases |
+| `#/convocatoria/<id>/analisis` | Antecedentes y simulador de costos |
 
 Las rutas usan hash para funcionar al abrir o recargar en GitHub Pages. Los enlaces existentes `?registro=...` siguen abriendo la ficha.
+
+## Contrato de página de convocatoria · 3 de diciembre de 2026
+
+**THESIS.** Una convocatoria se investiga como un expediente con destinos claros. La tarea elegida ocupa el área de lectura, en lugar de apilar ficha, resumen, lector, conversación y antecedentes dentro de un diálogo.
+
+**OWN-WORLD.** Se heredan los neutros fríos, verde petróleo, sans de sistema, controles y radios de DESIGN.md. El contexto del procedimiento queda fuera del panel de trabajo; sus secciones comparten una misma escala y alineación.
+
+**STORY.** La persona identifica la convocatoria, revisa sus condiciones, abre una referencia o pregunta sobre las bases y regresa a sus resultados sin reconstruir la búsqueda.
+
+**FIRST VIEWPORT.** En escritorio: retorno, nomenclatura, entidad y acceso a SEACE; debajo, navegación de cinco destinos a la izquierda e información general a la derecha. En móvil: identidad y acciones apiladas, selector nativo de sección y contenido en una columna.
+
+**FORM.** Extensión local, código directo, sin comp ni seed. El usuario eligió «Página independiente para cada convocatoria»; el sistema visual existente sigue siendo la autoridad. Aplica la excepción de `new-work.md` para extensiones y solicitudes de estructura delimitada.
+
+**INTERACTION.** Las secciones conservan preguntas, respuestas, documento, página y costos durante la visita. Una cita cambia al lector sin sustituir el documento elegido para conversar. El formulario permite preparar o copiar una pregunta aunque el asistente esté desconectado; enviar requiere disponibilidad y una acción expresa.
+
+Las citas extensas muestran un extracto textual y un control nativo para leerlas completas. El acceso a la página de origen permanece visible al contraerlas. El texto completo se conserva en el documento de la interfaz y no se recorta en la API.
+
+**FINISH.** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Antecedentes del producto
 

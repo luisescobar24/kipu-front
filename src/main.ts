@@ -1,6 +1,7 @@
 import './ui/theme.css';
 import './intelligence.css';
 import './bases.css';
+import './record.css';
 import { mountBases } from './bases';
 import { renderShell } from './views/shell';
 import { renderOpportunityRow } from './views/opportunity-row';
@@ -8,13 +9,14 @@ import { el } from './ui/dom';
 import { icon } from './ui/icons';
 import { watchIntelligence } from './application/intelligence-watch';
 import { updateIntelligenceView } from './views/intelligence-view';
-import { routeFromHash } from './application/navigation';
-import type { AppRoute } from './application/navigation';
+import { recordFromHash, recordHref, recordSections, routeFromHash } from './application/navigation';
+import type { AppRoute, BrowseRoute, RecordSection } from './application/navigation';
+import { recordReturnLink, renderRecordPage, selectRecordSection } from './views/record-page';
 import { dashboardController } from './application/dashboard-controller';
 import { renderCommercial, renderOperations } from './views/dashboards';
 import type { IntelligenceResponse } from './intelligence';
 import { API_BASE, api, configurationError, downloadCsv } from './api';
-import { DEFAULT_FILTERS, dateTime, escapeHtml as e, money, number, queryParams, readSaved, safeSource, validateDates } from './format';
+import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, validateDates } from './format';
 import type { CollectorStatus, CommercialOverview, Filters, IntelligenceStatus, Metadata, Page, Procurement, Summary } from './types';
 
 let filters: Filters = { ...DEFAULT_FILTERS };
@@ -26,6 +28,12 @@ let statusInProgress = false;
 let pollInProgress = false;
 let lastDataRead: string | null = null;
 let detailRequest: AbortController | null = null;
+let activeRecordId: string | null = null;
+let activeRecord: Procurement | null = null;
+let basesStarted = false;
+let intelligenceStarted = false;
+let lastBrowseRoute: BrowseRoute = 'opportunities';
+const browsePositions = new Map<BrowseRoute, number>();
 let toastTimer: ReturnType<typeof setTimeout>;
 
 el('#app').innerHTML = renderShell();
@@ -40,7 +48,6 @@ function showDialog(html: string) {
   if (!dialog.open) dialog.showModal();
 }
 el('#dialog-close').onclick = () => el<HTMLDialogElement>('#dialog').close();
-el<HTMLDialogElement>('#dialog').addEventListener('close', () => detailRequest?.abort());
 el<HTMLDialogElement>('#dialog').addEventListener('click', event => { if (event.target === event.currentTarget) el<HTMLDialogElement>('#dialog').close(); });
 
 function renderSummary(summary: Summary) {
@@ -65,7 +72,10 @@ function renderPage(page: Page) {
   el<HTMLButtonElement>('#previous').disabled = page.page <= 1;
   el<HTMLButtonElement>('#next').disabled = page.page >= totalPages || page.page >= 10000;
   el<HTMLButtonElement>('#export').disabled = !page.total;
-  el('#records').querySelectorAll<HTMLButtonElement>('[data-record]').forEach(button => { button.onclick = () => void openRecord(button.dataset.record!,button.dataset.antecedents==='true'); });
+  el('#records').querySelectorAll<HTMLElement>('[data-record]').forEach(link => { link.onclick = event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); openRecord(link.dataset.record!, link.dataset.antecedents === 'true');
+  }; });
 }
 async function refresh(background = false) {
   if (background && (refreshInProgress || !currentPage || filters.dataset !== 'recientes' || filters.page !== 1 || el<HTMLDialogElement>('#dialog').open)) return;
@@ -122,6 +132,11 @@ function syncForm() {
   setDatasetNote();
   el('#results-title').textContent = filters.dataset === 'recientes' ? 'Convocatorias encontradas' : 'Procesos encontrados';
   el<HTMLSelectElement>('#object').disabled = filters.dataset === 'historico';
+  if ([filters.entity, filters.year, filters.object, filters.category, filters.date_from, filters.date_to].some(Boolean)) {
+    el('.filter-panel').classList.add('show-advanced');
+    el('#filters-toggle').setAttribute('aria-expanded', 'true');
+    el('#filters-toggle').innerHTML = `Menos filtros ${icon('chevron')}`;
+  }
 }
 function setDatasetNote() {
   const history = metadata?.coverage.historico;
@@ -158,38 +173,80 @@ el('#export').onclick = async () => {
   finally { button.disabled = !currentPage?.total; }
 };
 
-async function openRecord(ident: string,focusAntecedents=false) {
+function openRecord(ident: string, focusAntecedents = false) {
+  const destination = recordHref(ident, focusAntecedents ? 'analisis' : 'general');
+  if (location.hash === destination) activateRoute('record', true);
+  else location.hash = destination;
+}
+
+function changeRecordSection(section: RecordSection, focus = true) {
+  if (!activeRecord || !detailRequest || detailRequest.signal.aborted) return;
+  const root = el('#record-view');
+  selectRecordSection(root, section);
+  if (['resumen', 'documentos', 'asistente'].includes(section) && !basesStarted) {
+    basesStarted = true;
+    void mountBases(activeRecord.id, {
+      summary: root.querySelector<HTMLElement>('[data-bases-summary-pane]')!,
+      reader: root.querySelector<HTMLElement>('[data-bases-reader-pane]')!,
+      chat: root.querySelector<HTMLElement>('[data-bases-chat-pane]')!,
+      openReader: () => navigateRecordSection('documentos'),
+    }, detailRequest.signal);
+  }
+  if (section === 'analisis' && !intelligenceStarted) {
+    intelligenceStarted = true;
+    loadIntelligence(activeRecord.id, root.querySelector('[data-record-intelligence]')!, detailRequest.signal);
+  }
+  if (section === 'documentos') root.querySelector('[data-bases-reader-pane]')?.dispatchEvent(new Event('bases-reader-open'));
+  document.title = `${recordSections.find(s => s.id === section)!.label} · ${activeRecord.nomenclature} · Kipu`;
+  if (focus) {
+    root.querySelector<HTMLElement>(`[data-record-panel="${section}"] h2`)?.focus({ preventScroll: true });
+    root.querySelector('.record-layout')?.scrollIntoView({ block: 'start' });
+  }
+}
+
+function navigateRecordSection(section: RecordSection) {
+  if (!activeRecord) return;
+  history.replaceState(history.state, '', recordHref(activeRecord.id, section));
+  changeRecordSection(section);
+}
+
+async function loadRecordPage(ident: string, section: RecordSection, force = false) {
+  const root = el('#record-view');
+  if (!force && activeRecordId === ident && activeRecord) {
+    root.querySelector('[data-record-return]')!.outerHTML = recordReturnLink(lastBrowseRoute);
+    window.scrollTo(0, 0); changeRecordSection(section, section !== 'general');
+    return;
+  }
   detailRequest?.abort();
-  const active = new AbortController();
-  detailRequest = active;
-  showDialog('<h2 id="dialog-title">Detalle de la convocatoria</h2><p class="quiet">Cargando información…</p>');
+  const active = new AbortController(); detailRequest = active;
+  activeRecordId = ident; activeRecord = null; basesStarted = false; intelligenceStarted = false;
+  root.innerHTML = `${recordReturnLink(lastBrowseRoute)}<div class="record-loading" role="status" aria-busy="true"><h1>Convocatoria</h1><p>Consultando los datos de la publicación…</p><div class="record-skeleton"></div><div class="record-skeleton short"></div></div>`;
+  window.scrollTo(0, 0);
   try {
     const record = await api<Procurement>(`/api/v1/records/${encodeURIComponent(ident)}`, active.signal);
     if (active.signal.aborted) return;
-    const share = new URL(location.href); share.search = ''; share.hash = ''; share.searchParams.set('registro', record.id);
-    showDialog(`<span class="badge ${record.medical_mask ? 'match' : 'review'}">${record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica'}</span><h2 id="dialog-title">${e(record.nomenclature)}</h2><p class="detail-entity">${e(record.entity)}</p><p class="detail-description">${e(record.description)}</p><dl class="detail-grid"><div><dt>Publicado en SEACE</dt><dd>${e(dateTime(record.published_at))}</dd></div><div><dt>Monto informado</dt><dd>${e(money(record.amount, record.currency))}</dd></div><div><dt>Objeto · año de convocatoria</dt><dd>${e(record.object)} · ${record.year || 'Sin año'}</dd></div><div><dt>Conjunto de datos</dt><dd>${record.dataset === 'historico' ? 'Proceso consolidado histórico' : 'Publicación reciente'}</dd></div></dl><h3>Palabras y categorías identificadas</h3><div class="keywords">${record.evidence.length ? record.evidence.map(item => `<span>${e(item)}</span>`).join('') : '<p class="quiet">Sin coincidencias en el diccionario.</p>'}</div><div class="detail-note">Confirma las especificaciones y el cronograma en SEACE. Si el portal abre el buscador, usa la nomenclatura <strong>${e(record.nomenclature)}</strong> para ubicar el procedimiento.</div><div class="dialog-actions"><a class="button primary" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><button class="button outline" id="copy-record">Copiar enlace</button><button class="text-button" id="copy-name">Copiar nomenclatura</button></div>`);
-    el('#copy-record').onclick = () => void copy(share.href);
-    el('#copy-name').onclick = () => void copy(record.nomenclature);
-    const basesSection = document.createElement('section');
-    el('#dialog-body').append(basesSection);
-    void mountBases(record.id, basesSection, active.signal);
-    const section = document.createElement('section');
-    section.className = 'intelligence-view';
-    section.setAttribute('aria-label', 'Expediente y análisis histórico');
-    section.innerHTML = '<h3>Histórico y análisis comercial</h3><p class="quiet" role="status">Consultando el expediente almacenado…</p>';
-    el('#dialog-body').append(section);
-    if(focusAntecedents) {
-      section.tabIndex=-1;
-      section.focus({preventScroll:true});
-      section.scrollIntoView({block:'start'});
+    activeRecord = record;
+    root.innerHTML = renderRecordPage(record, lastBrowseRoute);
+    root.querySelectorAll<HTMLAnchorElement>('[data-record-section]').forEach(link => {
+      link.onclick = event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigateRecordSection(link.dataset.recordSection as RecordSection); };
+    });
+    root.querySelector<HTMLSelectElement>('#record-section')!.onchange = event => navigateRecordSection((event.target as HTMLSelectElement).value as RecordSection);
+    root.querySelector<HTMLButtonElement>('[data-record-copy]')!.onclick = () => void copy(new URL(recordHref(record.id, recordFromHash(location.hash)?.section), location.href).href);
+    root.querySelector<HTMLButtonElement>('[data-record-name]')!.onclick = () => void copy(record.nomenclature);
+    const destination = recordFromHash(location.hash)?.section || section;
+    changeRecordSection(destination, currentRoute === 'record' && destination !== 'general');
+    if (currentRoute === 'record' && destination === 'general') root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  } catch (error) {
+    if (!active.signal.aborted) {
+      root.innerHTML = `${recordReturnLink(lastBrowseRoute)}<div class="record-error"><h1 tabindex="-1">No se pudo abrir la convocatoria</h1><p>${e(error instanceof Error ? error.message : 'Intenta nuevamente.')}</p><button class="button outline" data-record-retry>Volver a intentar</button></div>`;
+      root.querySelector<HTMLButtonElement>('[data-record-retry]')!.onclick = () => void loadRecordPage(ident, section, true);
     }
-    void loadIntelligence(record.id, section, active.signal);
-  } catch (error) { if (!active.signal.aborted) showDialog(`<h2 id="dialog-title">No se pudo abrir el detalle</h2><p>${e(error instanceof Error ? error.message : 'Intenta nuevamente.')}</p>`); }
+  }
 }
 function loadIntelligence(ident: string, section: HTMLElement, signal: AbortSignal) {
   let received = false;
   watchIntelligence({
-    signal, visible: () => !document.hidden && section.isConnected,
+    signal, visible: () => currentRoute === 'record' && activeRecordId === ident && !document.hidden && section.isConnected && !section.closest('[hidden]'),
     load: async activeSignal => {
       const result = await api<IntelligenceResponse>(`/api/v1/records/${encodeURIComponent(ident)}/intelligence`, activeSignal);
       if (!['available', 'pending', 'not_enriched'].includes(result.status)) throw new Error('Respuesta de análisis no reconocida.');
@@ -267,14 +324,18 @@ async function init() {
       setDatasetNote();
     })(),
   ]);
-  const ident = new URLSearchParams(location.search).get('registro');
-  if (ident && /^[a-zA-Z0-9_:-]{1,100}$/.test(ident)) await openRecord(ident);
+}
+// Keep links sent in existing email alerts usable on GitHub Pages.
+const legacyRecord = new URLSearchParams(location.search).get('registro');
+if (legacyRecord && /^[a-zA-Z0-9_:-]{1,100}$/.test(legacyRecord) && !recordFromHash(location.hash)) {
+  const url = new URL(location.href); url.searchParams.delete('registro'); url.hash = recordHref(legacyRecord);
+  history.replaceState(history.state, '', url);
 }
 let currentRoute: AppRoute = routeFromHash(location.hash) ?? 'opportunities';
 let searchStarted = false;
 const commercial = dashboardController({ root: el('#commercial-view'),
   load: signal => api<CommercialOverview>('/api/v1/intelligence/overview', signal),
-  render: renderCommercial, onOpen: ident => { void openRecord(ident); } });
+  render: renderCommercial, onOpen: ident => { openRecord(ident, true); } });
 const operations = dashboardController({ root: el('#operations-view'),
   load: async signal => {
     const [collector, intelligence] = await Promise.all([
@@ -284,24 +345,43 @@ const operations = dashboardController({ root: el('#operations-view'),
   }, render: renderOperations, onOpen: ident => { void openRecord(ident); } });
 
 function activateRoute(route: AppRoute, focus = false) {
+  const previous = currentRoute;
+  if (previous !== 'record' && route === 'record') browsePositions.set(previous, window.scrollY);
+  if (route !== 'record') lastBrowseRoute = route;
   currentRoute = route;
-  const views = { opportunities: '#explorer-view', commercial: '#commercial-view', operations: '#operations-view' };
+  const views = { opportunities: '#explorer-view', commercial: '#commercial-view', operations: '#operations-view', record: '#record-view' };
   for (const [key, selector] of Object.entries(views)) el(selector).hidden = key !== route;
   document.querySelectorAll<HTMLAnchorElement>('[data-route]').forEach(link => {
-    if (link.dataset.route === route) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    if (link.dataset.route === (route === 'record' ? lastBrowseRoute : route)) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   commercial.stop(); operations.stop();
   if (route === 'commercial') commercial.start();
   if (route === 'operations') operations.start();
   if (route === 'opportunities' && !searchStarted) { searchStarted = true; void init(); }
+  if (route === 'record') {
+    const record = recordFromHash(location.hash);
+    if (record) void loadRecordPage(record.id, record.section);
+    return;
+  }
   if (focus) {
     el<HTMLDialogElement>('#dialog').close();
     el(views[route]).querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   document.title = `${route === 'opportunities' ? 'Oportunidades' : route === 'commercial' ? 'Análisis comercial' : 'Estado del sistema'} · Kipu`;
+  if (previous === 'record') requestAnimationFrame(() => window.scrollTo(0, browsePositions.get(route) || 0));
 }
 activateRoute(currentRoute);
 window.addEventListener('hashchange', () => { const route = routeFromHash(location.hash); if (route) activateRoute(route, true); });
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+  if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+  const url = new URL(anchor.href, location.href);
+  const ident = url.searchParams.get('registro');
+  if (url.origin === location.origin && url.pathname === location.pathname && ident && /^[a-zA-Z0-9_:-]{1,100}$/.test(ident)) {
+    event.preventDefault(); openRecord(ident);
+  }
+});
 async function pollUpdates() {
   if (currentRoute !== 'opportunities' || document.hidden || configurationError() || pollInProgress) return;
   pollInProgress = true;

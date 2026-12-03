@@ -18,16 +18,18 @@ export function renderShell(): string {
       <div class="workspace-grid">
         <aside class="filter-panel"><form id="filters"><div class="panel-heading"><h2>Afina tu búsqueda</h2><button type="reset" class="text-button">Limpiar</button></div>
           <label for="q">Producto o palabra clave</label><div class="search-input">${icon('search')}<input id="q" name="q" type="search" maxlength="200" placeholder="Ej. tomógrafo, jeringa…" autocomplete="off"></div>
-          <button type="button" id="filters-toggle" class="advanced-toggle" aria-expanded="false">Más filtros ${icon('chevron')}</button>
+          <label for="medical">Tipo de coincidencia</label><select id="medical" name="medical"><option value="match">Coincidencia médica</option><option value="review">Por revisar</option><option value="all">Todas las publicaciones</option></select>
+          <button type="button" id="filters-toggle" class="advanced-toggle" aria-controls="extra-filters" aria-expanded="false">Más filtros ${icon('chevron')}</button>
+          <div id="extra-filters" class="advanced-fields">
           <label for="entity">Entidad convocante</label><input id="entity" name="entity" maxlength="200" placeholder="Nombre de la entidad">
           <div class="field-pair"><div><label for="year">Año de convocatoria</label><select id="year" name="year"><option value="">Todos los años</option></select></div></div>
           <label for="object">Objeto de contratación</label><select id="object" name="object"><option value="">Todos los objetos</option><option>Bien</option><option>Servicio</option><option>Obra</option><option>Consultoría de Obra</option></select>
-          <label for="medical">Tipo de coincidencia</label><select id="medical" name="medical"><option value="match">Coincidencia médica</option><option value="review">Por revisar</option><option value="all">Todas las publicaciones</option></select>
           <label for="category">Categoría del producto</label><select id="category" name="category"><option value="">Todas las categorías</option></select>
           <fieldset class="date-fields"><legend>Fecha de publicación</legend><div><label for="date_from">Desde</label><input id="date_from" name="date_from" type="date"></div><div><label for="date_to">Hasta</label><input id="date_to" name="date_to" type="date"></div></fieldset>
+          </div>
           <p id="filter-error" class="field-error" role="alert" hidden></p><button class="button primary full" type="submit">${icon('search')} Buscar oportunidades</button>
           <button class="button subtle full" id="save-search" type="button">${icon('bookmark')} Guardar búsqueda</button>
-        </form><div class="filter-footnote"><span class="mini-label">UN DATO ÚTIL</span><p>Las palabras clave ayudan a encontrar coincidencias. Revisa el detalle para confirmar que el producto corresponde a tu empresa.</p></div></aside>
+        </form></aside>
         <div class="content-column" id="resultados" tabindex="-1">
           <div class="content-heading"><div><h2 id="dataset-title">Oportunidades recientes</h2></div><button id="refresh" class="button outline small">${icon('refresh')} Actualizar</button></div>
           <p id="dataset-note" class="context-note">Publicaciones detectadas en el buscador de SEACE. Su vigencia se confirma en la fuente oficial.</p>
@@ -36,7 +38,7 @@ export function renderShell(): string {
           <div id="loading" class="loading" role="status"><span class="spinner"></span><span>Consultando oportunidades…<br><span class="quiet">El primer acceso puede tardar cerca de un minuto.</span></span></div>
           <div id="search-results" hidden>
             <section class="metrics selection-metrics" aria-label="Resumen de la selección" id="metrics"></section>
-            <details class="selection-breakdown"><summary>Distribución de esta búsqueda</summary><div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3><span class="mini-label">SELECCIÓN ACTUAL</span></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades con más publicaciones</h3></div><ol id="top-entities"></ol></section></div></details>
+            <details class="selection-breakdown"><summary>Distribución de esta búsqueda</summary><div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades con más publicaciones</h3></div><ol id="top-entities"></ol></section></div></details>
             <section class="card results-card" aria-labelledby="results-title"><div class="results-toolbar"><div><h3 id="results-title">Convocatorias encontradas</h3><p id="results-count"></p></div><div class="result-actions"><label class="sr-only" for="sort">Ordenar resultados</label><select id="sort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option></select><button id="export" class="button outline small">${icon('download')} Exportar CSV</button></div></div>
               <div class="table-scroll"><table><caption class="sr-only">Resultados de la búsqueda de contrataciones públicas</caption><thead><tr><th>Convocatoria / entidad</th><th>Producto o servicio</th><th>Publicación</th><th>Monto informado</th><th><span class="sr-only">Ver detalle</span></th></tr></thead><tbody id="records"></tbody></table></div>
               <div id="empty" class="empty-state" hidden><span class="empty-symbol">${icon('search')}</span><h3>No encontramos coincidencias</h3><p>Prueba otra palabra, amplía las fechas o selecciona todos los tipos de coincidencia.</p></div>
@@ -55,6 +57,7 @@ export function renderShell(): string {
         <div class="page-heading"><div><h1 tabindex="-1">Estado del sistema</h1><p>Comprueba la captura de publicaciones, el enriquecimiento y la cobertura de la fuente.</p></div><button class="button outline" data-dashboard-refresh>${icon('refresh')} Actualizar estado</button></div>
         <p class="dashboard-feedback context-note" role="status"></p><div data-dashboard-body></div>
       </section>
+      <section id="record-view" class="record-page" hidden aria-label="Detalle de la convocatoria"></section>
       <footer><span class="footer-brand">kipu<span>Una conexión con nuevas oportunidades.</span></span><p>Fuente: SEACE / OECE · Datos públicos de Perú<br>Las coincidencias no sustituyen la revisión de la convocatoria oficial.</p><button id="footer-coverage" class="text-button">Fuentes y cobertura</button></footer>
     </div>
   </main>

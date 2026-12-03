@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeFromHash, routePaths } from '../src/application/navigation';
+import { recordFromHash, recordHref, routeFromHash, routePaths } from '../src/application/navigation';
 import { completionPercent, recentHeartbeat } from '../src/domain/coverage';
 
 describe('rutas estáticas y cobertura', () => {
@@ -19,5 +19,11 @@ describe('rutas estáticas y cobertura', () => {
     expect(recentHeartbeat('2026-11-29T14:50:00Z', now)).toBe(false);
     expect(recentHeartbeat(undefined, now)).toBe(false);
     expect(recentHeartbeat('fecha inválida', now)).toBe(false);
+  });
+  it('enlaza una convocatoria y una sección sin depender del servidor de archivos', () => {
+    expect(recordFromHash(recordHref('test-record'))).toEqual({ id: 'test-record', section: 'general' });
+    expect(recordFromHash(recordHref('test-record', 'documentos'))).toEqual({ id: 'test-record', section: 'documentos' });
+    expect(routeFromHash(recordHref('test-record', 'analisis'))).toBe('record');
+    for (const hash of ['#/convocatoria/%E0%A4%A', '#/convocatoria/a%2Fb', '#/convocatoria/a/no-existe', '#/convocatoria/<script>']) expect(recordFromHash(hash)).toBeNull();
   });
 });

@@ -84,7 +84,9 @@ input::placeholder { color: #64777b; opacity: 1; }
 @media (min-width: 901px) {
   .filter-panel .date-fields { grid-template-columns: minmax(0, 1fr); }
 }
-.advanced-toggle { display: none; }
+.advanced-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; background: none; border: 0; padding: 8px 0; margin-block: 8px; color: var(--accent-strong); min-height: 44px; font-size: .875rem; }
+.advanced-fields { display: none; padding-bottom: .75rem; }
+.filter-panel.show-advanced .advanced-fields { display: block; }
 .filter-footnote { border-top: 1px solid var(--line); padding-top: 15px; margin-top: 20px; }
 .filter-footnote .mini-label { display: none; }
 .filter-footnote p { font-size: .8125rem; line-height: 1.65; color: var(--muted); }
@@ -293,7 +295,7 @@ progress { display: block; width: 100%; height: 10px; accent-color: var(--accent
   .panel-heading, label[for="q"], .search-input, .advanced-toggle, #filter-error { grid-column: 1 / -1; }
   .filter-panel label { margin-top: 12px; }
   .advanced-toggle { display: inline-flex; align-items: center; justify-content: space-between; background: none; border: 0; padding: 8px 0; margin-top: 8px; color: var(--accent-strong); min-height: 44px; font-size: .875rem; }
-  .filter-panel:not(.show-advanced) #filters > label:not([for="q"]), .filter-panel:not(.show-advanced) #entity, .filter-panel:not(.show-advanced) .field-pair, .filter-panel:not(.show-advanced) #object, .filter-panel:not(.show-advanced) #medical, .filter-panel:not(.show-advanced) #category, .filter-panel:not(.show-advanced) .date-fields { display: none; }
+  .filter-panel #filters { display: block; }
   .filter-panel.show-advanced form { display: block; }
   .filter-footnote { display: none; }
   .filter-panel .button { margin-top: 6px; }

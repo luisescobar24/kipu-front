@@ -16,11 +16,12 @@ Encontrar publicaciones recientes de SEACE y revisar antecedentes verificables d
 
 ## Operating Context
 
-El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y guardar búsquedas en el navegador. Los avisos existentes enlazan a una publicación mediante `?registro=...`. La aplicación se consulta en escritorio y móvil. El recolector y el enriquecedor trabajan en Windows; la API publicada usa Render, la interfaz GitHub Pages y los datos Supabase.
+El buscador permite filtrar, abrir una página independiente por convocatoria, seguir la fuente oficial y guardar búsquedas en el navegador. La página separa información general, resumen ejecutivo, documentos, asistente y análisis comercial. Los avisos existentes con `?registro=...` siguen funcionando y abren la nueva página. La aplicación se consulta en escritorio y móvil. El recolector y el enriquecedor trabajan en Windows; la API publicada usa Render, la interfaz GitHub Pages y los datos Supabase.
 
 ## Capabilities and Constraints
 
 - Mantener filtros, histórico, exportación, enlaces de avisos y consultas automáticas.
+- La navegación de una convocatoria conserva la búsqueda al volver. Cambiar de sección conserva la página documental, la pregunta escrita y la conversación de esa convocatoria.
 - Mostrar antecedentes después de enriquecer las publicaciones nuevas, con estados pendientes explícitos.
 - Generar un primer cruce por descripción con publicaciones guardadas, incluso mientras la lectura de SEACE está pendiente. Sus referencias permanecen separadas de empresas, especificaciones y precios verificados.
 - El análisis comercial piloto cubre jeringas hipodérmicas, jeringas perfusoras, equipos de infusión y resinas de fotocurado. Las empresas requieren coincidencias del producto, no solo de su familia.

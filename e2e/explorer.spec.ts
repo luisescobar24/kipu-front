@@ -49,7 +49,7 @@ test('separa las tres vistas, permite recargar su ruta y conserva los filtros', 
 
 test('permite revisar por qué una empresa tiene antecedentes del producto', async ({ page }) => {
   await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({json:intelligence}));
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.getByRole('heading',{name:'Empresas con antecedentes del producto'})).toBeVisible();
   await page.locator('.supplier-proof summary').click();
   await expect(page.locator('.supplier-proofs')).toContainText('Coincide en: código CUBSO, gramaje, contenido del kit, unidad.');
@@ -64,7 +64,7 @@ test('permite revisar antecedentes por descripción con el expediente de SEACE p
       entity:'Hospital anterior',description:'Adquisición de desfibrilador con monitor',source_url:record.source_url,
       basis:'description_only',published_at:'2026-11-01T12:00:00Z',matched_terms:['desfibrilador']}]};
   await page.route('**/api/v1/records/test-record/intelligence',route=>route.fulfill({json:sample}));
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.getByRole('heading',{name:'Primer cruce con el histórico'})).toBeVisible();
   await expect(page.getByRole('link',{name:'LP-ANTERIOR-DESFIBRILADOR',exact:true})).toHaveAttribute('href',/registro=old-record/);
   await expect(page.getByText('Expediente pendiente de lectura en SEACE.',{exact:true})).toBeVisible();
@@ -85,12 +85,13 @@ test('muestra el estado de antecedentes en recientes y permite abrirlos directam
   await expect(page.locator('#loading')).toBeHidden();
   await page.clock.fastForward(15001);
   await expect(page.locator('.antecedent-status')).toHaveText('1 empresa con antecedentes');
-  const button=page.getByRole('button',{name:`Revisar antecedentes de ${record.nomenclature}`,exact:true});
+  const button=page.getByRole('link',{name:`Revisar antecedentes de ${record.nomenclature}`,exact:true});
+  const tapHeight=await button.evaluate(el=>el.getBoundingClientRect().height);
   await button.focus(); await button.press('Enter');
-  await expect(page.getByRole('heading',{name:'Expediente y antecedentes',exact:true})).toBeInViewport();
-  expect(await page.locator('.intelligence-view').evaluate(el=>el===document.activeElement)).toBe(true);
+  await expect(page.locator('[data-record-panel=analisis] h2')).toBeInViewport();
+  expect(await page.locator('[data-record-panel=analisis] h2').evaluate(el=>el===document.activeElement)).toBe(true);
   expect(detailReads).toBe(1);
-  expect(await button.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  expect(tapHeight).toBeGreaterThanOrEqual(44);
 });
 
 test('muestra un extracto técnico verificable sin interpretar su contenido como HTML', async ({ page }) => {
@@ -100,7 +101,7 @@ test('muestra un extracto técnico verificable sin interpretar su contenido como
   item.cubso='4214260900046128'; item.family='jeringa_perfusora'; item.specification={compatibility:['stellant']};
   item.technical_evidence=[{document_name:'Bases integradas.docx',observed_at:'2026-11-28T20:00:00Z',excerpt:'Jeringa de 200 cc compatible con STELLANT. <img src=x onerror=alert(1)>'}];
   await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({json:sample}));
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await page.getByText('Ítems, ofertas y resultado de compra',{exact:true}).click();
   const summary=page.getByText('Ver extracto de las bases',{exact:true});
   await summary.focus(); await summary.press('Enter');
@@ -117,11 +118,11 @@ test('incorpora los antecedentes que terminan después de abrir una convocatoria
     reads++;
     return route.fulfill({ json: reads === 1 ? { status: 'pending', process: { ...intelligence.process, dossier: null, analysis: null, enrichment_status: 'pending' } } : intelligence });
   });
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.getByText('Expediente pendiente de lectura en SEACE.', { exact: false })).toBeVisible();
   await page.clock.fastForward(15000);
   await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
   await page.clock.fastForward(45000);
   expect(reads).toBe(2);
 });
@@ -137,7 +138,7 @@ test('conserva costos privados y secciones abiertas al actualizar el análisis',
     result.process!.analysis_stale = reads === 1;
     return route.fulfill({ json: result });
   });
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await page.getByText('Simular mi precio mínimo', { exact: true }).click();
   await page.getByLabel('Costo total de mi oferta', { exact: true }).fill('800');
   await page.getByLabel('Margen sobre ventas (%)', { exact: true }).fill('20');
@@ -159,7 +160,7 @@ test('actualiza los nuevos históricos sin perder la comparación inicial ni los
     result.process!.history_search={status:reads===1 ? 'reading':'ready',processes_found:2,dossiers_pending:reads===1 ? 1:0,completed_at:null};
     return route.fulfill({json:result});
   });
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.locator('.history-search-status')).toContainText('queda 1 expediente por leer');
   await expect(page.getByRole('heading',{name:'Empresas con antecedentes del producto'})).toBeVisible();
   await page.getByText('Simular mi precio mínimo',{exact:true}).click();
@@ -167,7 +168,7 @@ test('actualiza los nuevos históricos sin perder la comparación inicial ni los
   await page.clock.fastForward(15000);
   await expect(page.locator('.history-search-status')).toContainText('Se completó una búsqueda acotada');
   await expect(page.getByLabel('Costo total de mi oferta',{exact:true})).toHaveValue('800');
-  await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await page.getByRole('link',{name:'Volver a resultados',exact:true}).click();
   await page.clock.fastForward(60000);
   expect(reads).toBe(2);
 });
@@ -176,12 +177,12 @@ test('búsqueda, detalle, contenido externo seguro y guardado', async ({ page })
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('button', { name: record.nomenclature, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: record.nomenclature, exact: true })).toBeVisible();
   await expect(page.locator('#records img')).toHaveCount(0);
-  await page.getByRole('button', { name: record.nomenclature, exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('link', { name: record.nomenclature, exact: true }).click();
+  await expect(page.locator('#record-view')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Consultar en SEACE' })).toHaveAttribute('href', /seace.gob.pe/);
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
   await page.getByLabel('Producto o palabra clave').fill('jeringas');
   await page.getByRole('button', { name: 'Guardar búsqueda', exact: true }).click();
   await page.getByRole('button', { name: 'Mis búsquedas', exact: true }).click();
@@ -210,7 +211,7 @@ test('informa errores de conexión y fechas invertidas', async ({ page }) => {
 
 test('abre el enlace que llegaría por correo', async ({ page }) => {
   await page.goto('/?registro=test-record');
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('#record-view')).toBeVisible();
   await expect(page.getByRole('heading', { name: record.nomenclature })).toBeVisible();
 });
 
@@ -218,7 +219,7 @@ test('muestra antecedentes comprobables y calcula costos solo en el navegador', 
   const writes: string[] = [];
   page.on('request', request => { if (request.method() !== 'GET') writes.push(request.url()); });
   await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({ json: intelligence }));
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.getByRole('heading', { name: 'Expediente y antecedentes' })).toBeVisible();
   await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
   await expect(page.getByText('Muestra limitada: menos de tres procesos.')).toBeVisible();
@@ -238,17 +239,17 @@ test('muestra antecedentes comprobables y calcula costos solo en el navegador', 
   await expect(page.locator('#offer-output')).toContainText('1000.00');
   expect(writes).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(await page.locator('#dialog').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
+  expect(await page.locator('#record-view').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('intelligence.png'), fullPage: true });
 });
 
 test('conserva el detalle cuando el análisis falla y descarta respuestas tras cerrar', async ({ page }) => {
   await page.route('**/api/v1/records/test-record/intelligence', route => route.fulfill({ status: 503, json: { detail: 'No disponible' } }));
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/analisis');
   await expect(page.getByRole('heading', { name: record.nomenclature })).toBeVisible();
   await expect(page.getByText('El análisis histórico no está disponible en este momento.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
+  await expect(page.locator('#record-view')).not.toBeVisible();
 });
 
 test('renueva los resultados con los filtros y retoma al volver a la pestaña', async ({ page }) => {
@@ -273,7 +274,7 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
   await expect(page.locator('#results-count')).toContainText('jeringas');
   name = 'LP-NUEVA-LECTURA';
   await page.clock.fastForward(61000);
-  await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
   await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
   await expect(page.locator('#data-sync')).toContainText('Actualización automática cada 15 segundos');
   await expect(page.locator('#loading')).toBeHidden();
@@ -286,7 +287,7 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
     Object.defineProperty(document, 'hidden', { get: () => false, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
   expect(query).toBe('jeringas');
 });
 
@@ -298,7 +299,7 @@ test('conserva los resultados cuando falla una actualización automática', asyn
   await page.clock.fastForward(61000);
   await expect(page.locator('#data-sync')).toContainText('Conservamos los resultados');
   await expect(page.locator('#search-results')).toBeVisible();
-  await expect(page.getByRole('button', { name: record.nomenclature, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: record.nomenclature, exact: true })).toBeVisible();
   await expect(page.locator('#error-state')).toBeHidden();
   await expect(page.locator('#loading')).toBeHidden();
 });
@@ -321,7 +322,7 @@ test('una consulta lenta del estado no retrasa las nuevas oportunidades', async 
   try {
     await page.clock.fastForward(15001);
     await expect.poll(() => statusRequested).toBe(true);
-    await expect(page.getByRole('button', { name: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO', exact: true })).toBeVisible();
   } finally { releaseStatus(); }
 });
 
@@ -362,16 +363,16 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
       { id: annexId, name: claim.name, kind: 'pdf', page_count: 30, unreadable: [], original_available: true, summary_error: null, summary: null }
     ] } });
   });
-  await page.goto('/?registro=test-record');
+  await page.goto('/#/convocatoria/test-record/resumen');
   await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeVisible();
-  await page.locator('.bases-view h3').evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await page.locator('.bases-summary h2').scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath('bases-summary.png'), scale: 'css' });
-  await page.getByRole('button', { name: 'Página PDF 22', exact: true }).click();
+  await page.getByRole('button', { name: `Ver página PDF 22 de ${claim.name}`, exact: true }).click();
   await expect(page.locator('[data-bases-text]')).toContainText('Se presenta una muestra.');
   await expect(page.locator('[data-bases-number]')).toHaveValue('22');
-  await expect(page.locator('[data-bases-select]')).toHaveValue(documentId);
-  await expect(page.locator('[data-bases-page-label]')).toContainText(claim.name);
-  expect(await page.locator('#dialog').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
+  await expect(page.locator('#bases-document-reader')).toHaveValue(annexId);
+  await expect(page.locator('[data-bases-page-label]')).toContainText('Página PDF 22 de 30');
+  expect(await page.locator('#record-view').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
   await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', /original\.pdf#page=22$/);
   await page.locator('.bases-reader').evaluate(element => element.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: test.info().outputPath('bases-reader.png'), scale: 'css' });
@@ -379,11 +380,14 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
   await page.getByRole('button', { name: 'Ver texto', exact: true }).click();
   await expect(page.locator('[data-bases-text]')).toContainText('Texto temporalmente no disponible.');
   await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', new RegExp(annexId + '/original\\.pdf#page=23$'));
-  await page.locator('.bases-chat summary').click();
+  const mobileSection = page.getByRole('combobox', { name: 'Sección de la convocatoria', exact: true });
+  if (await mobileSection.isVisible()) await mobileSection.selectOption('asistente');
+  else await page.getByRole('navigation', { name: 'Secciones de la convocatoria' }).getByRole('link', { name: 'Consultar las bases', exact: true }).click();
+  await expect(page.locator('#bases-document-chat')).toHaveValue(documentId);
   await page.getByLabel('Tu pregunta').fill('¿Cuál es el plazo de entrega?');
   await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
   await expect(page.locator('[data-bases-messages]')).toContainText('La entrega es de 10 días calendario.', { timeout: 20000 });
-  await expect(page.locator('[data-bases-select]')).toBeEnabled();
+  await expect(page.locator('#bases-document-chat')).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.bases-chat').scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath('bases-with-citations.png'), fullPage: true });

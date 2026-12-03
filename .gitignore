@@ -10,3 +10,4 @@ coverage/
 .DS_Store
 .impeccable/*
 !.impeccable/design.json
+.taste-skill/

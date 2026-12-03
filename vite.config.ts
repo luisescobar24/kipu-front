@@ -4,6 +4,9 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: './',
   build: { target: 'es2022', sourcemap: false },
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173, strictPort: true,
+    watch: { ignored: ['**/.taste-skill/**', '**/.impeccable/**', '**/test-results/**', '**/playwright-report/**'] },
+  },
   preview: { port: 4173, strictPort: true },
 });
