@@ -1,0 +1,26 @@
+
+perf #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604 @ 390px
+  WARN  host CPU load (before/after)               99/95 %        busy host: timing verdicts capped at WARN, rerun when idle
+  PASS  total transfer                             37.5 KiB       html 1K  css 8.3K  js 25.7K  other 2.5K
+  PASS  requests                                   6              5 by load
+  PASS  images bytes                               0 KiB          0 files
+  PASS  JS parsed                                  80 KiB         1 files, 25.7K gz
+  PASS  CSS                                        8.3 KiB        1 files
+  PASS  font families                              0              
+  PASS  font files                                 0              0K
+  PASS  images without width+height                0              
+  PASS  below-fold images not lazy                 0              
+  PASS  oversized images (natural > 2.2x shown)    0              
+  PASS  WebGL live at load                         0              
+  PASS  WebGL live at bottom                       0              
+  PASS  WebGL peak live                            0              0 contexts made in all
+  PASS  long tasks                                 2              runs 3, 2..2, busy host, max 715ms
+  PASS  blocking time                              330 ms         runs 3, 268..776, busy host ms; at load 162ms
+  PASS  FCP (CPU, relative)                        2212 ms        runs 3, 388..2460, busy host
+  PASS  LCP (CPU, relative)                        2212 ms        runs 3, 388..2632, busy host, p
+  PASS  layout shift                               0.000          runs 3, 0.000..0.221; at load 0.000
+  PASS  modules loaded, never mounted              0              
+  PASS  broken requests                            0              
+  PASS  page height                                2.3 screens    DOM 304 nodes
+
+SUMMARY #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604: 0 FAIL, 1 WARN  -> WARN

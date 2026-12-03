@@ -1,0 +1,122 @@
+gate: checking http://127.0.0.1:5173/#/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604 (software); this takes a few minutes on a CPU Chrome
+gate: 39 FAIL open
+  FAIL nav              div#app > header.site-header > div.shell.header-inner > a.brand "k kipu Contratación públi  [1440]
+       nav link wraps to a second line
+       fix: make the nav one bar from the content's left edge to its right edge, with every link and action inside it
+  FAIL no-visual        section#record-view "SIE-SIE-6-2026-DIRIS LS-1"  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL button-styles    (one screen)  [1440, 390]
+       3 button styles on one screen: soft, fill #e6f2ef ("Oportunidades"); soft, fill #ffffff, outline #b9cccc ("Copiar enlace"); soft, fill #10574f ("Consultar en SEACE"); the odd one out: "Consultar en SEACE"
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL button-styles    (the page)  [1440, 390]
+       3 button styles on the page: soft, fill #e6f2ef x2 ("Oportunidades"); soft, fill #10574f x1 ("Consultar en SEACE"); soft, fill #ffffff, outline #b9cccc x2 ("Copiar enlace")
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL copy-headline    section#record-view > header.record-header > div.record-identity > h1 "SIE-SIE-6-2026-DIRI  [1440]
+       "SIE-SIE-6-2026-DIRIS LS-1" does not name what is sold (aplicacion de convocatorias publicas, aplicacion, convocatorias, publicas, from flags)
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  FAIL copy-actions     div.record-content > section.record-panel:nth-of-type(1) > div.record-general-next > a.but  [1440, 390]
+       3 actions in the hero ("Consultar en SEACE", "Copiar enlace", "Ver resumen ejecutivo"); at most 2
+       fix: few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close
+  FAIL off-grid         section#record-view > header.record-header > div.record-identity > span.badge.neutral "Sin  [1440, 390]
+       left edge at 40px, 8px off the page margin at 32px (6 elements, like h1); 5 more in this section off the grid too (a:nth-of-type(2) at 48px, a:nth-of-type(3) at 48px, a:nth-of-type(4) at 48px, a:nth-of-type(5) at 48px, .
+       fix: move it onto the page margin, or the column edge its section uses
+  FAIL text-contrast    section#record-view > div.record-layout > aside.record-sidebar > p.record-source-hint "Inf  [1440]
+       body text in #52666b on #f4f7f7 reads 5.62:1 (needs 7:1)
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL text-contrast    section.record-panel:nth-of-type(1) > div.record-general-next > div > p "Consulta el resum  [1440, 390]
+       body text in #52666b on #ffffff reads 6.05:1 (needs 7:1)
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL links            div#app > header.site-header > div.shell.header-inner > a.brand "k kipu Contratación públi  [1440]
+       "k kipu Contratación pública" goes to #/oportunidades, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            header.site-header > div.shell.header-inner > nav.main-nav > a.route-link:nth-of-type(1) "  [1440]
+       "Oportunidades" goes to #/oportunidades, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            header.site-header > div.shell.header-inner > nav.main-nav > a.route-link:nth-of-type(2) "  [1440]
+       "Análisis comercial" goes to #/dashboard, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            header.site-header > div.shell.header-inner > nav.main-nav > a.route-link:nth-of-type(3) "  [1440]
+       "Estado del sistema" goes to #/estado, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            section#record-view > a.record-back "Volver a resultados"  [1440]
+       "Volver a resultados" goes to #/oportunidades, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-layout > aside.record-sidebar > nav.record-navigation > a:nth-of-type(1) "Infor  [1440]
+       "Información general" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-layout > aside.record-sidebar > nav.record-navigation > a:nth-of-type(2) "Resum  [1440]
+       "Resumen ejecutivo" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604/resumen, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-layout > aside.record-sidebar > nav.record-navigation > a:nth-of-type(3) "Bases  [1440]
+       "Bases y documentos" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604/documentos, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-layout > aside.record-sidebar > nav.record-navigation > a:nth-of-type(4) "Consu  [1440]
+       "Consultar las bases" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604/asistente, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-layout > aside.record-sidebar > nav.record-navigation > a:nth-of-type(5) "Análi  [1440]
+       "Análisis comercial" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604/analisis, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL links            div.record-content > section.record-panel:nth-of-type(1) > div.record-general-next > a.but  [1440]
+       "Ver resumen ejecutivo" goes to #/convocatoria/777afa977425a3220fc9ac3179447c2613897e9c3f9f379ff677116550561604/resumen, which is not on this page
+       fix: point every link at a real section, page or file
+  FAIL focus-ring       h1:focus, main:focus  [1440]
+       "h1:focus, main:focus" in index-CA1Qih1V.css removes the focus outline and sets nothing in its place
+       fix: keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it
+  FAIL moment-none      (the page)  [1440]
+       a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)
+       fix: deal one (moments.mjs pick --page software) and mount it in its own section
+  FAIL hero-screen      main#main-content > div.shell.workspace "Oportunidades de contrataciónEncuentra c"  [1440]
+       the hero ends at 1306px on a 900px screen, 406px below the fold: it ends at the fold, 1px either way (SR-1)
+       fix: make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter
+  FAIL section-height   main#main-content > div.shell.workspace "Oportunidades de contrataciónEncuentra c"  [1440]
+       the section starts at 85px, 85px below the screen grid (0 x 900px): sections start on whole screens (SR-2)
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL one-section      main#main-content > div.shell.workspace "Oportunidades de contrataciónEncuentra c"  [1440]
+       a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-section      section#record-view > div.record-layout > div.record-content > section.record-panel:nth-of  [1440]
+       a band: a box 82% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL one-heading      h2#record-general-title "Información general"  [1440]
+       the hero holds an h2 (1): its heading is the h1, and an h2 opens the next section (SR-5)
+       fix: give each section one h2, first in its .wrap, and the hero only its h1
+  FAIL container-edges  div#app > header.site-header "kkipuContratación pública Oportunidades "  [1440]
+       the nav's content runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  main#main-content > div.shell.workspace "Oportunidades de contrataciónEncuentra c"  [1440]
+       the content of section 1 runs 32px from the left and 32px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)
+       fix: use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone
+  FAIL container-edges  a.skip-link "Ir al contenido principal"  [1440]
+       a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  div#app "kkipuContratación pública Oportunidades "  [1440]
+       a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)
+       fix: build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing
+  FAIL container-edges  section.record-panel:nth-of-type(1) > dl.record-facts > div:nth-of-type(3) > dt "Tipo de c  [1440]
+       4 text blocks start on a left line at x 317, 285px from the container's left: text starts on the container's left, or on one split line (x 615, 732, 849) (also "Bien · 2026", "Revisa las condiciones de partic", "Consulta
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  h2#record-general-title "Información general"  [1440]
+       the h2 starts 285px right of the container's left: every h1 and h2 starts on it, 2px either way (and 1 more like it: x 48) (SR-6)
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges  section#record-view > div.record-layout > div.record-content > section.record-panel:nth-of  [1440]
+       a box over half the container wide runs 284-1408px, not on the container's lines at 32-1408px (SR-6)
+       fix: run the picture or box from the container's left line to its right line, or put it in a row or a split
+  FAIL row-lines        div.record-layout > div.record-content > section.record-panel:nth-of-type(1) > dl.record-f  [1440]
+       a row of 2 items: its first item starts at 317px, the container's left line at 32px; its last item ends at 1375px, the container's right line at 1408px (2px either way) (SR-7)
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+  FAIL nav              header.site-header > div.shell.header-inner > nav.main-nav > a.route-link:nth-of-type(2) "  [390]
+       nav link wraps to a second line
+       fix: make the nav one bar from the content's left edge to its right edge, with every link and action inside it
+  FAIL nav              header.site-header > div.shell.header-inner > nav.main-nav > a.route-link:nth-of-type(3) "  [390]
+       nav link wraps to a second line
+       fix: make the nav one bar from the content's left edge to its right edge, with every link and action inside it
+  FAIL button-styles    section#record-view > header.record-header > div.record-actions > button.button.outline "C  [390]
+       one button style (soft, fill #ffffff, outline #b9cccc) in 2 heights: 44, 60px ("Copiar enlace" 60px, "Ver resumen ejecutivo" 44px)
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL container        page  [1440, 390]
+       no .wrap
+       fix: put the content in one .wrap
+  13 WARN (not blocking), first: fold-cut section.record-panel:nth-of-type(1) > di; copy-headings div.record-layout > div.record-content >; copy-buttons header.site-header > div.shell.header-in; label-centre div.record-layout > aside.record-sidebar; stranded-action section#record-view > header.record-head
+A FAIL you judge false: add {"check": "<id>", "target": "<its where, enough to name that one finding>", "reason": "<why, 12+ characters>"} to .taste-skill/waivers.json (one finding each, 5 at most, never for kit-edited or checker-gaming); it goes in your report. Never edit the kit's files or hide the page from the checker.
+GATE: FAIL 39 (round 1 of 3)
