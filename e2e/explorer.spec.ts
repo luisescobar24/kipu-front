@@ -347,7 +347,7 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
   test.setTimeout(60000);
   const documentId = 'a'.repeat(64);
   const annexId = 'b'.repeat(64);
-  const claim = { text: 'La entrega es de 10 días calendario.', quote: 'El plazo de entrega es de 10 días calendario.', document_id: annexId, name: 'Anexo TDR de prueba.pdf', kind: 'pdf', page: 22 };
+  const claim = { text: 'La entrega es de 10 días calendario.', quote: 'El plazo de entrega es de 10 días calendario.', document_id: annexId, name: '[PDF de Word] BASES+COMPARACION+DE+PRECIOS+2+SEGUNDA+CONVOCATORIA_20261202_221105_744.doc', kind: 'pdf', page: 22 };
   await page.route('**/api/v1/records/test-record/bases**', route => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname.endsWith('/pages/23')) return route.fulfill({ status: 503, json: { detail: 'Texto temporalmente no disponible.' } });
@@ -371,6 +371,7 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
   await expect(page.locator('[data-bases-number]')).toHaveValue('22');
   await expect(page.locator('[data-bases-select]')).toHaveValue(documentId);
   await expect(page.locator('[data-bases-page-label]')).toContainText(claim.name);
+  expect(await page.locator('#dialog').evaluate(d => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
   await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', /original\.pdf#page=22$/);
   await page.locator('.bases-reader').evaluate(element => element.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: test.info().outputPath('bases-reader.png'), scale: 'css' });
