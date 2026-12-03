@@ -27,8 +27,8 @@ El buscador permite filtrar, consultar una ficha, seguir la fuente oficial y gua
 - Los promedios son descriptivos y separan ofertas, adjudicaciones y contratos; requieren especificaciones, unidades y moneda compatibles.
 - Las probabilidades solo se muestran con un modelo validado. El simulador de costos funciona en el navegador.
 - Una descripción idéntica de jeringa perfusora con otro CUBSO puede mostrarse por separado como antecedente por verificar. No alimenta precios ni probabilidades hasta verificar su equivalencia.
-- Las visitas a la página solo leen datos. La descarga masiva de documentos permanece desactivada por instrucción del usuario.
-- La ficha permite leer bases por página y consultar borradores de resumen con citas. El piloto de OCR y Qwen3 4B está limitado a las diez convocatorias recientes seleccionadas expresamente. Las preguntas explícitas al asistente crean trabajos en la cola; abrir una ficha no inicia descargas ni generación.
+- Las visitas a la página solo leen datos. La descarga general de adjuntos permanece desactivada. Desde el 3 de diciembre de 2026 el usuario autorizó una cola separada para descargar bases y generar resúmenes locales de nuevas convocatorias, con fecha de corte explícita en su política.
+- La ficha permite leer bases por página y consultar borradores de resumen con citas. El piloto de OCR y Qwen3 4B conserva sus diez convocatorias históricas; la cola automática tiene su propia selección inicial y alcance por fecha. Las preguntas explícitas al asistente crean trabajos en la cola; abrir una ficha no inicia descargas ni generación.
 - No sumar publicaciones recientes y procesos históricos como una única cantidad.
 
 ## Brand Commitments
