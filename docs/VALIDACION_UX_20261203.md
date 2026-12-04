@@ -56,6 +56,8 @@ El [rendimiento móvil medido](evidence/ux-20261203/perf-mobile.txt) sobre el co
 
 El workflow existente compila con la API HTTPS pública y ejecuta la suite completa antes de desplegar GitHub Pages. Ruta de entrada: `#/convocatoria/<id>`; las cuatro secciones específicas añaden `/resumen`, `/documentos`, `/asistente` o `/analisis`. La verificación del despliegue debe comprobar el último [workflow de Pages](https://github.com/luisescobar24/kipu-front/actions/workflows/pages.yml) y un enlace real de convocatoria.
 
+Verificación pública del 4 de diciembre de 2026: el [workflow del commit ed94bce](https://github.com/luisescobar24/kipu-front/actions/runs/47183733766) terminó con build y deploy aprobados, incluidas las pruebas unitarias y los 48 escenarios completos. El HTML público sirvió `index-JLr77EE9.js` y `index-CA1Qih1V.css`; se verificaron las rutas independientes y la URL HTTPS de Render dentro del bundle. La API respondió con la convocatoria y sus bases disponibles. Una captura real en GitHub Pages confirmó el resumen, sus extractos desplegables y sus referencias por página.
+
 ## Límites del contenido
 
 La nueva estructura no convierte un resumen pendiente en disponible. Los resúmenes siguen rotulados como borradores con citas, los montos ausentes permanecen como No informado y los originales se ofrecen únicamente cuando la API los declara disponibles. El chat requiere que el asistente local esté conectado; su desconexión conserva el texto que se está redactando y permite seguir leyendo las bases.
