@@ -5,7 +5,8 @@ import { icon } from './ui/icons';
 export interface Citation { text: string; quote: string; document_id: string; name: string; kind: 'pdf' | 'docx'; page: number }
 interface Answer { claims: Citation[]; message?: string; requires_review: boolean }
 interface BasesDocument { id: string; name: string; kind: 'pdf' | 'docx'; page_count: number; unreadable: number[]; summary: Answer | null; summary_error: string | null; original_available: boolean }
-interface Overview { status: string; documents: BasesDocument[]; chat_online: boolean }
+interface Processing { status: string; worker_online: boolean }
+interface Overview { status: string; documents: BasesDocument[]; chat_online: boolean; processing?: Processing | null }
 interface Job { id: string; status: 'pending' | 'running' | 'complete' | 'failed'; answer?: Answer; error_code?: string }
 export interface BasesPanes { summary: HTMLElement; reader: HTMLElement; chat: HTMLElement; openReader: () => void }
 const mounts = new WeakMap<HTMLElement, AbortController>();
@@ -46,6 +47,18 @@ function heading(kind: keyof typeof headings) {
   return `<div class="record-panel-heading"><h2 tabindex="-1">${headings[kind][0]}</h2><p>${headings[kind][1]}</p></div>`;
 }
 
+function processingNotice(state?: Processing | null): [string, string] {
+  if (state && ['pending', 'running', 'retry'].includes(state.status) && !state.worker_online) return ['Lectura en espera', 'El proceso local de lectura no registra actividad reciente. La tarea se conserva en cola.'];
+  switch (state?.status) {
+    case 'pending': return ['En cola de lectura', 'Esta convocatoria está programada para descargar y leer sus bases administrativas. El texto y el resumen aparecerán al finalizar el procesamiento.'];
+    case 'running': return ['Lectura en proceso', 'Se están descargando o leyendo las bases administrativas de esta convocatoria. Puedes actualizar esta sección para comprobar el avance.'];
+    case 'retry': return ['Lectura pendiente de reintento', 'Hubo un inconveniente al descargar o leer las bases. La tarea está programada para volver a intentarse.'];
+    case 'review': case 'complete': return ['Lectura por revisar', 'El procesamiento terminó sin una lectura publicable en esta sección. Requiere revisión; puedes consultar los documentos en SEACE.'];
+    case 'unavailable': return ['No se pudo completar la lectura', 'Los intentos automáticos no pudieron recuperar una lectura de estas bases. Consulta los documentos originales en SEACE.'];
+    default: return ['Lectura de bases no disponible', 'Todavía no hay una lectura de las bases para esta convocatoria. Puedes consultar los documentos en SEACE o actualizar esta sección más tarde.'];
+  }
+}
+
 export async function mountBases(recordId: string, panes: BasesPanes, externalSignal: AbortSignal): Promise<void> {
   mounts.get(panes.summary)?.abort();
   const mount = new AbortController(); mounts.set(panes.summary, mount);
@@ -59,16 +72,16 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
   }
   if (focusedPane) panes[focusedPane].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   const setBody = (kind: keyof typeof headings, html: string) => { panes[kind].querySelector<HTMLElement>('[data-bases-body]')!.innerHTML = html; };
-  const empty = (message: string) => {
+  const empty = (message: string, title = 'Lectura de bases no disponible') => {
     for (const kind of ['summary', 'reader', 'chat'] as const) {
-      setBody(kind, `<div class="bases-empty"><h3>Lectura de bases no disponible</h3><p>${e(message)}</p><button class="button outline" type="button" data-bases-refresh>Actualizar lectura ${icon('refresh')}</button></div>`);
+      setBody(kind, `<div class="bases-empty"><h3>${e(title)}</h3><p>${e(message)}</p><button class="button outline" type="button" data-bases-refresh>Actualizar lectura ${icon('refresh')}</button></div>`);
       panes[kind].querySelector<HTMLButtonElement>('[data-bases-refresh]')!.onclick = () => void mountBases(recordId, panes, externalSignal);
     }
   };
   try {
     const overview = await api<Overview>(base, signal);
     if (signal.aborted) return;
-    if (!overview.documents.length) { empty('Todavía no hay una lectura de las bases para esta convocatoria. Puedes consultar los documentos en SEACE o actualizar esta sección más tarde.'); return; }
+    if (!overview.documents.length) { const [title, message] = processingNotice(overview.processing); empty(message, title); return; }
     const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento<select id="bases-document-${kind}" data-bases-select>${overview.documents.map(d => `<option value="${e(d.id)}">${e(d.name)}</option>`).join('')}</select></label>`;
     const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
     setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bases-summary></div>`);

@@ -139,9 +139,15 @@ test('avanzar desde el pie de una página larga muestra el inicio de la siguient
 
 test('recupera una lectura pendiente y explica la desconexión sin borrar lo consultado', async ({ page }) => {
   let ready = false, online = false;
-  await page.route('**/api/v1/records/test-record/bases', route => route.fulfill({ json: ready ? { ...overview, chat_online: online } : { status: 'pending', documents: [], chat_online: false } }));
+  let processing = { status: 'pending', worker_online: true };
+  await page.route('**/api/v1/records/test-record/bases', route => route.fulfill({ json: ready ? { ...overview, chat_online: online } : { status: 'pending', documents: [], chat_online: false, processing } }));
   await page.goto('/#/convocatoria/test-record/resumen');
-  await expect(page.getByRole('heading', { name: 'Lectura de bases no disponible', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'En cola de lectura', exact: true })).toBeVisible();
+  for (const [status, worker_online, title] of [['running', true, 'Lectura en proceso'], ['retry', true, 'Lectura pendiente de reintento'], ['pending', false, 'Lectura en espera'], ['unavailable', true, 'No se pudo completar la lectura']] as const) {
+    processing = { status, worker_online };
+    await page.getByRole('button', { name: 'Actualizar lectura', exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
   ready = true;
   await page.getByRole('button', { name: 'Actualizar lectura', exact: true }).click();
   await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();

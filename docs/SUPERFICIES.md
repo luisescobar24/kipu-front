@@ -63,6 +63,8 @@ Las rutas usan hash para funcionar al abrir o recargar en GitHub Pages. Los enla
 
 Las citas extensas muestran un extracto textual y un control nativo para leerlas completas. El acceso a la página de origen permanece visible al contraerlas. El texto completo se conserva en el documento de la interfaz y no se recorta en la API.
 
+Desde el 4 de diciembre, los estados sin documentos distinguen «En cola de lectura», «Lectura en proceso», «Lectura pendiente de reintento», «Lectura en espera» por falta de actividad local y los casos que necesitan revisión. El botón Actualizar lectura consulta metadatos; no inicia una descarga. Una API anterior que aún no incluye `processing` conserva el mensaje genérico y sigue siendo compatible.
+
 **FINISH.** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Antecedentes del producto
