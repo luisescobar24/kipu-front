@@ -1,5 +1,9 @@
 # Kipu Front
 
+El análisis comercial incorpora un perfil dental de ejemplo con datos reales del corpus: compras afines, compradores recurrentes, proveedores, precios e inventario mensual. El perfil se edita a demanda y permanece en el navegador, incluido el presupuesto. Solo se consulta al servidor la familia y la ventana temporal; los filtros locales no certifican equivalencia técnica ni vigencia. La región se conserva como referencia porque falta una ubicación de entrega verificable.
+
+Las probabilidades y la demanda futura permanecen condicionadas a evidencia suficiente. La página muestra los conteos y los motivos de no habilitar un modelo; los meses sin cargar no se interpretan como cero compras. La comparación de precios conserva unidad, moneda, etapa, corte de evidencia y fecha real de cálculo.
+
 Las convocatorias recientes muestran un primer cruce con publicaciones anteriores guardadas, incluso si el expediente de SEACE sigue pendiente. «Revisar antecedentes» abre sus referencias por descripción, con fechas y enlaces. Ese cruce preliminar permanece separado de empresas y precios verificados; una revisión sin coincidencias también queda indicada.
 
 ## Tres vistas de trabajo

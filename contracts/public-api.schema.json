@@ -1117,6 +1117,43 @@
       "title": "CurrencyAmount",
       "type": "object"
     },
+    "DemandReadiness": {
+      "properties": {
+        "observed_months": {
+          "minimum": 0,
+          "title": "Observed Months",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "required_months": {
+          "minimum": 1,
+          "title": "Required Months",
+          "type": "integer"
+        },
+        "status": {
+          "const": "insufficient_coverage",
+          "title": "Status",
+          "type": "string"
+        },
+        "verified_complete_months": {
+          "minimum": 0,
+          "title": "Verified Complete Months",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "observed_months",
+        "required_months",
+        "verified_complete_months",
+        "reason"
+      ],
+      "title": "DemandReadiness",
+      "type": "object"
+    },
     "Dictionary": {
       "properties": {
         "categorias": {
@@ -1673,6 +1710,320 @@
       "title": "Item",
       "type": "object"
     },
+    "MarketBuyer": {
+      "properties": {
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "first_publication": {
+          "format": "date-time",
+          "title": "First Publication",
+          "type": "string"
+        },
+        "last_publication": {
+          "format": "date-time",
+          "title": "Last Publication",
+          "type": "string"
+        },
+        "observed_gap_days": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Gap Days"
+        },
+        "processes": {
+          "minimum": 1,
+          "title": "Processes",
+          "type": "integer"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        }
+      },
+      "required": [
+        "entity",
+        "processes",
+        "first_publication",
+        "last_publication",
+        "observed_gap_days",
+        "record_id"
+      ],
+      "title": "MarketBuyer",
+      "type": "object"
+    },
+    "MarketCounts": {
+      "properties": {
+        "buyers": {
+          "minimum": 0,
+          "title": "Buyers",
+          "type": "integer"
+        },
+        "complete_bidder_lists": {
+          "minimum": 0,
+          "title": "Complete Bidder Lists",
+          "type": "integer"
+        },
+        "items": {
+          "minimum": 0,
+          "title": "Items",
+          "type": "integer"
+        },
+        "processes": {
+          "minimum": 0,
+          "title": "Processes",
+          "type": "integer"
+        },
+        "specified_items": {
+          "minimum": 0,
+          "title": "Specified Items",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "processes",
+        "buyers",
+        "items",
+        "specified_items",
+        "complete_bidder_lists"
+      ],
+      "title": "MarketCounts",
+      "type": "object"
+    },
+    "MarketMonth": {
+      "properties": {
+        "coverage": {
+          "enum": [
+            "observed_partial",
+            "no_rows_not_proven_empty"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "month": {
+          "title": "Month",
+          "type": "string"
+        },
+        "processes": {
+          "minimum": 0,
+          "title": "Processes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "month",
+        "processes",
+        "coverage"
+      ],
+      "title": "MarketMonth",
+      "type": "object"
+    },
+    "MarketPriceReference": {
+      "properties": {
+        "analysis_stale": {
+          "title": "Analysis Stale",
+          "type": "boolean"
+        },
+        "calculated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calculated At"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_cutoff": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evidence Cutoff"
+        },
+        "item_key": {
+          "title": "Item Key",
+          "type": "string"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/$defs/Price"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "item_key",
+        "description",
+        "price",
+        "analysis_stale",
+        "calculated_at",
+        "evidence_cutoff"
+      ],
+      "title": "MarketPriceReference",
+      "type": "object"
+    },
+    "MarketReport": {
+      "properties": {
+        "buyers": {
+          "items": {
+            "$ref": "#/$defs/MarketBuyer"
+          },
+          "title": "Buyers",
+          "type": "array"
+        },
+        "candidate_limit": {
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Candidate Limit",
+          "type": "integer"
+        },
+        "candidates_examined": {
+          "maximum": 300,
+          "minimum": 0,
+          "title": "Candidates Examined",
+          "type": "integer"
+        },
+        "counts": {
+          "$ref": "#/$defs/MarketCounts"
+        },
+        "demand": {
+          "$ref": "#/$defs/DemandReadiness"
+        },
+        "family": {
+          "enum": [
+            "resina_fotocurado",
+            "equipo_infusion",
+            "jeringa_hipodermica",
+            "jeringa_perfusora"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "inventory": {
+          "items": {
+            "$ref": "#/$defs/MarketMonth"
+          },
+          "title": "Inventory",
+          "type": "array"
+        },
+        "months": {
+          "maximum": 60,
+          "minimum": 12,
+          "title": "Months",
+          "type": "integer"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "opportunities": {
+          "items": {
+            "$ref": "#/$defs/ProcurementRecord"
+          },
+          "title": "Opportunities",
+          "type": "array"
+        },
+        "participation": {
+          "$ref": "#/$defs/ParticipationReadiness"
+        },
+        "period_end": {
+          "format": "date",
+          "title": "Period End",
+          "type": "string"
+        },
+        "period_start": {
+          "format": "date",
+          "title": "Period Start",
+          "type": "string"
+        },
+        "price_references": {
+          "items": {
+            "$ref": "#/$defs/MarketPriceReference"
+          },
+          "title": "Price References",
+          "type": "array"
+        },
+        "suppliers": {
+          "items": {
+            "$ref": "#/$defs/ObservedSupplier"
+          },
+          "title": "Suppliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "family",
+        "period_start",
+        "period_end",
+        "months",
+        "counts",
+        "inventory",
+        "buyers",
+        "suppliers",
+        "price_references",
+        "opportunities",
+        "candidates_examined",
+        "candidate_limit",
+        "participation",
+        "demand",
+        "notes"
+      ],
+      "title": "MarketReport",
+      "type": "object"
+    },
     "Metadata": {
       "properties": {
         "coverage": {
@@ -1831,6 +2182,40 @@
         "contract_processes"
       ],
       "title": "ObservedSupplier",
+      "type": "object"
+    },
+    "ParticipationReadiness": {
+      "properties": {
+        "complete_processes": {
+          "minimum": 0,
+          "title": "Complete Processes",
+          "type": "integer"
+        },
+        "minimum_processes": {
+          "minimum": 1,
+          "title": "Minimum Processes",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "requires_evaluation",
+            "insufficient_data"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "complete_processes",
+        "minimum_processes",
+        "reason"
+      ],
+      "title": "ParticipationReadiness",
       "type": "object"
     },
     "Party": {
@@ -3194,6 +3579,9 @@
     "intelligence_status": {
       "$ref": "#/$defs/IntelligenceStatus"
     },
+    "market": {
+      "$ref": "#/$defs/MarketReport"
+    },
     "metadata": {
       "$ref": "#/$defs/Metadata"
     },
@@ -3224,6 +3612,7 @@
     "collector",
     "intelligence_status",
     "commercial",
+    "market",
     "intelligence",
     "bases",
     "page",

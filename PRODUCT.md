@@ -14,6 +14,8 @@ Personas que investigan oportunidades de contratación pública de equipos, disp
 
 Encontrar publicaciones recientes de SEACE y revisar antecedentes verificables de ofertas, adjudicaciones y contratos. El usuario confirmó tres vistas: oportunidades, análisis comercial y estado del sistema.
 
+El análisis comercial incorpora un perfil local de productos y presupuesto, un ejemplo dental expresamente autorizado y resultados de compras afines, compradores recurrentes, proveedores y precios. Los datos son reales y parciales; el ejemplo no se atribuye a una empresa. Los controles del perfil se despliegan a demanda y los resultados aparecen primero. La ubicación de entrega y la vigencia se confirman por expediente. Las probabilidades y la demanda futura requieren superar los criterios de datos y evaluación; una muestra incompleta muestra ese estado.
+
 ## Operating Context
 
 El buscador permite filtrar, abrir una página independiente por convocatoria, seguir la fuente oficial y guardar búsquedas en el navegador. La página separa información general, resumen ejecutivo, documentos, asistente y análisis comercial. Los avisos existentes con `?registro=...` siguen funcionando y abren la nueva página. La aplicación se consulta en escritorio y móvil. El recolector y el enriquecedor trabajan en Windows; la API publicada usa Render, la interfaz GitHub Pages y los datos Supabase.

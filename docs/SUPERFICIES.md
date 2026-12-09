@@ -2,6 +2,8 @@
 
 Modo: Operate. Extensión de la aplicación existente, conservando nombre, color de identidad, información y controles. El usuario confirmó las tres vistas.
 
+El panel comercial abre con un perfil de ejemplo etiquetado y resultados reales. El editor usa un desplegable nativo de detalles: muestra primero compradores, referencias de precio y compras afines. Los campos conservan borradores durante la actualización; el presupuesto se filtra localmente y los importes desconocidos quedan por revisar. Los intervalos de compra son descriptivos; el inventario mantiene los meses sin registros como cobertura desconocida. Se distingue fecha de cálculo de la fecha de corte de las referencias. Las tablas conservan su desplazamiento en móvil y la página no desborda horizontalmente.
+
 ## Direction contract
 
 **THESIS.** La tarea determina la vista: encontrar oportunidades, investigar antecedentes o comprobar la operación. Cada pantalla da acceso a su trabajo principal desde el primer viewport.

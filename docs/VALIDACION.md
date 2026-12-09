@@ -1,5 +1,16 @@
 # Validación de la entrega
 
+## Actualización del 09/12/2026: piloto comercial y evaluación de modelos
+
+El panel comercial añade resultados de un perfil dental de ejemplo autorizado, editor desplegable, afinidad por palabras y presupuesto, compradores, proveedores, precios e inventario mensual. El perfil conserva borradores, se guarda localmente y no transmite presupuesto ni nombre de empresa. La ubicación se indica por verificar. Compradores y precios se refieren a la familia; los filtros privados actúan sobre las compras afines.
+
+- 54 pruebas unitarias aprobadas y compilación/contratos correctos. Cuatro escenarios nuevos de escritorio/móvil comprueban filtros locales, valores desconocidos, borradores, pausa de consultas y recuperación tras 503.
+- Catorce escenarios con API/PostgreSQL reales pasaron en la corrida general; dos escenarios de ambas fuentes se verifican con el corpus específico de lista conjunta. El escenario comercial real se repite en los dos tamaños después de simplificar el editor.
+- El informe real de resinas observó 32 procesos enriquecidos, 11 compradores, 26 ítems especificados, 18 listas completas, 33 compras candidatas y seis referencias de precio. Las observaciones pertenecen al corpus parcial y no son datos simulados de producto.
+- La evaluación temporal quedó sin entrenar por insuficiencia: 9/4/7 procesos objetivo frente a 100/30/30 mínimos y ningún objetivo con diez historias completas observables. El inventario tiene 19 meses con observaciones y cero meses de cobertura completa verificada.
+- La vista conserva unidades, moneda, tipo de importe, fecha real del cálculo y corte de evidencia. `as_of` no se presenta como fecha de ejecución. Los cálculos pendientes de actualizar se identifican.
+
+
 ## Actualización del 09/12/2026: una sola lista
 
 La lista conjunta abre todas las fuentes y rubros, conserva la procedencia por fila y retira las dos pestañas. «Más filtros → Procedencia» permite acotar la misma lista; limpiar vuelve al conjunto completo. El CSV y los indicadores usan la selección agrupada de Back; las búsquedas guardadas anteriores conservan sus filtros.

@@ -53,7 +53,7 @@ export function renderShell(): string {
       </section>
       <section id="commercial-view" class="dashboard-view" hidden aria-label="Análisis comercial">
         <div class="page-heading"><div><h1 tabindex="-1">Análisis comercial</h1><p>Empresas, procesos relacionados y precios documentados en las familias piloto.</p></div><button class="button outline" data-dashboard-refresh>${icon('refresh')} Actualizar análisis</button></div>
-        <p class="dashboard-feedback context-note" role="status"></p><div data-dashboard-body></div>
+        <div id="commercial-support"></div><h2 class="commercial-corpus-title">Panorama general de las familias piloto</h2><p class="dashboard-feedback context-note" role="status"></p><div data-dashboard-body></div>
       </section>
       <section id="operations-view" class="dashboard-view" hidden aria-label="Estado del sistema">
         <div class="page-heading"><div><h1 tabindex="-1">Estado del sistema</h1><p>Comprueba la captura de publicaciones, el enriquecimiento y la cobertura de la fuente.</p></div><button class="button outline" data-dashboard-refresh>${icon('refresh')} Actualizar estado</button></div>

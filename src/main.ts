@@ -2,6 +2,7 @@ import './ui/theme.css';
 import './intelligence.css';
 import './bases.css';
 import './record.css';
+import './market.css';
 import { mountBases } from './bases';
 import { renderShell } from './views/shell';
 import { renderOpportunityRow } from './views/opportunity-row';
@@ -13,6 +14,7 @@ import { recordFromHash, recordHref, recordSections, routeFromHash } from './app
 import type { AppRoute, BrowseRoute, RecordSection } from './application/navigation';
 import { recordReturnLink, renderRecordPage, selectRecordSection } from './views/record-page';
 import { dashboardController } from './application/dashboard-controller';
+import { commercialWorkspace } from './application/commercial-workspace';
 import { renderCommercial, renderOperations } from './views/dashboards';
 import { API_BASE, api, configurationError, downloadCsv } from './api';
 import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, validateDates } from './format';
@@ -364,9 +366,12 @@ if (legacyRecord && /^[a-zA-Z0-9_:-]{1,100}$/.test(legacyRecord) && !recordFromH
 }
 let currentRoute: AppRoute = routeFromHash(location.hash) ?? 'opportunities';
 let searchStarted = false;
-const commercial = dashboardController({ root: el('#commercial-view'),
+const commercialOverview = dashboardController({ root: el('#commercial-view'),
   load: signal => api('commercial', '/api/v1/intelligence/overview', signal),
   render: renderCommercial, onOpen: ident => { openRecord(ident, true); } });
+const market = commercialWorkspace(el('#commercial-support'));
+const commercial = { start() { commercialOverview.start(); market.start(); }, stop() { commercialOverview.stop(); market.stop(); } };
+el('#commercial-view [data-dashboard-refresh]').addEventListener('click', () => market.refresh());
 const operations = dashboardController({ root: el('#operations-view'),
   load: async signal => {
     const [collector, intelligence] = await Promise.all([

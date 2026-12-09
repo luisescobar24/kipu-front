@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { intelligence } from './fixtures/intelligence';
 import { commercialOverview, intelligenceStatus } from './fixtures/dashboard';
+import { marketReport } from './fixtures/market';
 
 const record = {
   id: 'test-record', dataset: 'recientes', entity: 'HOSPITAL DE PRUEBA',
@@ -26,6 +27,69 @@ test.beforeEach(async ({ page }) => {
     else body = { items: url.searchParams.get('q') === 'no-existe' ? [] : [record], total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, page: 1, page_size: 20, unit: 'publicaciones' };
     return route.fulfill({ json: body });
   });
+});
+
+test('perfil comercial muestra compradores y precios, conserva borradores y aplica presupuesto localmente', async ({ page }, testInfo) => {
+  await page.clock.install();
+  const requests: URL[] = [];
+  await page.route('**/api/v1/intelligence/market?**', route => {
+    requests.push(new URL(route.request().url()));
+    return route.fulfill({ json: marketReport });
+  });
+  await page.goto('/#/dashboard');
+  await expect(page.getByText('Perfil de ejemplo', { exact: true })).toBeVisible();
+  await expect(page.locator('.market-opportunity')).toHaveCount(2);
+  await expect(page.locator('.market-buyers')).toContainText('ENTIDAD EXCLUSIVA DE PRUEBA');
+  await expect(page.locator('[data-market-results]')).toContainText('Actualización pendiente');
+  await page.getByText('Editar productos y presupuesto', { exact: true }).click();
+  await page.locator('#profile-maximum').fill('500');
+  await page.getByRole('button', { name: 'Aplicar perfil', exact: true }).click();
+  await expect(page.locator('.market-opportunity')).toHaveCount(1);
+  await expect(page.locator('.market-opportunity')).toContainText('Presupuesto no comparable');
+  expect(requests.every(url => [...url.searchParams.keys()].every(key => ['family', 'months'].includes(key)))).toBe(true);
+  await page.getByText('Editar productos y presupuesto', { exact: true }).click();
+  await page.locator('#profile-name').fill('Borrador comercial sin guardar');
+  await page.clock.fastForward(60001);
+  await expect(page.locator('#profile-name')).toHaveValue('Borrador comercial sin guardar');
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Oportunidades', exact: true }).click();
+  const previous = requests.length;
+  await page.clock.fastForward(60001);
+  expect(requests).toHaveLength(previous);
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Análisis comercial', exact: true }).click();
+  await page.getByRole('button', { name: 'Usar ejemplo dental', exact: true }).click();
+  await expect(page.locator('.market-opportunity')).toHaveCount(2);
+  await page.getByText('Ver inventario mensual', { exact: true }).click();
+  await expect(page.locator('.market-inventory')).toContainText('cobertura desconocida');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#profile-title').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('market-profile.png') });
+  await page.locator('[data-market-results] > section').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('market-results.png') });
+});
+
+test('perfil comercial conserva la selección ante un fallo y recupera los datos al actualizar', async ({ page }) => {
+  let count = 0;
+  await page.route('**/api/v1/intelligence/market?**', route => ++count === 1
+    ? route.fulfill({ status: 503, json: { detail: 'Consulta pendiente de prueba' } })
+    : route.fulfill({ json: marketReport }));
+  await page.goto('/#/dashboard');
+  await expect(page.getByRole('heading', { name: 'Resultados pendientes de conexión', exact: true })).toBeVisible();
+  await page.getByText('Editar productos y presupuesto', { exact: true }).click();
+  await page.locator('#profile-name').fill('Mi borrador');
+  await page.getByRole('button', { name: 'Actualizar análisis', exact: true }).click();
+  await expect(page.locator('.market-opportunity')).toHaveCount(2);
+  await expect(page.locator('#profile-name')).toHaveValue('Mi borrador');
+});
+
+test('perfil comercial rechaza datos de otra familia y recupera el informe correcto', async ({ page }) => {
+  let count = 0;
+  await page.route('**/api/v1/intelligence/market?**', route => route.fulfill({ json: ++count === 1
+    ? { ...marketReport, family: 'jeringa_hipodermica' } : marketReport }));
+  await page.goto('/#/dashboard');
+  await expect(page.locator('[data-market-feedback]')).toContainText('no corresponde a la familia');
+  await expect(page.locator('.market-buyers')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Actualizar análisis', exact: true }).click();
+  await expect(page.locator('.market-buyers')).toContainText('ENTIDAD EXCLUSIVA DE PRUEBA');
 });
 
 for (const action of ['open', 'analysis', 'detail']) {
