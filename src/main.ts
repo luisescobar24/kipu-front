@@ -109,6 +109,7 @@ async function refresh(background = false) {
     const params = queryParams(filters);
     const [page, summary] = await Promise.all([api('records', `/api/v1/records?${params}`, signal), api('summary', `/api/v1/summary?${params}`, signal)]);
     if (signal.aborted) return;
+    if (page.items.some(record => record.medical_mask <= 0)) throw Error('La respuesta incluye registros fuera del filtro médico. Vuelve a actualizar.');
     renderSummary(summary); renderPage(page); el('#search-results').hidden = false;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
@@ -138,7 +139,7 @@ function syncForm() {
     if (field) field.value = String(value);
   }
   el<HTMLSelectElement>('#sort').value = filters.sort;
-  el('#dataset-title').textContent = { all: 'Todas las convocatorias', recientes: 'Publicaciones de SEACE', historico: 'Archivo histórico' }[filters.dataset];
+  el('#dataset-title').textContent = { all: 'Convocatorias médicas', recientes: 'Publicaciones médicas de SEACE', historico: 'Archivo histórico' }[filters.dataset];
   setDatasetNote();
   el('#results-title').textContent = 'Convocatorias encontradas';
   if ([filters.dataset !== 'all', filters.entity, filters.year, filters.object, filters.category, filters.date_from, filters.date_to].some(Boolean)) {

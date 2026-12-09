@@ -125,6 +125,8 @@ Documentación técnica de referencia: [Vite / GitHub Pages](https://vite.dev/gu
 
 ## Lista conjunta — 9 de diciembre de 2026
 
-La búsqueda abre con `dataset=all` y todos los rubros. Retira las dos pestañas de recientes/histórico; «Más filtros → Procedencia» conserva la consulta por fuente. Cada resultado indica el origen. Back agrupa la misma entidad, nomenclatura completa y versión, priorizando la publicación de SEACE más reciente; conserva los reinicios y todos los enlaces originales. Resultados, indicadores y CSV usan esa misma selección y cuentan procesos. Las búsquedas guardadas mantienen sus filtros y el histórico conserva su aviso de cobertura parcial.
+La búsqueda abre con `dataset=all` y `medical=match`. Retira las dos pestañas de recientes/histórico; «Más filtros → Procedencia» conserva la consulta por fuente. Cada resultado indica el origen. Back agrupa la misma entidad, nomenclatura completa y versión, priorizando la publicación de SEACE más reciente; conserva los reinicios y todos los enlaces originales. Resultados, indicadores y CSV usan esa misma selección y cuentan procesos. Las búsquedas guardadas mantienen sus filtros y el histórico conserva su aviso de cobertura parcial.
 
 El [plan comercial revisado](https://github.com/luisescobar24/kipu-back/blob/main/docs/PLAN_HISTORICO_Y_OFERTAS.md) registra las mediciones, funciones propuestas y condiciones para evaluar modelos. Back y Front deben publicarse juntos con el contrato actualizado; el cambio local no actualiza automáticamente GitHub Pages ni Render.
+
+El listado principal muestra exclusivamente coincidencias médicas. Búsqueda, resumen, CSV y limpieza de filtros envían `medical=match`; las búsquedas guardadas anteriores se recuperan con ese alcance. Se conserva una sola lista de fuentes recientes e históricas. La recopilación de datos y el análisis comercial conservan sus fuentes.

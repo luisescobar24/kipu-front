@@ -111,7 +111,7 @@ for (const action of ['open', 'analysis', 'detail']) {
   });
 }
 
-test('busca ambas fuentes en una lista y permite filtrar y limpiar sin ocultar otros rubros', async ({ page }, testInfo) => {
+test('lista ambas fuentes solo con coincidencia médica incluso después de limpiar los filtros', async ({ page }, testInfo) => {
   const historical = { ...record, id: 'historical-record', dataset: 'historico', nomenclature: 'HISTORICO-PRUEBA', year: 2024, published_at: '2024-06-01T10:00:00-05:00' };
   const steel = { ...record, id: 'steel-record', nomenclature: 'ACERO-PRUEBA', description: 'Compra de acero de prueba', medical_mask: 0, evidence: [] };
   const requests: URL[] = [];
@@ -134,27 +134,40 @@ test('busca ambas fuentes en una lista y permite filtrar y limpiar sin ocultar o
       series: [], dataset: url.searchParams.get('dataset'), unit: 'procesos' } });
   });
   await page.goto('/');
-  await expect(page.locator('#records tr')).toHaveCount(3);
-  expect(requests[0].searchParams.get('dataset')).toBe('all');
-  expect(requests[0].searchParams.get('medical')).toBe('all');
-  await expect(page.getByRole('button', { name: 'Explorar histórico', exact: true })).toHaveCount(0);
-  await expect(page.locator('#records')).toContainText('Compra de acero de prueba');
-  await expect(page.locator('#records')).toContainText('Histórico · proceso consolidado');
-  await page.getByLabel('Tipo de coincidencia', { exact: true }).selectOption('match');
-  await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
   await expect(page.locator('#records tr')).toHaveCount(2);
+  expect(requests[0].searchParams.get('dataset')).toBe('all');
+  expect(requests[0].searchParams.get('medical')).toBe('match');
+  await expect(page.getByRole('button', { name: 'Explorar histórico', exact: true })).toHaveCount(0);
+  await expect(page.locator('#records')).not.toContainText('Compra de acero de prueba');
+  await expect(page.locator('#records')).toContainText('Histórico · proceso consolidado');
+  await expect(page.getByRole('combobox', { name: 'Tipo de coincidencia', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: /Más filtros/ }).click();
   await page.getByLabel('Procedencia', { exact: true }).selectOption('historico');
   await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
   await expect(page.locator('#records tr')).toHaveCount(1);
   await expect(page.locator('#dataset-title')).toHaveText('Archivo histórico');
   await page.getByRole('button', { name: 'Limpiar', exact: true }).click();
-  await expect(page.locator('#records tr')).toHaveCount(3);
-  await expect(page.locator('#dataset-title')).toHaveText('Todas las convocatorias');
-  await expect(page.locator('#medical')).toHaveValue('all');
-  await expect(page.locator('#metrics .metric').first()).toContainText('3');
+  await expect(page.locator('#records tr')).toHaveCount(2);
+  await expect(page.locator('#dataset-title')).toHaveText('Convocatorias médicas');
+  await expect(page.locator('#medical')).toHaveValue('match');
+  await expect(page.locator('#metrics .metric').first()).toContainText('2');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('unified-list.png'), fullPage: true });
+});
+
+test('conserva el listado médico si una actualización devuelve registros de otro rubro', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+  await page.route('**/api/v1/records?**', route => route.fulfill({ json: {
+    items: ++reads === 1 ? [record] : [{ ...record, id: 'steel', description: 'Compra de acero', medical_mask: 0 }],
+    total: 1, page: 1, page_size: 20, unit: 'procesos',
+  } }));
+  await page.goto('/');
+  await expect(page.locator('#records .record-link')).toBeVisible();
+  await page.clock.fastForward(15001);
+  await expect(page.locator('#data-sync')).toContainText('Conservamos los resultados');
+  await expect(page.locator('#records')).not.toContainText('Compra de acero');
+  await expect(page.locator('#records')).toContainText(record.nomenclature);
 });
 
 test('dirige el foco al título de resultados si la convocatoria desaparece al actualizar', async ({ page }) => {

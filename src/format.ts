@@ -1,7 +1,7 @@
 import type { Filters } from './types';
 
 export const DEFAULT_FILTERS: Filters = {
-  dataset: 'all', q: '', entity: '', year: '', object: '', medical: 'all',
+  dataset: 'all', q: '', entity: '', year: '', object: '', medical: 'match',
   category: '', date_from: '', date_to: '', sort: 'newest', page: 1, page_size: 20,
 };
 
@@ -32,7 +32,7 @@ export function safeSource(value: string): string {
   } catch { return fallback; }
 }
 export function queryParams(filters: Filters): URLSearchParams {
-  return new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '').map(([key, value]) => [key, String(value)]));
+  return new URLSearchParams(Object.entries({ ...filters, medical: 'match' }).filter(([, value]) => value !== '').map(([key, value]) => [key, String(value)]));
 }
 export function validateDates(filters: Filters): string | null {
   return filters.date_from && filters.date_to && filters.date_from > filters.date_to ? 'La fecha inicial debe ser anterior o igual a la final.' : null;
@@ -43,6 +43,6 @@ export function readSaved(): Filters[] {
     if (!Array.isArray(saved)) return [];
     return saved.filter((item): item is Filters => !!item && typeof item === 'object' &&
       ['all', 'recientes', 'historico'].includes(item.dataset) && typeof item.q === 'string' && typeof item.entity === 'string' &&
-      ['all', 'match', 'review'].includes(item.medical)).slice(0, 5).map(item => ({ ...DEFAULT_FILTERS, ...item, page: 1 }));
+      ['all', 'match', 'review'].includes(item.medical)).slice(0, 5).map(item => ({ ...DEFAULT_FILTERS, ...item, medical: 'match', page: 1 }));
   } catch { return []; }
 }

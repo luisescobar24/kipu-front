@@ -13,7 +13,7 @@ El panel comercial añade resultados de un perfil dental de ejemplo autorizado, 
 
 ## Actualización del 09/12/2026: una sola lista
 
-La lista conjunta abre todas las fuentes y rubros, conserva la procedencia por fila y retira las dos pestañas. «Más filtros → Procedencia» permite acotar la misma lista; limpiar vuelve al conjunto completo. El CSV y los indicadores usan la selección agrupada de Back; las búsquedas guardadas anteriores conservan sus filtros.
+La lista conjunta abre todas las fuentes con coincidencia médica, conserva la procedencia por fila y retira las dos pestañas. «Más filtros → Procedencia» permite acotar la misma lista; limpiar vuelve al conjunto médico completo. El CSV y los indicadores usan la selección agrupada de Back; las búsquedas guardadas anteriores conservan los demás filtros y se recuperan con coincidencia médica.
 
 Se verificaron 51 pruebas unitarias y 66 escenarios completos de navegador en escritorio/móvil emulado, más dos recorridos con API y PostgreSQL reales desde Back. La compilación y los contratos pasan. Las capturas reales de ambas fuentes se revisaron en los dos tamaños, sin desbordamiento horizontal. La comprobación incluye un proceso repetido que no se duplica en la lista ni en el CSV. Los datos sintéticos permanecen en bases locales de prueba, retiradas al terminar.
 
@@ -78,3 +78,5 @@ Las fixtures de Playwright solo existen en `e2e/` y no entran al sitio compilado
 Los repositorios ya pertenecen a `luisescobar24`. La API está desplegada en Render con Docker y plan Free; se verificaron `/health/ready`, los datos y CORS para `https://luisescobar24.github.io`. Se guardó `API_BASE_URL=https://kipu-back.onrender.com` en el repositorio del frontend. El workflow de Pages debe terminar correctamente para actualizar la página pública: esta revisión del compilado no sustituye la comprobación de la versión publicada. Consultar el último [workflow de Pages](https://github.com/luisescobar24/kipu-front/actions/workflows/pages.yml).
 
 Las 5 pruebas unitarias y los 10 flujos de Playwright se repitieron después de añadir la renovación de resultados cada minuto. Las pruebas comprueban que se mantienen los filtros, se pausan las consultas en una pestaña oculta, se retoman al volver y se conservan los datos si falla la actualización automática. El recolector periódico y el envío real de correos se validan por separado; no se activan con el despliegue de la API.
+
+La restricción médica se verificó con 54 pruebas unitarias, compilación TypeScript/Vite y cuatro escenarios de navegador en escritorio/móvil. Incluye ambas fuentes, limpieza de filtros y conservación de la lista ante una respuesta de actualización fuera del alcance médico.

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "kipu": { "assistant_session": 1, "unified_listing": 1, "market_support": 1 },
+  "kipu": { "assistant_session": 1, "unified_listing": 1, "market_support": 1, "medical_listing": 1 },
   "engines": {
     "node": ">=22.12.0"
   },

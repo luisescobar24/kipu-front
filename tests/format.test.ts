@@ -24,13 +24,14 @@ describe('datos de contratación', () => {
     expect(params.get('q')).toBe('equipo & médico');
     expect(params.has('year')).toBe(false);
     expect(params.get('dataset')).toBe('all');
-    expect(params.get('medical')).toBe('all');
+    expect(params.get('medical')).toBe('match');
+    expect(queryParams({ ...DEFAULT_FILTERS, medical: 'all' }).get('medical')).toBe('match');
   });
   it('informa fechas invertidas', () => {
     expect(validateDates({ ...DEFAULT_FILTERS, date_from: '2026-12-01', date_to: '2026-11-01' })).toBeTruthy();
   });
-  it('recupera búsquedas conjuntas y anteriores con sus filtros originales', () => {
-    const selections = ['all', 'historico', 'recientes'].map(dataset => ({ ...DEFAULT_FILTERS, dataset, medical: 'match' }));
+  it('recupera búsquedas anteriores conservando la fuente y restringiendo la coincidencia médica', () => {
+    const selections = ['all', 'historico', 'recientes'].map((dataset, index) => ({ ...DEFAULT_FILTERS, dataset, medical: ['all', 'review', 'match'][index] }));
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(selections) });
     try {
       expect(readSaved().map(item => item.dataset)).toEqual(['all', 'historico', 'recientes']);
