@@ -25,10 +25,18 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm run contracts:check
       - run: npm test
       - name: Navegador para pruebas
         run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Guardar fallos del navegador
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: frontend-browser-failures
+          path: test-results
+          if-no-files-found: ignore
       - name: Verificar API para publicación
         if: github.event_name != 'pull_request' && vars.API_BASE_URL != ''
         env:

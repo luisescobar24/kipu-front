@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_FILTERS, escapeHtml, money, queryParams, safeSource, validateDates } from '../src/format';
+import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_FILTERS, dateTime, escapeHtml, money, queryParams, readSaved, safeSource, validateDates } from '../src/format';
 
 describe('datos de contratación', () => {
+  it('conserva una fecha civil sin inventar una hora ni restarle un día', () => {
+    expect(dateTime('2024-07-31')).toMatch(/^31.*jul.*2024$/i);
+    expect(dateTime('2026-01-01')).toMatch(/^1.*ene.*2026$/i);
+    expect(dateTime('2026-02-30')).toBe('Sin información');
+  });
   it('no presenta un monto ausente o cero como oportunidad gratuita', () => {
     expect(money(null, 'PEN')).toBe('No informado');
     expect(money(0, 'PEN')).toBe('No informado');
@@ -18,9 +23,18 @@ describe('datos de contratación', () => {
     const params = queryParams({ ...DEFAULT_FILTERS, q: 'equipo & médico' });
     expect(params.get('q')).toBe('equipo & médico');
     expect(params.has('year')).toBe(false);
-    expect(params.get('dataset')).toBe('recientes');
+    expect(params.get('dataset')).toBe('all');
+    expect(params.get('medical')).toBe('all');
   });
   it('informa fechas invertidas', () => {
     expect(validateDates({ ...DEFAULT_FILTERS, date_from: '2026-12-01', date_to: '2026-11-01' })).toBeTruthy();
+  });
+  it('recupera búsquedas conjuntas y anteriores con sus filtros originales', () => {
+    const selections = ['all', 'historico', 'recientes'].map(dataset => ({ ...DEFAULT_FILTERS, dataset, medical: 'match' }));
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(selections) });
+    try {
+      expect(readSaved().map(item => item.dataset)).toEqual(['all', 'historico', 'recientes']);
+      expect(readSaved().every(item => item.medical === 'match')).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

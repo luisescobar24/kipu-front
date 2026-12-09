@@ -19,13 +19,139 @@ test.beforeEach(async ({ page }) => {
     else if (url.pathname.endsWith('/collector/status')) body = { worker_online: false, runtime: {}, objects: {}, interval_seconds: 300, mode: 'consulta_periodica', note: '' };
     else if (url.pathname.endsWith('/intelligence/overview')) body = commercialOverview;
     else if (url.pathname.endsWith('/intelligence/status')) body = intelligenceStatus;
-    else if (url.pathname.endsWith('/summary')) body = { total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, entities: 1, medical: 1, review: 0, amounts: [], top_entities: [{ entity: record.entity, total: 1 }], series: [{ label: '2026-11', total: 1 }], dataset: 'recientes', unit: 'publicaciones' };
+    else if (url.pathname.endsWith('/summary')) body = { total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, entities: 1, medical: 1, review: 0, first_publication: record.published_at, last_publication: record.published_at, amounts: [], top_entities: [{ entity: record.entity, total: 1 }], series: [{ label: '2026-11', total: 1 }], dataset: 'recientes', unit: 'publicaciones' };
     else if (url.pathname.endsWith('/records/test-record')) body = record;
     else if (url.pathname.endsWith('/records/test-record/intelligence')) body = { status: 'not_enriched', process: null };
     else if (url.pathname.endsWith('/bases')) body = { status: 'pending', documents: [], chat_online: false };
     else body = { items: url.searchParams.get('q') === 'no-existe' ? [] : [record], total: url.searchParams.get('q') === 'no-existe' ? 0 : 1, page: 1, page_size: 20, unit: 'publicaciones' };
     return route.fulfill({ json: body });
   });
+});
+
+for (const action of ['open', 'analysis', 'detail']) {
+  test(`conserva el foco de ${action} al actualizar y reordenar los resultados`, async ({ page }) => {
+    await page.clock.install();
+    let reads = 0;
+    await page.route('**/api/v1/records?**', route => {
+      const items = ++reads === 1 ? [record] : [{ ...record, id: 'new-record', nomenclature: 'LP-NUEVA' }, record];
+      return route.fulfill({ json: { items, total: items.length, page: 1, page_size: 20, unit: 'publicaciones' } });
+    });
+    await page.goto('/');
+    const link = page.locator(`[data-record="test-record"][data-record-action="${action}"]`);
+    await expect(link).toBeVisible();
+    await expect(page.locator('#loading')).toBeHidden();
+    await link.focus();
+    await page.clock.fastForward(15001);
+    await expect(page.locator('#records tr')).toHaveCount(2);
+    await expect(link).toBeFocused();
+  });
+}
+
+test('busca ambas fuentes en una lista y permite filtrar y limpiar sin ocultar otros rubros', async ({ page }, testInfo) => {
+  const historical = { ...record, id: 'historical-record', dataset: 'historico', nomenclature: 'HISTORICO-PRUEBA', year: 2024, published_at: '2024-06-01T10:00:00-05:00' };
+  const steel = { ...record, id: 'steel-record', nomenclature: 'ACERO-PRUEBA', description: 'Compra de acero de prueba', medical_mask: 0, evidence: [] };
+  const requests: URL[] = [];
+  const selected = (url: URL) => [steel, record, historical].filter(item =>
+    (url.searchParams.get('dataset') === 'all' || item.dataset === url.searchParams.get('dataset')) &&
+    (url.searchParams.get('medical') !== 'match' || item.medical_mask > 0));
+  await page.route('**/api/v1/records?**', route => {
+    const url = new URL(route.request().url());
+    requests.push(url);
+    const items = selected(url);
+    return route.fulfill({ json: { items, total: items.length, page: 1, page_size: 20, unit: 'procesos' } });
+  });
+  await page.route('**/api/v1/summary?**', route => {
+    const url = new URL(route.request().url());
+    const items = selected(url);
+    return route.fulfill({ json: { total: items.length, entities: 1,
+      medical: items.filter(item => item.medical_mask > 0).length, review: 0,
+      first_publication: items.at(-1)?.published_at ?? null, last_publication: items[0]?.published_at ?? null,
+      amounts: [], top_entities: [{ entity: record.entity, total: items.length }],
+      series: [], dataset: url.searchParams.get('dataset'), unit: 'procesos' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('#records tr')).toHaveCount(3);
+  expect(requests[0].searchParams.get('dataset')).toBe('all');
+  expect(requests[0].searchParams.get('medical')).toBe('all');
+  await expect(page.getByRole('button', { name: 'Explorar histórico', exact: true })).toHaveCount(0);
+  await expect(page.locator('#records')).toContainText('Compra de acero de prueba');
+  await expect(page.locator('#records')).toContainText('Histórico · proceso consolidado');
+  await page.getByLabel('Tipo de coincidencia', { exact: true }).selectOption('match');
+  await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
+  await expect(page.locator('#records tr')).toHaveCount(2);
+  await page.getByRole('button', { name: /Más filtros/ }).click();
+  await page.getByLabel('Procedencia', { exact: true }).selectOption('historico');
+  await page.getByRole('button', { name: 'Buscar oportunidades', exact: true }).click();
+  await expect(page.locator('#records tr')).toHaveCount(1);
+  await expect(page.locator('#dataset-title')).toHaveText('Archivo histórico');
+  await page.getByRole('button', { name: 'Limpiar', exact: true }).click();
+  await expect(page.locator('#records tr')).toHaveCount(3);
+  await expect(page.locator('#dataset-title')).toHaveText('Todas las convocatorias');
+  await expect(page.locator('#medical')).toHaveValue('all');
+  await expect(page.locator('#metrics .metric').first()).toContainText('3');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('unified-list.png'), fullPage: true });
+});
+
+test('dirige el foco al título de resultados si la convocatoria desaparece al actualizar', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+  await page.route('**/api/v1/records?**', route => {
+    const items = ++reads === 1 ? [record] : [];
+    return route.fulfill({ json: { items, total: items.length, page: 1, page_size: 20, unit: 'publicaciones' } });
+  });
+  await page.goto('/');
+  const link = page.locator('[data-record-action="analysis"]');
+  await expect(link).toBeVisible();
+  await expect(page.locator('#loading')).toBeHidden();
+  await link.focus();
+  await page.clock.fastForward(15001);
+  await expect(page.locator('#empty')).toBeVisible();
+  await expect(page.locator('#results-title')).toBeFocused();
+});
+
+test('actualizar resultados no toma el foco de los filtros', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+  await page.route('**/api/v1/records?**', route => {
+    reads++;
+    return route.fulfill({ json: { items: [record], total: 1, page: 1, page_size: 20, unit: 'publicaciones' } });
+  });
+  await page.goto('/');
+  await expect(page.locator('#loading')).toBeHidden();
+  const search = page.getByLabel('Producto o palabra clave');
+  await search.focus();
+  await page.clock.fastForward(15001);
+  await expect.poll(() => reads).toBe(2);
+  await expect(search).toBeFocused();
+});
+
+test('informa un fallo de metadatos y recupera los filtros sin perder la búsqueda', async ({ page }, testInfo) => {
+  await page.clock.install();
+  let reads = 0;
+  await page.route('**/api/v1/metadata', route => {
+    if (++reads === 1) return route.fulfill({ status: 503, json: { detail: 'Metadatos temporalmente no disponibles' } });
+    return route.fulfill({ json: {
+      dictionary: { version: 'test', categorias: [{ id: 'jeringas', nombre: 'Jeringas', grupo: 'insumos', revision: false }], nota: '' },
+      years: [2026], objects: ['Bien'], coverage: {}, notes: [],
+    } });
+  });
+  await page.goto('/');
+  await expect(page.locator('#metadata-status')).toContainText('No pudimos cargar los años y categorías');
+  await expect(page.locator('.record-link')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('metadata-unavailable.png'), fullPage: true });
+  await page.getByLabel('Producto o palabra clave').fill('jeringa');
+  await page.getByRole('button', { name: 'Reintentar años y categorías' }).click();
+  await expect(page.locator('#metadata-status')).toBeHidden();
+  await expect(page.locator('#metadata-retry')).toBeHidden();
+  await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringa');
+  await expect(page.locator('.record-link')).toBeVisible();
+  await expect(page.locator('#filters-toggle')).toBeFocused();
+  await page.getByRole('button', { name: 'Más filtros', exact: false }).click();
+  await expect(page.locator('#year option')).toHaveText(['Todos los años', '2026']);
+  await expect(page.locator('#category option')).toHaveText(['Todas las categorías', 'Jeringas']);
+  expect(reads).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('separa las tres vistas, permite recargar su ruta y conserva los filtros', async ({ page }) => {
@@ -357,7 +483,7 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
       expect(route.request().postDataJSON().document_id).toBe(documentId);
       return route.fulfill({ status: 202, json: { id: '11111111-1111-4111-8111-111111111111', status: 'pending' } });
     }
-    if (pathname.includes('/chat/')) return route.fulfill({ json: { status: 'complete', answer: { claims: [claim], requires_review: true } } });
+    if (pathname.includes('/chat/')) return route.fulfill({ json: { id: '11111111-1111-4111-8111-111111111111', status: 'complete', answer: { claims: [claim], requires_review: true } } });
     return route.fulfill({ json: { status: 'available', chat_online: true, documents: [
       { id: documentId, name: 'Bases administrativas de prueba.pdf', kind: 'pdf', page_count: 72, unreadable: [], original_available: true, summary_error: null, summary: { claims: [claim], requires_review: true } },
       { id: annexId, name: claim.name, kind: 'pdf', page_count: 30, unreadable: [], original_available: true, summary_error: null, summary: null }

@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
     let body: unknown;
     if (url.pathname.endsWith('/metadata')) body = { dictionary: { version: 'test', categorias: [], nota: '' }, years: [2026], objects: ['Bien'], coverage: {}, notes: [] };
     else if (url.pathname.endsWith('/collector/status')) body = { worker_online: false, runtime: {}, objects: {}, interval_seconds: 60, mode: 'consulta_periodica', note: '' };
-    else if (url.pathname.endsWith('/summary')) body = { total: 1, entities: 1, medical: 1, review: 0, amounts: [], top_entities: [], series: [], dataset: 'recientes', unit: 'publicaciones' };
+    else if (url.pathname.endsWith('/summary')) body = { total: 1, entities: 1, medical: 1, review: 0, first_publication: record.published_at, last_publication: record.published_at, amounts: [], top_entities: [], series: [], dataset: 'recientes', unit: 'publicaciones' };
     else if (url.pathname.endsWith('/records/test-record')) body = record;
     else if (url.pathname.endsWith('/intelligence')) body = intelligence;
     else if (url.pathname.endsWith('/bases')) body = overview;
@@ -112,7 +112,8 @@ test('una cita abre su anexo y conserva el chat al cambiar de sección o cerrar 
   await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await page.clock.fastForward(3100);
   await expect(page.locator('[data-bases-messages]')).toContainText(answer.claims[0]!.quote);
-  expect(posts).toEqual([{ document_id: primary, question: '¿Cuál es el plazo?', history: [] }]);
+  expect(posts).toMatchObject([{ document_id: primary, question: '¿Cuál es el plazo?', history: [] }]);
+  expect((posts[0] as { request_id: string }).request_id).toMatch(/^[a-f0-9-]{36}$/);
   await section(page, 'documentos'); await expect(page.locator('#bases-page-number')).toHaveValue('2');
   await section(page, 'asistente');
   await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('Mi siguiente consulta');
@@ -172,4 +173,63 @@ test('abrir y recorrer la convocatoria solo lee datos públicos', async ({ page 
   for (const id of ['resumen', 'documentos', 'asistente', 'analisis', 'general'] as RecordSection[]) await section(page, id);
   expect(writes).toEqual([]);
   await expect(page.getByRole('heading', { name: 'Información general', exact: true })).toBeVisible();
+});
+
+test('retoma una aceptación demorada tras revisar otra convocatoria y conserva el siguiente borrador', async ({ page }, testInfo) => {
+  test.setTimeout(60000); await page.clock.install();
+  const other = { ...record, id: 'other-record', nomenclature: 'OTRA-CONVOCATORIA-DE-PRUEBA' };
+  await page.route('**/api/v1/records/other-record', route => route.fulfill({ json: other }));
+  await page.route('**/api/v1/records?**', route => route.fulfill({ json: { items: [record, other], total: 2, page: 1, page_size: 20, unit: 'publicaciones' } }));
+  let accept!: () => void;
+  const gate = new Promise<void>(resolve => { accept = resolve; });
+  const posts: string[] = [], reads: string[] = [];
+  await page.route('**/api/v1/records/test-record/bases/chat', async route => {
+    const id = route.request().postDataJSON().request_id; posts.push(id); await gate;
+    await route.fulfill({ status: 202, json: { id, status: 'pending' } });
+  });
+  await page.route('**/api/v1/records/test-record/bases/chat/*', route => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-1)!; reads.push(id);
+    return route.fulfill({ json: { id, status: 'complete', answer } });
+  });
+  await page.goto('/#/convocatoria/test-record/asistente');
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('¿Cuál es el plazo?');
+  await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('Mi siguiente consulta');
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
+  await page.getByRole('link', { name: other.nomenclature, exact: true }).click();
+  await expect(page.getByRole('heading', { name: other.nomenclature, exact: true })).toBeVisible();
+  accept(); await page.clock.fastForward(20000); expect(reads).toEqual([]);
+  await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
+  await page.getByRole('link', { name: record.nomenclature, exact: true }).click();
+  await section(page, 'asistente');
+  await expect(page.getByLabel('Tu pregunta', { exact: true })).toHaveValue('Mi siguiente consulta');
+  await page.clock.fastForward(1);
+  await expect(page.locator('[data-bases-request-status]')).toHaveText('Respuesta lista');
+  expect(reads).toEqual([posts[0]]); expect(posts).toHaveLength(1);
+  await page.screenshot({ path: testInfo.outputPath('resumed-question.png'), fullPage: true });
+});
+
+test('pausa el seguimiento al salir de la sección u ocultar la pestaña y retoma el mismo trabajo', async ({ page }) => {
+  await page.clock.install();
+  let reads = 0, posts = 0, ready = false;
+  const id = '11111111-1111-4111-8111-111111111111';
+  await page.route('**/api/v1/records/test-record/bases/chat', route => { posts++; return route.fulfill({ status: 202, json: { id, status: 'pending' } }); });
+  await page.route('**/api/v1/records/test-record/bases/chat/*', route => {
+    reads++; return route.fulfill({ json: ready ? { id, status: 'complete', answer } : { id, status: 'pending' } });
+  });
+  await page.goto('/#/convocatoria/test-record/asistente');
+  await page.getByLabel('Tu pregunta', { exact: true }).fill('Pregunta de prueba');
+  await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();
+  await expect(page.locator('[data-bases-request-status]')).toHaveText('Consulta en cola…');
+  await page.clock.fastForward(3100); await expect.poll(() => reads).toBe(1);
+  await section(page, 'documentos'); const pausedReads = reads;
+  await page.clock.fastForward(20000); expect(reads).toBe(pausedReads);
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await section(page, 'asistente'); await page.clock.fastForward(20000); expect(reads).toBe(pausedReads);
+  ready = true;
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.clock.fastForward(1);
+  await expect(page.locator('[data-bases-request-status]')).toHaveText('Respuesta lista');
+  expect(posts).toBe(1); expect(reads).toBe(pausedReads + 1);
 });

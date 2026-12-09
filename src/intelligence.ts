@@ -1,43 +1,12 @@
 import { icon } from './ui/icons';
 import { dateTime, escapeHtml as e, money, number, safeSource } from './format';
 
+import type { Party, Comparable, SupplierEntry, SupplierProof, PublicationHistory,
+  IntelligenceResponse as WireIntelligenceResponse, Price as WirePrice } from './generated/api-contract';
+
 type Amount = string | number | null;
-interface Party { key: string; name: string; ruc: string | null; consortium: boolean; }
-interface Item { key: string; description: string; quantity: Amount; unit: string | null; status: string | null; budget: Amount; currency: string | null; cubso?: string | null; family?: string | null; specification?: {compatibility?: string[]}; technical_evidence?: {excerpt: string; document_name: string; observed_at: string}[]; }
-interface Bid { supplier: Party; item_key: string | null; amount: Amount; currency: string | null; quantity: Amount; submitted_at: string | null; }
-interface Contract { number: string; supplier: Party; amount: Amount; currency: string | null; signed_at: string | null; ends_at: string | null; events: { kind: string; action: string; amount: Amount; currency: string | null; published_at: string | null }[]; }
-interface Section { status: string; rows: number; note: string; observed_at: string | null; }
-interface Comparable { process_id: string; record_id: string | null; nomenclature: string; entity: string; source_url: string; basis: string; similarity_score?: number; }
-interface PublicationHistory {
-  status: 'related' | 'no_matches'; checked_at: string; scanned_processes: number;
-  related_processes: (Comparable & {description: string; published_at: string; matched_terms: string[]})[];
-}
-interface SupplierProof extends Comparable { kind: string; event_at: string; target_item_key: string; item_key: string; description: string; cubso: string | null; target_cubso?: string | null; criteria: string[]; warnings: string[]; contract_number: string | null; }
-interface SupplierEntry { supplier: Party; submitted_bids: number; awards: number; contracts: number; same_buyer: number; identity_quality: string; participation_probability?: number; evidence?: SupplierProof[]; evidence_total?: number; }
-export interface Price { kind: string; currency: string; unit: string; process_count: number; mean_unit_price?: string | null; mean_reference_total?: string | null; median_unit_price: string; min_unit_price: string; max_unit_price: string; reference_total: string; status: string; }
-interface Analysis {
-  status: string; as_of: string;
-  candidate_policy?: string; supplier_status?: string;
-  supplier_ranking: SupplierEntry[];
-  suppliers_to_review?: SupplierEntry[];
-  probabilities?: { status: string; model_version?: string; expires_at?: string };
-  related_processes: Comparable[];
-  items: { item_key: string; description: string; status: string; comparables: Comparable[]; prices: Price[] }[];
-}
-export interface IntelligenceResponse {
-  status: 'available' | 'pending' | 'not_enriched';
-  process: null | {
-    id: string; enrichment_status: string; error_code: string | null; observed_at: string | null; next_review_at: string;
-    analysis: Analysis | null; analysis_stale: boolean;
-    history_search?: {status: 'pending' | 'running' | 'retry' | 'reading' | 'ready'; processes_found: number; dossiers_pending: number; completed_at: string | null} | null;
-    publication_history?: PublicationHistory | null;
-    dossier: null | { buyer_ruc: string | null; submission_deadline: string | null;
-      timeline: { stage: string; starts_at: string | null; ends_at: string | null }[];
-      items: Item[]; bids: Bid[]; awards: { supplier: Party; item_key: string | null; amount: Amount; currency: string | null }[];
-      contracts: Contract[]; sections: Record<string, Section>; bidders_complete: boolean };
-    evidence: { section: string; content_hash: string; observed_at: string; parser_version: string; source_url: string }[];
-  };
-}
+export type Price = WirePrice;
+export type IntelligenceResponse = WireIntelligenceResponse;
 
 const sectionNames: Record<string, string> = { items: 'Ítems', bids: 'Ofertas presentadas', contracts: 'Contratos',
   technical_specification: 'Especificaciones técnicas',
@@ -76,7 +45,7 @@ function supplierProofs(proofs: SupplierProof[], total: number): string {
 }
 
 function supplierEntries(entries: SupplierEntry[], calibrated: boolean, numbered=true): string {
-  return entries.slice(0,5).map((r,i)=>`<li>${numbered ? `<span class="supplier-position">${i+1}</span>` : ''}<div>${party(r.supplier)}${calibrated && r.participation_probability!==undefined ? `<p>Participación estimada: ${e((r.participation_probability*100).toFixed(1))}%</p>` : ''}<p>${number(r.submitted_bids)} ${r.submitted_bids===1 ? 'proceso' : 'procesos'} con ofertas presentadas · ${number(r.awards)} con adjudicación · ${number(r.contracts)} con contrato</p><p class="quiet">${number(r.same_buyer)} ${r.same_buyer===1 ? 'antecedente' : 'antecedentes'} con la misma entidad convocante. Puede incluir otros hospitales de esa entidad.</p>${supplierProofs(r.evidence || [],r.evidence_total || 0)}</div></li>`).join('');
+  return entries.slice(0,5).map((r,i)=>`<li>${numbered ? `<span class="supplier-position">${i+1}</span>` : ''}<div>${party(r.supplier)}${calibrated && r.participation_probability!=null ? `<p>Participación estimada: ${e((r.participation_probability*100).toFixed(1))}%</p>` : ''}<p>${number(r.submitted_bids)} ${r.submitted_bids===1 ? 'proceso' : 'procesos'} con ofertas presentadas · ${number(r.awards)} con adjudicación · ${number(r.contracts)} con contrato</p><p class="quiet">${number(r.same_buyer)} ${r.same_buyer===1 ? 'antecedente' : 'antecedentes'} con la misma entidad convocante. Puede incluir otros hospitales de esa entidad.</p>${supplierProofs(r.evidence || [],r.evidence_total || 0)}</div></li>`).join('');
 }
 
 function renderPriceReference(p: Price): string {

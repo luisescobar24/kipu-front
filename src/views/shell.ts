@@ -13,14 +13,16 @@ export function renderShell(): string {
   <main id="main-content" tabindex="-1">
     <div class="shell workspace">
       <section id="explorer-view" aria-label="Explorar oportunidades">
-      <div class="page-heading"><div><h1 tabindex="-1">Oportunidades de contratación</h1><p>Encuentra convocatorias médicas y consulta sus antecedentes en SEACE.</p></div><span class="source-label">SEACE · Perú</span></div>
-      <div class="section-bar"><div class="tabs" role="group" aria-label="Conjunto de datos"><button class="tab active" data-dataset="recientes" aria-pressed="true">Convocatorias recientes</button><button class="tab" data-dataset="historico" aria-pressed="false">Explorar histórico</button></div><button id="coverage-open" class="status-link"><span id="worker-dot" class="status-dot neutral"></span><span id="worker-label">Consultando estado</span> ${icon('chevron')}</button></div>
+      <div class="page-heading"><div><h1 tabindex="-1">Oportunidades de contratación</h1><p>Busca convocatorias y consulta sus antecedentes en un solo lugar.</p></div><span class="source-label">SEACE · Perú</span></div>
+      <div class="section-bar"><p class="quiet">Publicaciones de SEACE y antecedentes históricos</p><button id="coverage-open" class="status-link"><span id="worker-dot" class="status-dot neutral"></span><span id="worker-label">Consultando estado</span> ${icon('chevron')}</button></div>
       <div class="workspace-grid">
         <aside class="filter-panel"><form id="filters"><div class="panel-heading"><h2>Afina tu búsqueda</h2><button type="reset" class="text-button">Limpiar</button></div>
           <label for="q">Producto o palabra clave</label><div class="search-input">${icon('search')}<input id="q" name="q" type="search" maxlength="200" placeholder="Ej. tomógrafo, jeringa…" autocomplete="off"></div>
-          <label for="medical">Tipo de coincidencia</label><select id="medical" name="medical"><option value="match">Coincidencia médica</option><option value="review">Por revisar</option><option value="all">Todas las publicaciones</option></select>
+          <label for="medical">Tipo de coincidencia</label><select id="medical" name="medical"><option value="all">Todos los rubros</option><option value="match">Coincidencia médica</option><option value="review">Por revisar</option></select>
+          <p id="metadata-status" class="field-error" role="status" hidden></p><button type="button" id="metadata-retry" class="text-button" hidden>Reintentar años y categorías</button>
           <button type="button" id="filters-toggle" class="advanced-toggle" aria-controls="extra-filters" aria-expanded="false">Más filtros ${icon('chevron')}</button>
           <div id="extra-filters" class="advanced-fields">
+          <label for="dataset">Procedencia</label><select id="dataset" name="dataset"><option value="all">Todas las fuentes</option><option value="recientes">Publicaciones de SEACE</option><option value="historico">Archivo histórico</option></select>
           <label for="entity">Entidad convocante</label><input id="entity" name="entity" maxlength="200" placeholder="Nombre de la entidad">
           <div class="field-pair"><div><label for="year">Año de convocatoria</label><select id="year" name="year"><option value="">Todos los años</option></select></div></div>
           <label for="object">Objeto de contratación</label><select id="object" name="object"><option value="">Todos los objetos</option><option>Bien</option><option>Servicio</option><option>Obra</option><option>Consultoría de Obra</option></select>
@@ -31,15 +33,15 @@ export function renderShell(): string {
           <button class="button subtle full" id="save-search" type="button">${icon('bookmark')} Guardar búsqueda</button>
         </form></aside>
         <div class="content-column" id="resultados" tabindex="-1">
-          <div class="content-heading"><div><h2 id="dataset-title">Oportunidades recientes</h2></div><button id="refresh" class="button outline small">${icon('refresh')} Actualizar</button></div>
-          <p id="dataset-note" class="context-note">Publicaciones detectadas en el buscador de SEACE. Su vigencia se confirma en la fuente oficial.</p>
+          <div class="content-heading"><div><h2 id="dataset-title">Todas las convocatorias</h2></div><button id="refresh" class="button outline small">${icon('refresh')} Actualizar</button></div>
+          <p id="dataset-note" class="context-note">Una lista por proceso, con su procedencia. Confirma los plazos de participación en SEACE.</p>
           <p id="data-sync" class="context-note" role="status" hidden></p>
           <div id="error-state" class="error-state" role="alert" hidden></div>
           <div id="loading" class="loading" role="status"><span class="spinner"></span><span>Consultando oportunidades…<br><span class="quiet">El primer acceso puede tardar cerca de un minuto.</span></span></div>
           <div id="search-results" hidden>
             <section class="metrics selection-metrics" aria-label="Resumen de la selección" id="metrics"></section>
-            <details class="selection-breakdown"><summary>Distribución de esta búsqueda</summary><div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades con más publicaciones</h3></div><ol id="top-entities"></ol></section></div></details>
-            <section class="card results-card" aria-labelledby="results-title"><div class="results-toolbar"><div><h3 id="results-title">Convocatorias encontradas</h3><p id="results-count"></p></div><div class="result-actions"><label class="sr-only" for="sort">Ordenar resultados</label><select id="sort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option></select><button id="export" class="button outline small">${icon('download')} Exportar CSV</button></div></div>
+            <details class="selection-breakdown"><summary>Distribución de esta búsqueda</summary><div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades de esta búsqueda</h3></div><ol id="top-entities"></ol></section></div></details>
+            <section class="card results-card" aria-labelledby="results-title"><div class="results-toolbar"><div><h3 id="results-title" tabindex="-1">Convocatorias encontradas</h3><p id="results-count"></p></div><div class="result-actions"><label class="sr-only" for="sort">Ordenar resultados</label><select id="sort"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option></select><button id="export" class="button outline small">${icon('download')} Exportar CSV</button></div></div>
               <div class="table-scroll"><table><caption class="sr-only">Resultados de la búsqueda de contrataciones públicas</caption><thead><tr><th>Convocatoria / entidad</th><th>Producto o servicio</th><th>Publicación</th><th>Monto informado</th><th><span class="sr-only">Ver detalle</span></th></tr></thead><tbody id="records"></tbody></table></div>
               <div id="empty" class="empty-state" hidden><span class="empty-symbol">${icon('search')}</span><h3>No encontramos coincidencias</h3><p>Prueba otra palabra, amplía las fechas o selecciona todos los tipos de coincidencia.</p></div>
               <div class="pagination"><span id="page-info"></span><div><button id="previous" class="button outline small" aria-label="Página anterior">Anterior</button><button id="next" class="button outline small" aria-label="Página siguiente">Siguiente</button></div></div>

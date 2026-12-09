@@ -31,7 +31,7 @@ El buscador permite filtrar, abrir una página independiente por convocatoria, s
 - Las visitas a la página solo leen datos. La descarga general de adjuntos permanece desactivada. Desde el 3 de diciembre de 2026 el usuario autorizó una cola separada para descargar bases y generar resúmenes locales de nuevas convocatorias, con fecha de corte explícita en su política.
 - La ficha permite leer bases por página y consultar borradores de resumen con citas. El piloto de OCR y Qwen3 4B conserva sus diez convocatorias históricas; la cola automática tiene su propia selección inicial y alcance por fecha. Las preguntas explícitas al asistente crean trabajos en la cola; abrir una ficha no inicia descargas ni generación.
 - Una lectura pendiente distingue cola, procesamiento, reintento, pausa local y fallo. El lector prioriza las oportunidades médicas más recientes dentro de las fechas autorizadas.
-- No sumar publicaciones recientes y procesos históricos como una única cantidad.
+- La lista conjunta agrupa por entidad, nomenclatura completa y versión; muestra un proceso, prioriza la publicación de SEACE más reciente y conserva la procedencia. Los reinicios y los enlaces originales permanecen separados. Las consultas por fuente mantienen sus propias unidades.
 
 ## Brand Commitments
 

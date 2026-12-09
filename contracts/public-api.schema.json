@@ -1,0 +1,3236 @@
+{
+  "$defs": {
+    "Analysis": {
+      "properties": {
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "candidate_policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Policy"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/AnalysisItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "probabilities": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Probabilities"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "related_processes": {
+          "items": {
+            "$ref": "#/$defs/Comparable"
+          },
+          "title": "Related Processes",
+          "type": "array"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "supplier_ranking": {
+          "items": {
+            "$ref": "#/$defs/SupplierEntry"
+          },
+          "title": "Supplier Ranking",
+          "type": "array"
+        },
+        "supplier_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier Status"
+        },
+        "suppliers_to_review": {
+          "items": {
+            "$ref": "#/$defs/SupplierEntry"
+          },
+          "title": "Suppliers To Review",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "as_of",
+        "supplier_ranking",
+        "related_processes",
+        "items"
+      ],
+      "title": "Analysis",
+      "type": "object"
+    },
+    "AnalysisItem": {
+      "properties": {
+        "comparables": {
+          "items": {
+            "$ref": "#/$defs/Comparable"
+          },
+          "title": "Comparables",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "item_key": {
+          "title": "Item Key",
+          "type": "string"
+        },
+        "prices": {
+          "items": {
+            "$ref": "#/$defs/Price"
+          },
+          "title": "Prices",
+          "type": "array"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_key",
+        "description",
+        "status",
+        "comparables",
+        "prices"
+      ],
+      "title": "AnalysisItem",
+      "type": "object"
+    },
+    "Answer": {
+      "properties": {
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "requires_review": {
+          "title": "Requires Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "claims",
+        "requires_review"
+      ],
+      "title": "Answer",
+      "type": "object"
+    },
+    "AntecedentSummary": {
+      "properties": {
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed At"
+        },
+        "price_references": {
+          "title": "Price References",
+          "type": "integer"
+        },
+        "related_processes": {
+          "title": "Related Processes",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "unlinked",
+            "pending",
+            "reading",
+            "retry",
+            "analyzing",
+            "outside_scope",
+            "available",
+            "review",
+            "researching",
+            "related",
+            "insufficient",
+            "preliminary"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "suppliers": {
+          "title": "Suppliers",
+          "type": "integer"
+        },
+        "suppliers_to_review": {
+          "title": "Suppliers To Review",
+          "type": "integer"
+        },
+        "textual_references": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Textual References"
+        },
+        "updating": {
+          "title": "Updating",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "suppliers",
+        "suppliers_to_review",
+        "price_references",
+        "related_processes",
+        "updating",
+        "observed_at"
+      ],
+      "title": "AntecedentSummary",
+      "type": "object"
+    },
+    "Award": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "item_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Item Key"
+        },
+        "supplier": {
+          "$ref": "#/$defs/Party"
+        }
+      },
+      "required": [
+        "supplier",
+        "item_key",
+        "amount",
+        "currency"
+      ],
+      "title": "Award",
+      "type": "object"
+    },
+    "BasesDocument": {
+      "properties": {
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "pdf",
+            "docx"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "original_available": {
+          "title": "Original Available",
+          "type": "boolean"
+        },
+        "page_count": {
+          "minimum": 1,
+          "title": "Page Count",
+          "type": "integer"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Answer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "summary_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Summary Error"
+        },
+        "unreadable": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Unreadable",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "page_count",
+        "unreadable",
+        "summary",
+        "summary_error",
+        "original_available"
+      ],
+      "title": "BasesDocument",
+      "type": "object"
+    },
+    "BasesOverview": {
+      "properties": {
+        "chat_online": {
+          "title": "Chat Online",
+          "type": "boolean"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/BasesDocument"
+          },
+          "title": "Documents",
+          "type": "array"
+        },
+        "processing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BasesProcessing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "enum": [
+            "available",
+            "pending",
+            "not_configured"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "documents",
+        "chat_online"
+      ],
+      "title": "BasesOverview",
+      "type": "object"
+    },
+    "BasesPage": {
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "pdf",
+                "docx"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "BasesPage",
+      "type": "object"
+    },
+    "BasesProcessing": {
+      "properties": {
+        "attempts": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempts"
+        },
+        "next_attempt_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Attempt At"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        },
+        "worker_online": {
+          "title": "Worker Online",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "worker_online"
+      ],
+      "title": "BasesProcessing",
+      "type": "object"
+    },
+    "Bid": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "item_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Item Key"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity"
+        },
+        "submitted_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Submitted At"
+        },
+        "supplier": {
+          "$ref": "#/$defs/Party"
+        }
+      },
+      "required": [
+        "supplier",
+        "item_key",
+        "amount",
+        "currency",
+        "quantity",
+        "submitted_at"
+      ],
+      "title": "Bid",
+      "type": "object"
+    },
+    "Category": {
+      "properties": {
+        "grupo": {
+          "title": "Grupo",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "nombre": {
+          "title": "Nombre",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "nombre",
+        "grupo",
+        "revision"
+      ],
+      "title": "Category",
+      "type": "object"
+    },
+    "Citation": {
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "pdf",
+            "docx"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "quote",
+        "document_id",
+        "name",
+        "kind",
+        "page"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "CollectorStatus": {
+      "properties": {
+        "interval_seconds": {
+          "title": "Interval Seconds",
+          "type": "integer"
+        },
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "objects": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ObjectState"
+          },
+          "title": "Objects",
+          "type": "object"
+        },
+        "runtime": {
+          "$ref": "#/$defs/WorkerRuntime"
+        },
+        "source_access": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceAccess"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "worker_online": {
+          "title": "Worker Online",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "worker_online",
+        "runtime",
+        "objects",
+        "interval_seconds",
+        "mode",
+        "note"
+      ],
+      "title": "CollectorStatus",
+      "type": "object"
+    },
+    "CommercialCounts": {
+      "properties": {
+        "price_references": {
+          "title": "Price References",
+          "type": "integer"
+        },
+        "processes": {
+          "title": "Processes",
+          "type": "integer"
+        },
+        "suppliers": {
+          "title": "Suppliers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "processes",
+        "suppliers",
+        "price_references"
+      ],
+      "title": "CommercialCounts",
+      "type": "object"
+    },
+    "CommercialOverview": {
+      "properties": {
+        "counts": {
+          "$ref": "#/$defs/CommercialCounts"
+        },
+        "families": {
+          "items": {
+            "$ref": "#/$defs/FamilyCounts"
+          },
+          "title": "Families",
+          "type": "array"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "price_references": {
+          "items": {
+            "$ref": "#/$defs/PriceReference"
+          },
+          "title": "Price References",
+          "type": "array"
+        },
+        "recent_processes": {
+          "items": {
+            "$ref": "#/$defs/RecentProcess"
+          },
+          "title": "Recent Processes",
+          "type": "array"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "suppliers": {
+          "items": {
+            "$ref": "#/$defs/ObservedSupplier"
+          },
+          "title": "Suppliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "scope",
+        "counts",
+        "families",
+        "recent_processes",
+        "suppliers",
+        "price_references"
+      ],
+      "title": "CommercialOverview",
+      "type": "object"
+    },
+    "Comparable": {
+      "properties": {
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        },
+        "similarity_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarity Score"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "entity",
+        "source_url",
+        "basis"
+      ],
+      "title": "Comparable",
+      "type": "object"
+    },
+    "Contract": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "ends_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ends At"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/ContractEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "signed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Signed At"
+        },
+        "supplier": {
+          "$ref": "#/$defs/Party"
+        }
+      },
+      "required": [
+        "number",
+        "supplier",
+        "amount",
+        "currency",
+        "signed_at",
+        "ends_at",
+        "events"
+      ],
+      "title": "Contract",
+      "type": "object"
+    },
+    "ContractEvent": {
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At"
+        }
+      },
+      "required": [
+        "kind",
+        "action",
+        "amount",
+        "currency",
+        "published_at"
+      ],
+      "title": "ContractEvent",
+      "type": "object"
+    },
+    "Coverage": {
+      "properties": {
+        "complete": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complete"
+        },
+        "cutoff": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutoff"
+        },
+        "imported": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Imported"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "source_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Total"
+        }
+      },
+      "title": "Coverage",
+      "type": "object"
+    },
+    "CoverageGap": {
+      "properties": {
+        "desde": {
+          "title": "Desde",
+          "type": "string"
+        },
+        "hasta": {
+          "title": "Hasta",
+          "type": "string"
+        }
+      },
+      "required": [
+        "desde",
+        "hasta"
+      ],
+      "title": "CoverageGap",
+      "type": "object"
+    },
+    "CurrencyAmount": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "informed": {
+          "title": "Informed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "currency",
+        "informed",
+        "amount"
+      ],
+      "title": "CurrencyAmount",
+      "type": "object"
+    },
+    "Dictionary": {
+      "properties": {
+        "categorias": {
+          "items": {
+            "$ref": "#/$defs/Category"
+          },
+          "title": "Categorias",
+          "type": "array"
+        },
+        "nota": {
+          "title": "Nota",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "categorias",
+        "nota"
+      ],
+      "title": "Dictionary",
+      "type": "object"
+    },
+    "Dossier": {
+      "properties": {
+        "awards": {
+          "items": {
+            "$ref": "#/$defs/Award"
+          },
+          "title": "Awards",
+          "type": "array"
+        },
+        "bidders_complete": {
+          "title": "Bidders Complete",
+          "type": "boolean"
+        },
+        "bids": {
+          "items": {
+            "$ref": "#/$defs/Bid"
+          },
+          "title": "Bids",
+          "type": "array"
+        },
+        "buyer_ruc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Buyer Ruc"
+        },
+        "contracts": {
+          "items": {
+            "$ref": "#/$defs/Contract"
+          },
+          "title": "Contracts",
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "sections": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Section"
+          },
+          "title": "Sections",
+          "type": "object"
+        },
+        "submission_deadline": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Submission Deadline"
+        },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/TimelineEntry"
+          },
+          "title": "Timeline",
+          "type": "array"
+        }
+      },
+      "required": [
+        "buyer_ruc",
+        "submission_deadline",
+        "timeline",
+        "items",
+        "bids",
+        "awards",
+        "contracts",
+        "sections",
+        "bidders_complete"
+      ],
+      "title": "Dossier",
+      "type": "object"
+    },
+    "EntityCount": {
+      "properties": {
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entity",
+        "total"
+      ],
+      "title": "EntityCount",
+      "type": "object"
+    },
+    "FamilyCounts": {
+      "properties": {
+        "complete_bidder_lists": {
+          "title": "Complete Bidder Lists",
+          "type": "integer"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "processes": {
+          "title": "Processes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "family",
+        "processes",
+        "complete_bidder_lists"
+      ],
+      "title": "FamilyCounts",
+      "type": "object"
+    },
+    "HistorySearch": {
+      "properties": {
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Completed At"
+        },
+        "dossiers_pending": {
+          "title": "Dossiers Pending",
+          "type": "integer"
+        },
+        "processes_found": {
+          "title": "Processes Found",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "retry",
+            "reading",
+            "ready"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "processes_found",
+        "dossiers_pending",
+        "completed_at"
+      ],
+      "title": "HistorySearch",
+      "type": "object"
+    },
+    "IntelligenceProcess": {
+      "properties": {
+        "analysis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Analysis"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "analysis_stale": {
+          "title": "Analysis Stale",
+          "type": "boolean"
+        },
+        "dossier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dossier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enrichment_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Enrichment Status"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "history_search": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HistorySearch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "next_review_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Review At"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed At"
+        },
+        "publication_history": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicationHistory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "enrichment_status",
+        "error_code",
+        "observed_at",
+        "next_review_at",
+        "analysis",
+        "analysis_stale",
+        "dossier",
+        "evidence"
+      ],
+      "title": "IntelligenceProcess",
+      "type": "object"
+    },
+    "IntelligenceResponse": {
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "process": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IntelligenceProcess"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "pending",
+            "not_enriched"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "process"
+      ],
+      "title": "IntelligenceResponse",
+      "type": "object"
+    },
+    "IntelligenceStatus": {
+      "properties": {
+        "complete_bidder_lists": {
+          "title": "Complete Bidder Lists",
+          "type": "integer"
+        },
+        "database_bytes": {
+          "title": "Database Bytes",
+          "type": "integer"
+        },
+        "database_limit_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Database Limit Bytes"
+        },
+        "database_size_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Database Size Observed At"
+        },
+        "enriched": {
+          "title": "Enriched",
+          "type": "integer"
+        },
+        "jobs": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Jobs",
+          "type": "object"
+        },
+        "probabilities": {
+          "$ref": "#/$defs/Probabilities"
+        },
+        "processes": {
+          "title": "Processes",
+          "type": "integer"
+        },
+        "runtime": {
+          "$ref": "#/$defs/WorkerRuntime"
+        }
+      },
+      "required": [
+        "processes",
+        "enriched",
+        "complete_bidder_lists",
+        "jobs",
+        "database_bytes",
+        "runtime",
+        "probabilities"
+      ],
+      "title": "IntelligenceStatus",
+      "type": "object"
+    },
+    "Item": {
+      "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget"
+        },
+        "cubso": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cubso"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quantity"
+        },
+        "specification": {
+          "$ref": "#/$defs/Specification"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        },
+        "technical_evidence": {
+          "items": {
+            "$ref": "#/$defs/TechnicalEvidence"
+          },
+          "title": "Technical Evidence",
+          "type": "array"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "key",
+        "description",
+        "quantity",
+        "unit",
+        "status",
+        "budget",
+        "currency"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "Metadata": {
+      "properties": {
+        "coverage": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Coverage"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "dictionary": {
+          "$ref": "#/$defs/Dictionary"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "objects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objects",
+          "type": "array"
+        },
+        "years": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Years",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dictionary",
+        "years",
+        "objects",
+        "coverage",
+        "notes"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "ObjectState": {
+      "properties": {
+        "desde_revisado": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Desde Revisado"
+        },
+        "hasta_revisado": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hasta Revisado"
+        },
+        "periodo_sin_recuperar": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CoverageGap"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ultima_exitosa": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ultima Exitosa"
+        },
+        "ultimo_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ultimo Error"
+        }
+      },
+      "title": "ObjectState",
+      "type": "object"
+    },
+    "ObservedSupplier": {
+      "properties": {
+        "award_processes": {
+          "title": "Award Processes",
+          "type": "integer"
+        },
+        "bid_processes": {
+          "title": "Bid Processes",
+          "type": "integer"
+        },
+        "consortium": {
+          "title": "Consortium",
+          "type": "boolean"
+        },
+        "contract_processes": {
+          "title": "Contract Processes",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "ruc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ruc"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ruc",
+        "consortium",
+        "bid_processes",
+        "award_processes",
+        "contract_processes"
+      ],
+      "title": "ObservedSupplier",
+      "type": "object"
+    },
+    "Party": {
+      "properties": {
+        "consortium": {
+          "title": "Consortium",
+          "type": "boolean"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "ruc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ruc"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "ruc",
+        "consortium"
+      ],
+      "title": "Party",
+      "type": "object"
+    },
+    "Price": {
+      "properties": {
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "max_unit_price": {
+          "title": "Max Unit Price",
+          "type": "string"
+        },
+        "mean_reference_total": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Reference Total"
+        },
+        "mean_unit_price": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Unit Price"
+        },
+        "median_unit_price": {
+          "title": "Median Unit Price",
+          "type": "string"
+        },
+        "min_unit_price": {
+          "title": "Min Unit Price",
+          "type": "string"
+        },
+        "process_count": {
+          "title": "Process Count",
+          "type": "integer"
+        },
+        "reference_total": {
+          "title": "Reference Total",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "currency",
+        "unit",
+        "process_count",
+        "median_unit_price",
+        "min_unit_price",
+        "max_unit_price",
+        "reference_total",
+        "status"
+      ],
+      "title": "Price",
+      "type": "object"
+    },
+    "PriceReference": {
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "item_key": {
+          "title": "Item Key",
+          "type": "string"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "price": {
+          "$ref": "#/$defs/Price"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "item_key",
+        "description",
+        "price"
+      ],
+      "title": "PriceReference",
+      "type": "object"
+    },
+    "Probabilities": {
+      "properties": {
+        "expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Probabilities",
+      "type": "object"
+    },
+    "ProcurementRecord": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "dataset": {
+          "enum": [
+            "recientes",
+            "historico"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "first_seen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Seen"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "medical_mask": {
+          "title": "Medical Mask",
+          "type": "integer"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "object": {
+          "title": "Object",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At"
+        },
+        "review_mask": {
+          "title": "Review Mask",
+          "type": "integer"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Id"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Year"
+        }
+      },
+      "required": [
+        "id",
+        "dataset",
+        "entity",
+        "nomenclature",
+        "description",
+        "year",
+        "published_at",
+        "object",
+        "amount",
+        "currency",
+        "medical_mask",
+        "review_mask",
+        "evidence",
+        "source_url",
+        "source_id",
+        "version",
+        "first_seen"
+      ],
+      "title": "ProcurementRecord",
+      "type": "object"
+    },
+    "PublicationHistory": {
+      "properties": {
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "related_processes": {
+          "items": {
+            "$ref": "#/$defs/PublicationReference"
+          },
+          "title": "Related Processes",
+          "type": "array"
+        },
+        "scanned_processes": {
+          "title": "Scanned Processes",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "related",
+            "no_matches"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "checked_at",
+        "scanned_processes",
+        "related_processes"
+      ],
+      "title": "PublicationHistory",
+      "type": "object"
+    },
+    "PublicationReference": {
+      "properties": {
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "matched_terms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Matched Terms",
+          "type": "array"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "published_at": {
+          "title": "Published At",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        },
+        "similarity_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarity Score"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "entity",
+        "source_url",
+        "basis",
+        "description",
+        "published_at",
+        "matched_terms"
+      ],
+      "title": "PublicationReference",
+      "type": "object"
+    },
+    "QuestionAccepted": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "pending",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "title": "QuestionAccepted",
+      "type": "object"
+    },
+    "QuestionRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "history": {
+          "items": {
+            "maxLength": 1200,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "History",
+          "type": "array"
+        },
+        "question": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id"
+        }
+      },
+      "required": [
+        "document_id",
+        "question"
+      ],
+      "title": "QuestionRequest",
+      "type": "object"
+    },
+    "QuestionResult": {
+      "properties": {
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Answer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "complete",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "title": "QuestionResult",
+      "type": "object"
+    },
+    "RecentProcess": {
+      "properties": {
+        "analysis_ready": {
+          "title": "Analysis Ready",
+          "type": "boolean"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "enrichment_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Enrichment Status"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed At"
+        },
+        "price_references": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price References"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        },
+        "suppliers_ranked": {
+          "title": "Suppliers Ranked",
+          "type": "integer"
+        },
+        "suppliers_to_review": {
+          "default": 0,
+          "title": "Suppliers To Review",
+          "type": "integer"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Year"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "entity",
+        "description",
+        "year",
+        "published_at",
+        "observed_at",
+        "suppliers_ranked",
+        "price_references",
+        "enrichment_status",
+        "analysis_ready"
+      ],
+      "title": "RecentProcess",
+      "type": "object"
+    },
+    "RecordPage": {
+      "properties": {
+        "antecedents": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AntecedentSummary"
+          },
+          "title": "Antecedents",
+          "type": "object"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ProcurementRecord"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "page",
+        "page_size",
+        "unit"
+      ],
+      "title": "RecordPage",
+      "type": "object"
+    },
+    "Section": {
+      "properties": {
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed At"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "rows",
+        "note",
+        "observed_at"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "SeriesPoint": {
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "total"
+      ],
+      "title": "SeriesPoint",
+      "type": "object"
+    },
+    "SourceAccess": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "integer"
+        },
+        "until": {
+          "format": "date-time",
+          "title": "Until",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "until",
+        "seconds"
+      ],
+      "title": "SourceAccess",
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "properties": {
+        "content_hash": {
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "parser_version": {
+          "title": "Parser Version",
+          "type": "string"
+        },
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section",
+        "content_hash",
+        "observed_at",
+        "parser_version",
+        "source_url"
+      ],
+      "title": "SourceEvidence",
+      "type": "object"
+    },
+    "Specification": {
+      "properties": {
+        "compatibility": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compatibility"
+        }
+      },
+      "title": "Specification",
+      "type": "object"
+    },
+    "Summary": {
+      "properties": {
+        "amounts": {
+          "items": {
+            "$ref": "#/$defs/CurrencyAmount"
+          },
+          "title": "Amounts",
+          "type": "array"
+        },
+        "dataset": {
+          "enum": [
+            "all",
+            "recientes",
+            "historico"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "entities": {
+          "title": "Entities",
+          "type": "integer"
+        },
+        "first_publication": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Publication"
+        },
+        "last_publication": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Publication"
+        },
+        "medical": {
+          "title": "Medical",
+          "type": "integer"
+        },
+        "review": {
+          "title": "Review",
+          "type": "integer"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/SeriesPoint"
+          },
+          "title": "Series",
+          "type": "array"
+        },
+        "top_entities": {
+          "items": {
+            "$ref": "#/$defs/EntityCount"
+          },
+          "title": "Top Entities",
+          "type": "array"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "total",
+        "entities",
+        "medical",
+        "review",
+        "first_publication",
+        "last_publication",
+        "amounts",
+        "top_entities",
+        "series",
+        "dataset",
+        "unit"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "SupplierEntry": {
+      "properties": {
+        "awards": {
+          "title": "Awards",
+          "type": "integer"
+        },
+        "contracts": {
+          "title": "Contracts",
+          "type": "integer"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/SupplierProof"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Total"
+        },
+        "identity_quality": {
+          "title": "Identity Quality",
+          "type": "string"
+        },
+        "participation_probability": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Participation Probability"
+        },
+        "same_buyer": {
+          "title": "Same Buyer",
+          "type": "integer"
+        },
+        "submitted_bids": {
+          "title": "Submitted Bids",
+          "type": "integer"
+        },
+        "supplier": {
+          "$ref": "#/$defs/Party"
+        }
+      },
+      "required": [
+        "supplier",
+        "submitted_bids",
+        "awards",
+        "contracts",
+        "same_buyer",
+        "identity_quality"
+      ],
+      "title": "SupplierEntry",
+      "type": "object"
+    },
+    "SupplierProof": {
+      "properties": {
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        },
+        "contract_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Contract Number"
+        },
+        "criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Criteria",
+          "type": "array"
+        },
+        "cubso": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cubso"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "event_at": {
+          "title": "Event At",
+          "type": "string"
+        },
+        "item_key": {
+          "title": "Item Key",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "process_id": {
+          "title": "Process Id",
+          "type": "string"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Id"
+        },
+        "similarity_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarity Score"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "target_cubso": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Cubso"
+        },
+        "target_item_key": {
+          "title": "Target Item Key",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "process_id",
+        "record_id",
+        "nomenclature",
+        "entity",
+        "source_url",
+        "basis",
+        "kind",
+        "event_at",
+        "target_item_key",
+        "item_key",
+        "description",
+        "cubso",
+        "criteria",
+        "warnings",
+        "contract_number"
+      ],
+      "title": "SupplierProof",
+      "type": "object"
+    },
+    "TechnicalEvidence": {
+      "properties": {
+        "document_name": {
+          "title": "Document Name",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "excerpt",
+        "document_name",
+        "observed_at"
+      ],
+      "title": "TechnicalEvidence",
+      "type": "object"
+    },
+    "TimelineEntry": {
+      "properties": {
+        "ends_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ends At"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "starts_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Starts At"
+        }
+      },
+      "required": [
+        "stage",
+        "starts_at",
+        "ends_at"
+      ],
+      "title": "TimelineEntry",
+      "type": "object"
+    },
+    "WorkerRuntime": {
+      "properties": {
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enabled"
+        },
+        "heartbeat": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heartbeat"
+        },
+        "last_cycle_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Cycle Ok"
+        },
+        "last_cycle_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Cycle Seconds"
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Error"
+        },
+        "last_finished": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Finished"
+        },
+        "next_run": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Run"
+        },
+        "running": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Running"
+        }
+      },
+      "title": "WorkerRuntime",
+      "type": "object"
+    }
+  },
+  "$id": "urn:kipu:public-api:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "$ref": "#/$defs/QuestionResult"
+    },
+    "bases": {
+      "$ref": "#/$defs/BasesOverview"
+    },
+    "collector": {
+      "$ref": "#/$defs/CollectorStatus"
+    },
+    "commercial": {
+      "$ref": "#/$defs/CommercialOverview"
+    },
+    "intelligence": {
+      "$ref": "#/$defs/IntelligenceResponse"
+    },
+    "intelligence_status": {
+      "$ref": "#/$defs/IntelligenceStatus"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "page": {
+      "$ref": "#/$defs/BasesPage"
+    },
+    "question": {
+      "$ref": "#/$defs/QuestionAccepted"
+    },
+    "question_request": {
+      "$ref": "#/$defs/QuestionRequest"
+    },
+    "record": {
+      "$ref": "#/$defs/ProcurementRecord"
+    },
+    "records": {
+      "$ref": "#/$defs/RecordPage"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    }
+  },
+  "required": [
+    "records",
+    "record",
+    "summary",
+    "metadata",
+    "collector",
+    "intelligence_status",
+    "commercial",
+    "intelligence",
+    "bases",
+    "page",
+    "question",
+    "answer",
+    "question_request"
+  ],
+  "title": "ApiContract",
+  "type": "object"
+}

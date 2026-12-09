@@ -14,13 +14,13 @@ import type { AppRoute, BrowseRoute, RecordSection } from './application/navigat
 import { recordReturnLink, renderRecordPage, selectRecordSection } from './views/record-page';
 import { dashboardController } from './application/dashboard-controller';
 import { renderCommercial, renderOperations } from './views/dashboards';
-import type { IntelligenceResponse } from './intelligence';
 import { API_BASE, api, configurationError, downloadCsv } from './api';
 import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, validateDates } from './format';
-import type { CollectorStatus, CommercialOverview, Filters, IntelligenceStatus, Metadata, Page, Procurement, Summary } from './types';
+import type { CollectorStatus, Filters, Metadata, Page, Procurement, Summary } from './types';
 
 let filters: Filters = { ...DEFAULT_FILTERS };
 let metadata: Metadata | null = null;
+let metadataInProgress = false;
 let currentPage: Page | null = null;
 let request: AbortController | null = null;
 let refreshInProgress = false;
@@ -46,7 +46,9 @@ function showDialog(html: string) {
   el('#dialog-body').innerHTML = html;
   const dialog = el<HTMLDialogElement>('#dialog');
   if (!dialog.open) dialog.showModal();
+  document.dispatchEvent(new Event('kipu:visibility'));
 }
+el<HTMLDialogElement>('#dialog').addEventListener('close', () => document.dispatchEvent(new Event('kipu:visibility')));
 el('#dialog-close').onclick = () => el<HTMLDialogElement>('#dialog').close();
 el<HTMLDialogElement>('#dialog').addEventListener('click', event => { if (event.target === event.currentTarget) el<HTMLDialogElement>('#dialog').close(); });
 
@@ -57,15 +59,20 @@ function renderSummary(summary: Summary) {
     ['Con coincidencia médica', number(summary.medical), `${number(summary.review)} con términos por revisar`],
   ];
   el('#metrics').innerHTML = metrics.map(([label, value, hint], index) => `<article class="metric ${index === 0 ? 'featured' : ''}"><p>${label}</p><strong>${value}</strong><span>${hint}</span></article>`).join('');
-  el('#chart-title').textContent = filters.dataset === 'historico' ? 'Procesos por año de convocatoria' : 'Publicaciones por mes';
+  el('#chart-title').textContent = filters.dataset === 'historico' ? 'Procesos por año de convocatoria' : filters.dataset === 'all' ? 'Procesos por mes de publicación' : 'Publicaciones por mes';
   const max = Math.max(...summary.series.map(item => item.total), 1);
   el('#chart').innerHTML = summary.series.length ? `<div class="bar-chart" role="img" aria-label="${e(summary.series.map(item => `${item.label || 'Sin fecha'}: ${item.total}`).join('; '))}">${summary.series.map(item => `<div class="bar-column" title="${e(item.label || 'Sin fecha')}: ${number(item.total)}"><span class="bar-value">${number(item.total)}</span><div class="bar-track"><div class="bar" style="height:${Math.max(item.total / max * 100, 3)}%"></div></div><span class="bar-label">${e(item.label || 'S/f')}</span></div>`).join('')}</div>` : '<p class="quiet">Sin datos para representar.</p>';
   el('#top-entities').innerHTML = summary.top_entities.length ? summary.top_entities.map((item, index) => `<li><span class="entity-rank">0${index + 1}</span><span>${e(item.entity)}</span><strong>${number(item.total)}</strong></li>`).join('') : '<li class="quiet">Sin entidades en esta selección.</li>';
 }
 function renderPage(page: Page) {
+  const rows = el('#records');
+  const focusedLink = rows.contains(document.activeElement)
+    ? (document.activeElement as HTMLElement).closest<HTMLAnchorElement>('a[data-record-action]') : null;
+  const focusedRecord = focusedLink?.dataset.record;
+  const focusedAction = focusedLink?.dataset.recordAction;
   currentPage = page;
   el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Filtros seleccionados'}`;
-  el('#records').innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
+  rows.innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
   el('#empty').hidden = page.total !== 0;
   const totalPages = Math.max(Math.ceil(page.total / page.page_size), 1);
   el('#page-info').textContent = page.total ? `${number((page.page - 1) * page.page_size + 1)}–${number(Math.min(page.page * page.page_size, page.total))} de ${number(page.total)}` : '0 resultados';
@@ -76,9 +83,14 @@ function renderPage(page: Page) {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); openRecord(link.dataset.record!, link.dataset.antecedents === 'true');
   }; });
+  if (focusedRecord && focusedAction) {
+    const replacement = Array.from(rows.querySelectorAll<HTMLAnchorElement>('a[data-record-action]'))
+      .find(link => link.dataset.record === focusedRecord && link.dataset.recordAction === focusedAction);
+    (replacement ?? el('#results-title')).focus({ preventScroll: true });
+  }
 }
 async function refresh(background = false) {
-  if (background && (refreshInProgress || !currentPage || filters.dataset !== 'recientes' || filters.page !== 1 || el<HTMLDialogElement>('#dialog').open)) return;
+  if (background && (refreshInProgress || !currentPage || filters.dataset === 'historico' || filters.page !== 1 || el<HTMLDialogElement>('#dialog').open)) return;
   el('#filter-error').hidden = true;
   const error = validateDates(filters);
   if (error) { el('#filter-error').textContent = error; el('#filter-error').hidden = false; return; }
@@ -93,12 +105,12 @@ async function refresh(background = false) {
   }
   try {
     const params = queryParams(filters);
-    const [page, summary] = await Promise.all([api<Page>(`/api/v1/records?${params}`, signal), api<Summary>(`/api/v1/summary?${params}`, signal)]);
+    const [page, summary] = await Promise.all([api('records', `/api/v1/records?${params}`, signal), api('summary', `/api/v1/summary?${params}`, signal)]);
     if (signal.aborted) return;
     renderSummary(summary); renderPage(page); el('#search-results').hidden = false;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
-    el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset === 'recientes' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
+    el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset !== 'historico' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
     el('#data-sync').hidden = false;
   } catch (error) {
     if (signal.aborted) return;
@@ -124,15 +136,10 @@ function syncForm() {
     if (field) field.value = String(value);
   }
   el<HTMLSelectElement>('#sort').value = filters.sort;
-  document.querySelectorAll<HTMLButtonElement>('[data-dataset]').forEach(button => {
-    const active = button.dataset.dataset === filters.dataset;
-    button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
-  });
-  el('#dataset-title').textContent = filters.dataset === 'recientes' ? 'Oportunidades recientes' : 'Una mirada al histórico';
+  el('#dataset-title').textContent = { all: 'Todas las convocatorias', recientes: 'Publicaciones de SEACE', historico: 'Archivo histórico' }[filters.dataset];
   setDatasetNote();
-  el('#results-title').textContent = filters.dataset === 'recientes' ? 'Convocatorias encontradas' : 'Procesos encontrados';
-  el<HTMLSelectElement>('#object').disabled = filters.dataset === 'historico';
-  if ([filters.entity, filters.year, filters.object, filters.category, filters.date_from, filters.date_to].some(Boolean)) {
+  el('#results-title').textContent = 'Convocatorias encontradas';
+  if ([filters.dataset !== 'all', filters.entity, filters.year, filters.object, filters.category, filters.date_from, filters.date_to].some(Boolean)) {
     el('.filter-panel').classList.add('show-advanced');
     el('#filters-toggle').setAttribute('aria-expanded', 'true');
     el('#filters-toggle').innerHTML = `Menos filtros ${icon('chevron')}`;
@@ -140,16 +147,19 @@ function syncForm() {
 }
 function setDatasetNote() {
   const history = metadata?.coverage.historico;
-  el('#dataset-note').textContent = filters.dataset === 'recientes'
+  el('#dataset-note').textContent = filters.dataset === 'all'
+    ? `Una entrada por proceso, priorizando la publicación de SEACE más reciente. ${history && !history.complete ? 'El histórico tiene cobertura parcial. ' : ''}Confirma los plazos de participación en la fuente oficial.`
+    : filters.dataset === 'recientes'
     ? 'Publicaciones detectadas en el buscador de SEACE. Su vigencia se confirma en la fuente oficial.'
     : history && !history.complete
-      ? 'Importación parcial del histórico de bienes. Los resultados corresponden a lo cargado; no representan todos los procesos del archivo de origen.'
+      ? `Importación parcial del histórico de bienes${history.cutoff ? `, con corte de fuente al ${dateTime(history.cutoff)}` : ''}. Los resultados corresponden a lo cargado; no representan todos los procesos del archivo de origen.`
       : 'Procesos consolidados de bienes. La cobertura corresponde al archivo importado; no equivale al conteo de publicaciones recientes.';
 }
 el<HTMLFormElement>('#filters').onsubmit = event => {
   event.preventDefault();
   const data = new FormData(el<HTMLFormElement>('#filters'));
   filters = { ...filters, ...Object.fromEntries(data), page: 1 } as Filters;
+  syncForm();
   void refresh();
 };
 el('#filters-toggle').onclick = () => {
@@ -157,11 +167,7 @@ el('#filters-toggle').onclick = () => {
   el('#filters-toggle').setAttribute('aria-expanded', String(expanded));
   el('#filters-toggle').innerHTML = `${expanded ? 'Menos filtros' : 'Más filtros'} ${icon('chevron')}`;
 };
-el<HTMLFormElement>('#filters').onreset = () => { filters = { ...DEFAULT_FILTERS, dataset: filters.dataset, object: filters.dataset === 'historico' ? 'Bien' : '' }; setTimeout(() => { syncForm(); void refresh(); }, 0); };
-document.querySelectorAll<HTMLButtonElement>('[data-dataset]').forEach(button => { button.onclick = () => {
-  filters = { ...filters, dataset: button.dataset.dataset as Filters['dataset'], page: 1, object: button.dataset.dataset === 'historico' ? 'Bien' : '' };
-  syncForm(); void refresh();
-}; });
+el<HTMLFormElement>('#filters').onreset = () => { filters = { ...DEFAULT_FILTERS }; setTimeout(() => { syncForm(); void refresh(); }, 0); };
 el<HTMLSelectElement>('#sort').onchange = event => { filters.sort = (event.target as HTMLSelectElement).value as Filters['sort']; filters.page = 1; void refresh(); };
 el('#previous').onclick = () => { filters.page--; void refresh(); };
 el('#next').onclick = () => { filters.page++; void refresh(); };
@@ -183,6 +189,7 @@ function changeRecordSection(section: RecordSection, focus = true) {
   if (!activeRecord || !detailRequest || detailRequest.signal.aborted) return;
   const root = el('#record-view');
   selectRecordSection(root, section);
+  document.dispatchEvent(new Event('kipu:visibility'));
   if (['resumen', 'documentos', 'asistente'].includes(section) && !basesStarted) {
     basesStarted = true;
     void mountBases(activeRecord.id, {
@@ -213,6 +220,7 @@ function navigateRecordSection(section: RecordSection) {
 async function loadRecordPage(ident: string, section: RecordSection, force = false) {
   const root = el('#record-view');
   if (!force && activeRecordId === ident && activeRecord) {
+    if (detailRequest?.signal.aborted) { detailRequest = new AbortController(); basesStarted = false; intelligenceStarted = false; }
     root.querySelector('[data-record-return]')!.outerHTML = recordReturnLink(lastBrowseRoute);
     window.scrollTo(0, 0); changeRecordSection(section, section !== 'general');
     return;
@@ -223,7 +231,7 @@ async function loadRecordPage(ident: string, section: RecordSection, force = fal
   root.innerHTML = `${recordReturnLink(lastBrowseRoute)}<div class="record-loading" role="status" aria-busy="true"><h1>Convocatoria</h1><p>Consultando los datos de la publicación…</p><div class="record-skeleton"></div><div class="record-skeleton short"></div></div>`;
   window.scrollTo(0, 0);
   try {
-    const record = await api<Procurement>(`/api/v1/records/${encodeURIComponent(ident)}`, active.signal);
+    const record = await api('record', `/api/v1/records/${encodeURIComponent(ident)}`, active.signal);
     if (active.signal.aborted) return;
     activeRecord = record;
     root.innerHTML = renderRecordPage(record, lastBrowseRoute);
@@ -248,7 +256,7 @@ function loadIntelligence(ident: string, section: HTMLElement, signal: AbortSign
   watchIntelligence({
     signal, visible: () => currentRoute === 'record' && activeRecordId === ident && !document.hidden && section.isConnected && !section.closest('[hidden]'),
     load: async activeSignal => {
-      const result = await api<IntelligenceResponse>(`/api/v1/records/${encodeURIComponent(ident)}/intelligence`, activeSignal);
+      const result = await api('intelligence', `/api/v1/records/${encodeURIComponent(ident)}/intelligence`, activeSignal);
       if (!['available', 'pending', 'not_enriched'].includes(result.status)) throw new Error('Respuesta de análisis no reconocida.');
       return result;
     },
@@ -280,7 +288,7 @@ el('#save-search').onclick = () => {
 };
 el('#saved-open').onclick = () => {
   const saved = readSaved();
-  showDialog(`<h2 id="dialog-title">Mis búsquedas</h2><p class="quiet">Hasta cinco búsquedas guardadas en este navegador. Los avisos por correo se configuran por separado.</p><div class="saved-list">${saved.length ? saved.map((item, index) => `<div><button class="saved-search" data-saved="${index}"><strong>${e(item.q || item.entity || 'Todas las oportunidades')}</strong><span>${item.dataset === 'recientes' ? 'Recientes' : 'Histórico'} · ${e(item.year || 'Todos los años')} · ${item.medical === 'match' ? 'Coincidencia médica' : item.medical === 'review' ? 'Por revisar' : 'Todas'}</span></button><button class="text-button" data-delete="${index}" aria-label="Eliminar búsqueda ${index + 1}">Eliminar</button></div>`).join('') : '<div class="empty-state"><h3>Aquí aparecerán tus búsquedas</h3><p>Elige tus filtros y pulsa «Guardar búsqueda».</p></div>'}</div>`);
+  showDialog(`<h2 id="dialog-title">Mis búsquedas</h2><p class="quiet">Hasta cinco búsquedas guardadas en este navegador. Los avisos por correo se configuran por separado.</p><div class="saved-list">${saved.length ? saved.map((item, index) => `<div><button class="saved-search" data-saved="${index}"><strong>${e(item.q || item.entity || 'Todas las oportunidades')}</strong><span>${{ all: 'Todas las fuentes', recientes: 'Publicaciones de SEACE', historico: 'Archivo histórico' }[item.dataset]} · ${e(item.year || 'Todos los años')} · ${item.medical === 'match' ? 'Coincidencia médica' : item.medical === 'review' ? 'Por revisar' : 'Todas'}</span></button><button class="text-button" data-delete="${index}" aria-label="Eliminar búsqueda ${index + 1}">Eliminar</button></div>`).join('') : '<div class="empty-state"><h3>Aquí aparecerán tus búsquedas</h3><p>Elige tus filtros y pulsa «Guardar búsqueda».</p></div>'}</div>`);
   document.querySelectorAll<HTMLButtonElement>('[data-saved]').forEach(button => { button.onclick = () => { filters = { ...DEFAULT_FILTERS, ...saved[Number(button.dataset.saved)] }; syncForm(); el<HTMLDialogElement>('#dialog').close(); if (currentRoute !== 'opportunities') location.hash = '#/oportunidades'; else void refresh(); }; });
   document.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach(button => { button.onclick = () => { try { localStorage.setItem('kipu.saved.v1', JSON.stringify(saved.filter((_, i) => i !== Number(button.dataset.delete)))); el('#saved-open').click(); } catch { toast('No se pudo eliminar.'); } }; });
 };
@@ -293,7 +301,7 @@ async function loadStatus() {
   if (statusInProgress) return;
   statusInProgress = true;
   try {
-    lastStatus = await api<CollectorStatus>('/api/v1/collector/status');
+    lastStatus = await api('collector', '/api/v1/collector/status');
     const errors = lastStatus.runtime.last_cycle_ok===false || !!lastStatus.source_access || Object.values(lastStatus.objects).some(state => !!state.ultimo_error);
     el('#worker-dot').className = `status-dot ${lastStatus.worker_online && !errors ? '' : 'neutral'}`;
     el('#worker-label').textContent = !lastStatus.worker_online ? 'Seguimiento sin actividad reciente' : lastStatus.source_access ? 'Consultas SEACE en pausa' : errors ? 'Seguimiento con incidencias' : lastStatus.runtime.running ? 'Revisando SEACE' : `Seguimiento activo · cada ${Math.round(lastStatus.interval_seconds / 60)} min`;
@@ -302,28 +310,51 @@ async function loadStatus() {
   finally { statusInProgress = false; }
 }
 async function coverageDialog() {
-  if (!metadata) { try { metadata = await api<Metadata>('/api/v1/metadata'); } catch { /* Preserve explicit unavailable coverage. */ } }
+  if (!metadata) await loadMetadata();
   if (!lastStatus) await loadStatus();
   const history = metadata?.coverage.historico;
   const recent = metadata?.coverage.recientes;
-  showDialog(`<h2 id="dialog-title">Fuentes y cobertura</h2><h3>Convocatorias recientes</h3><p>${e(recent?.note || 'Todavía no hay una cobertura reciente registrada en esta instalación.')}</p><div class="coverage-list">${lastStatus ? Object.entries(lastStatus.objects).map(([object, state]) => `<div><strong>${e(object)}</strong><span>Última lectura correcta: ${e(dateTime(state.ultima_exitosa))}</span><span>Período revisado: ${e(state.desde_revisado || '—')} a ${e(state.hasta_revisado || '—')}</span>${state.ultimo_error ? `<p class="field-error">${e(state.ultimo_error)}</p>` : ''}${state.periodo_sin_recuperar ? `<p class="field-error">Período sin recuperar: ${e(state.periodo_sin_recuperar.desde)} a ${e(state.periodo_sin_recuperar.hasta)}</p>` : ''}</div>`).join('') : '<p class="quiet">Estado del recolector no disponible.</p>'}</div><h3>Histórico de procesos consolidados</h3><p>${history ? `${number(history.imported || 0)} filas procesadas en la última importación. ${history.complete ? 'Importación completa del archivo de origen.' : 'Importación parcial; el conteo no representa todo el archivo de origen.'}` : 'Aún no se ha importado el histórico en esta instalación.'}</p>${history?.cutoff ? `<p>Corte de la fuente: ${e(dateTime(history.cutoff))}</p>` : ''}<p>${e(history?.note || '')}</p><div class="detail-note">No sumar los conteos del histórico y los recientes. La detección periódica puede tener demoras o interrupciones; publicar no significa que el proceso siga abierto.</div><div class="dialog-actions"><a class="button outline" href="https://www.gob.pe/oece" target="_blank" rel="noopener noreferrer">OECE ${icon('external')}</a><a class="text-button" href="https://contratacionesabiertas.oece.gob.pe/descargas" target="_blank" rel="noopener noreferrer">Datos abiertos oficiales ${icon('external')}</a></div>`);
+  showDialog(`<h2 id="dialog-title">Fuentes y cobertura</h2><h3>Convocatorias recientes</h3><p>${e(recent?.note || 'Todavía no hay una cobertura reciente registrada en esta instalación.')}</p><div class="coverage-list">${lastStatus ? Object.entries(lastStatus.objects).map(([object, state]) => `<div><strong>${e(object)}</strong><span>Última lectura correcta: ${e(dateTime(state.ultima_exitosa))}</span><span>Período revisado: ${e(state.desde_revisado || '—')} a ${e(state.hasta_revisado || '—')}</span>${state.ultimo_error ? `<p class="field-error">${e(state.ultimo_error)}</p>` : ''}${state.periodo_sin_recuperar ? `<p class="field-error">Período sin recuperar: ${e(state.periodo_sin_recuperar.desde)} a ${e(state.periodo_sin_recuperar.hasta)}</p>` : ''}</div>`).join('') : '<p class="quiet">Estado del recolector no disponible.</p>'}</div><h3>Histórico de procesos consolidados</h3><p>${history ? `${number(history.imported || 0)} filas procesadas en la última importación. ${history.complete ? 'Importación completa del archivo de origen.' : 'Importación parcial; el conteo no representa todo el archivo de origen.'}` : 'Aún no se ha importado el histórico en esta instalación.'}</p>${history?.cutoff ? `<p>Corte de la fuente: ${e(dateTime(history.cutoff))}</p>` : ''}<p>${e(history?.note || '')}</p><div class="detail-note">La lista conjunta agrupa la misma entidad, nomenclatura completa y versión; conserva los reinicios como procesos distintos. La detección periódica puede tener demoras o interrupciones; publicar no significa que el proceso siga abierto.</div><div class="dialog-actions"><a class="button outline" href="https://www.gob.pe/oece" target="_blank" rel="noopener noreferrer">OECE ${icon('external')}</a><a class="text-button" href="https://contratacionesabiertas.oece.gob.pe/descargas" target="_blank" rel="noopener noreferrer">Datos abiertos oficiales ${icon('external')}</a></div>`);
 }
-el('#coverage-open').onclick = coverageDialog;
-el('#footer-coverage').onclick = coverageDialog;
+const openCoverage = async () => {
+  await coverageDialog();
+  if (metadata?.notes.length) el('#dialog-body').querySelector('.dialog-actions')?.insertAdjacentHTML('beforebegin',
+    `<h3>Productos y límites de cobertura</h3>${metadata.notes.map(note => `<p>${e(note)}</p>`).join('')}`);
+};
+el('#coverage-open').onclick = openCoverage;
+el('#footer-coverage').onclick = openCoverage;
+
+async function loadMetadata() {
+  if (metadataInProgress) return;
+  metadataInProgress = true;
+  const feedback = el('#metadata-status');
+  const retry = el<HTMLButtonElement>('#metadata-retry');
+  const retryHadFocus = document.activeElement === retry;
+  retry.disabled = true;
+  try {
+    const value = await api('metadata', '/api/v1/metadata');
+    el('#year').innerHTML = '<option value="">Todos los años</option>' + value.years.map(year => `<option>${year}</option>`).join('');
+    el('#category').innerHTML = '<option value="">Todas las categorías</option>' + value.dictionary.categorias.map((category, index) => `<option value="${index}">${e(category.nombre)}</option>`).join('');
+    el<HTMLSelectElement>('#year').value = filters.year;
+    el<HTMLSelectElement>('#category').value = filters.category;
+    metadata = value;
+    setDatasetNote();
+    if (retryHadFocus && (document.activeElement === retry || document.activeElement === document.body)) {
+      el('#filters-toggle').focus({ preventScroll: true });
+    }
+    feedback.hidden = true; retry.hidden = true;
+  } catch {
+    feedback.textContent = 'No pudimos cargar los años y categorías. Puedes seguir buscando por texto o reintentar estos filtros.';
+    feedback.hidden = false; retry.hidden = false;
+  } finally {
+    metadataInProgress = false; retry.disabled = false;
+  }
+}
+el('#metadata-retry').onclick = () => { void loadMetadata(); };
 
 async function init() {
   if (configurationError()) { el('#worker-label').textContent = 'Pendiente de conexión'; }
-  await Promise.allSettled([
-    refresh(), loadStatus(),
-    (async () => {
-      metadata = await api<Metadata>('/api/v1/metadata');
-      el('#year').innerHTML = '<option value="">Todos los años</option>' + metadata.years.map(year => `<option>${year}</option>`).join('');
-      el('#category').innerHTML = '<option value="">Todas las categorías</option>' + metadata.dictionary.categorias.map((category, index) => `<option value="${index}">${e(category.nombre)}</option>`).join('');
-      el<HTMLSelectElement>('#year').value = filters.year;
-      el<HTMLSelectElement>('#category').value = filters.category;
-      setDatasetNote();
-    })(),
-  ]);
+  await Promise.allSettled([refresh(), loadStatus(), loadMetadata()]);
 }
 // Keep links sent in existing email alerts usable on GitHub Pages.
 const legacyRecord = new URLSearchParams(location.search).get('registro');
@@ -334,23 +365,25 @@ if (legacyRecord && /^[a-zA-Z0-9_:-]{1,100}$/.test(legacyRecord) && !recordFromH
 let currentRoute: AppRoute = routeFromHash(location.hash) ?? 'opportunities';
 let searchStarted = false;
 const commercial = dashboardController({ root: el('#commercial-view'),
-  load: signal => api<CommercialOverview>('/api/v1/intelligence/overview', signal),
+  load: signal => api('commercial', '/api/v1/intelligence/overview', signal),
   render: renderCommercial, onOpen: ident => { openRecord(ident, true); } });
 const operations = dashboardController({ root: el('#operations-view'),
   load: async signal => {
     const [collector, intelligence] = await Promise.all([
-      api<CollectorStatus>('/api/v1/collector/status', signal), api<IntelligenceStatus>('/api/v1/intelligence/status', signal),
+      api('collector', '/api/v1/collector/status', signal), api('intelligence_status', '/api/v1/intelligence/status', signal),
     ]);
     return { collector, intelligence };
   }, render: renderOperations, onOpen: ident => { void openRecord(ident); } });
 
 function activateRoute(route: AppRoute, focus = false) {
   const previous = currentRoute;
+  if (previous === 'record' && route !== 'record') detailRequest?.abort();
   if (previous !== 'record' && route === 'record') browsePositions.set(previous, window.scrollY);
   if (route !== 'record') lastBrowseRoute = route;
   currentRoute = route;
   const views = { opportunities: '#explorer-view', commercial: '#commercial-view', operations: '#operations-view', record: '#record-view' };
   for (const [key, selector] of Object.entries(views)) el(selector).hidden = key !== route;
+  document.dispatchEvent(new Event('kipu:visibility'));
   document.querySelectorAll<HTMLAnchorElement>('[data-route]').forEach(link => {
     if (link.dataset.route === (route === 'record' ? lastBrowseRoute : route)) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });

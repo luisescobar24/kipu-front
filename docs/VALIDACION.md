@@ -1,5 +1,49 @@
 # Validación de la entrega
 
+## Actualización del 09/12/2026: una sola lista
+
+La lista conjunta abre todas las fuentes y rubros, conserva la procedencia por fila y retira las dos pestañas. «Más filtros → Procedencia» permite acotar la misma lista; limpiar vuelve al conjunto completo. El CSV y los indicadores usan la selección agrupada de Back; las búsquedas guardadas anteriores conservan sus filtros.
+
+Se verificaron 51 pruebas unitarias y 66 escenarios completos de navegador en escritorio/móvil emulado, más dos recorridos con API y PostgreSQL reales desde Back. La compilación y los contratos pasan. Las capturas reales de ambas fuentes se revisaron en los dos tamaños, sin desbordamiento horizontal. La comprobación incluye un proceso repetido que no se duplica en la lista ni en el CSV. Los datos sintéticos permanecen en bases locales de prueba, retiradas al terminar.
+
+El [plan comercial revisado](https://github.com/luisescobar24/kipu-back/blob/main/docs/PLAN_HISTORICO_Y_OFERTAS.md) contiene la evaluación de datos y las condiciones para los modelos. El cambio sigue local: publicar primero Back y después Front, con el contrato actualizado, evita que Front envíe `dataset=all` a una API anterior.
+
+
+## Actualización del 09/12/2026: contexto, cobertura y capacidad
+
+- **50 pruebas unitarias verificadas** en nueve archivos. Se incluyen aceptación demorada fuera de la vista, pausa/cancelación de lecturas, recuperación por la misma identidad después de un timeout, conservación ante errores y borradores protegidos al revisar muchas convocatorias. Las fechas civiles mantienen su día y rechazan fechas inexistentes.
+- **64 escenarios de navegador aprobados** en una corrida completa con Edge sin interfaz gráfica y móvil emulado. Los cuatro escenarios nuevos verifican salir a otra convocatoria mientras llega una aceptación, conservar la siguiente pregunta, no consultar un asistente oculto y reanudar el mismo trabajo. Una aserción inicial que suponía que la navegación tardaría menos que el intervalo de consulta se corrigió para contar desde el momento en que la sección ya está oculta; ese par pasó antes de la corrida completa.
+- **Doce escenarios adicionales reales verificados desde Back:** diez sobre API/PostgreSQL con búsqueda, paneles, CSV, citas, estados y reanudación; dos de cobertura parcial y lectura del diálogo con corte correcto y sin desbordamiento. No generan respuestas de IA ni consultan SEACE. Los datos sintéticos y las respuestas del asistente pertenecen a bases desechables.
+- Contrato generado, TypeScript, compilación Vite y diferencias: aprobados. JavaScript comprimido: **53,75 kB**; CSS comprimido: **8,19 kB**. `impeccable detect --json --changed`: sin incidencias. Se revisaron capturas del contexto restaurado y del diálogo de cobertura en escritorio/móvil.
+
+Los borradores y trabajos aceptados permanecen durante la navegación de la pestaña, incluso si se confirma un envío después de salir. Las lecturas se cancelan o pausan según visibilidad y retoman mediante GET; no se repite el POST. El UUID opcional permite a Back reconocer un reenvío de los mismos datos y rechazar conflictos con 409. Publicar Back antes de Front. Una recarga completa inicia otra sesión de interfaz; no se guardan estos borradores en almacenamiento persistente.
+
+La información de cobertura distingue datos ausentes de períodos no cargados y explica las cuatro familias piloto. El panel operativo conserva la fecha de medición del tamaño de base, que puede reutilizarse durante 60 s. Las pruebas locales no certifican otros navegadores, un dispositivo físico ni la ejecución remota de CI. Estos cambios siguen pendientes de publicación.
+
+## Actualización del 09/12/2026: contrato compartido con Back
+
+Mejora 3 del plan de estabilidad aplicada en código local. La mejora 2 de respaldos y alertas se omitió por indicación del usuario.
+
+- 44 pruebas unitarias verificadas en ocho archivos. Los 12 casos del cliente cubren estructura incompatible, HTML/JSON inválidos, datos desconocidos, 429, 503, `Retry-After`, cancelación, timeout durante envío y lectura de cuerpos y rechazo de una descarga que no es CSV. No hay reenvío automático de preguntas.
+- Los 60 escenarios de navegador de escritorio y móvil fueron verificados con Edge sin interfaz gráfica: 56 pasaron en la corrida completa y cuatro fallaron por fixtures incompletas que omitían fechas del resumen o el identificador de la pregunta. Corregidas esas respuestas de prueba para que coincidan con la API real, los cuatro pasaron con `--last-failed`. Se mantuvo la validación del contrato.
+- `npm run contracts:check`, TypeScript, compilación Vite y `git diff --check`: aprobados. Los tipos y validadores se generan desde el mismo JSON Schema exportado por Back; ambas copias tienen el mismo SHA-256. Los saltos de línea no alteran la generación entre Windows y Linux.
+- Ocho recorridos adicionales contra FastAPI y PostgreSQL locales reales pasaron desde `Kipu Back/tests/contract/`, usando esta carpeta como consumidor. Cubren paneles, filtros, descarga CSV, ficha, análisis, citas, pregunta/respuesta guardada, errores 429/503 sin reenvío, conservación del borrador, lectura pendiente e importe desconocido. Estos recorridos no interceptan la API pública; los datos y el resultado del asistente pertenecen a una base desechable, sin consultar SEACE ni generar respuestas de IA.
+- `impeccable detect --json --changed`: sin incidencias. Se revisaron capturas del asistente con respuestas HTTP reales en escritorio y móvil, con la pregunta conservada y sin desbordamiento horizontal.
+
+El cliente distingue errores de configuración, HTTP, red, contrato y timeout. También reconoce cancelaciones y conserva el código HTTP conocido aunque venza el tiempo al recibir un cuerpo de error. Los valores desconocidos de duración o probabilidad no se muestran como cero. La CI de Front comprueba los archivos generados; la integración entre repositorios se ejecuta desde la CI privada de Back. Esta evidencia es local: la publicación y la ejecución remota de CI permanecen pendientes.
+
+## Actualización del 09/12/2026: foco y recuperación de filtros
+
+- `npm test -- --maxWorkers=1`: 32 pruebas aprobadas en 7 archivos.
+- `npm run build`: TypeScript y Vite aprobados. JavaScript comprimido: 26,83 kB; CSS comprimido: 8,19 kB.
+- Se verificaron los 60 escenarios de navegador en Edge sin interfaz gráfica, con escritorio y móvil emulado. La corrida completa aprobó 58; los otros dos fallaron por un selector de prueba que suponía un atributo `value` explícito en las opciones de año. Corregido el selector para comprobar las opciones visibles, `--last-failed` aprobó ambos. No se modificó el comportamiento del selector para satisfacer esa aserción.
+- Los 12 escenarios nuevos comprueban las tres acciones de cada fila durante actualización y reordenamiento, la desaparición del registro enfocado, el foco fuera de los resultados y la recuperación de metadatos sin perder el texto de búsqueda.
+- `impeccable detect --json --changed`: sin incidencias en los cambios. Se revisaron las capturas del aviso de filtros en escritorio y móvil; no se cambiaron los tokens visuales.
+
+Las capturas están en `test-results/**/metadata-unavailable.png`, fuera del repositorio. Los escenarios usan exclusivamente fixtures de pruebas e interceptan la API; no prueban la conexión con el backend publicado. En esa entrega, el contrato con la API real quedaba pendiente como bloque separado del plan; su comprobación local se documenta en la actualización superior. La conservación del foco ya no depende de la posición de la fila, sino de su convocatoria y acción; si el registro desaparece, el título de resultados recibe el foco sin forzar desplazamiento.
+
+## Validación inicial
+
 Fecha: 17 de noviembre de 2026.
 
 | Comprobación | Resultado |

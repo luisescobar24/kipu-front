@@ -1,7 +1,7 @@
 import type { Filters } from './types';
 
 export const DEFAULT_FILTERS: Filters = {
-  dataset: 'recientes', q: '', entity: '', year: '', object: '', medical: 'match',
+  dataset: 'all', q: '', entity: '', year: '', object: '', medical: 'all',
   category: '', date_from: '', date_to: '', sort: 'newest', page: 1, page_size: 20,
 };
 
@@ -10,6 +10,10 @@ export function dateTime(value: string | null | undefined): string {
   if (!value) return 'Sin información';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Sin información';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (date.toISOString().slice(0, 10) !== value) return 'Sin información';
+    return new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+  }
   return new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' }).format(date);
 }
 export function money(value: number | string | null, currency: string): string {
@@ -38,7 +42,7 @@ export function readSaved(): Filters[] {
     const saved: unknown = JSON.parse(localStorage.getItem('kipu.saved.v1') || '[]');
     if (!Array.isArray(saved)) return [];
     return saved.filter((item): item is Filters => !!item && typeof item === 'object' &&
-      ['recientes', 'historico'].includes(item.dataset) && typeof item.q === 'string' && typeof item.entity === 'string' &&
+      ['all', 'recientes', 'historico'].includes(item.dataset) && typeof item.q === 'string' && typeof item.entity === 'string' &&
       ['all', 'match', 'review'].includes(item.medical)).slice(0, 5).map(item => ({ ...DEFAULT_FILTERS, ...item, page: 1 }));
   } catch { return []; }
 }
