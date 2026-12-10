@@ -67,7 +67,7 @@ test('acepta los enlaces anteriores y permite recargar una sección independient
   await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeVisible();
   await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Resumen ejecutivo', exact: true })).toBeFocused();
-  const fullQuote = page.locator('.bases-summary details blockquote');
+  const fullQuote = page.locator('.bases-summary .bases-quote > details > blockquote');
   await expect(fullQuote).toBeHidden();
   await page.getByText('Leer cita completa', { exact: true }).click();
   await expect(fullQuote).toHaveText(longQuote.trim());
