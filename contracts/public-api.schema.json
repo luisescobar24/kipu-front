@@ -597,6 +597,322 @@
       "title": "Bid",
       "type": "object"
     },
+    "BidBrief": {
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/BriefCoverage"
+        },
+        "deadlines": {
+          "items": {
+            "$ref": "#/$defs/OfferDeadline"
+          },
+          "maxItems": 12,
+          "title": "Deadlines",
+          "type": "array"
+        },
+        "document_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Document Id"
+        },
+        "factors": {
+          "items": {
+            "$ref": "#/$defs/OfferFactor"
+          },
+          "maxItems": 18,
+          "title": "Factors",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/BriefField"
+          },
+          "maxItems": 20,
+          "title": "Fields",
+          "type": "array"
+        },
+        "fingerprint": {
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "regulation": {
+          "$ref": "#/$defs/BriefRegulation"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/OfferRequirement"
+          },
+          "maxItems": 64,
+          "title": "Requirements",
+          "type": "array"
+        },
+        "schedule_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Schedule Observed At"
+        },
+        "scoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BriefScoring"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "available",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "submission_deadline": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Submission Deadline"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "record_id",
+        "document_id",
+        "fingerprint",
+        "status",
+        "generated_at",
+        "coverage",
+        "fields",
+        "requirements",
+        "factors",
+        "scoring",
+        "deadlines",
+        "regulation",
+        "submission_deadline",
+        "schedule_observed_at",
+        "warnings"
+      ],
+      "title": "BidBrief",
+      "type": "object"
+    },
+    "BriefCoverage": {
+      "properties": {
+        "documents": {
+          "minimum": 0,
+          "title": "Documents",
+          "type": "integer"
+        },
+        "findings_limited": {
+          "title": "Findings Limited",
+          "type": "boolean"
+        },
+        "limited": {
+          "title": "Limited",
+          "type": "boolean"
+        },
+        "other_documents": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Other Documents",
+          "type": "integer"
+        },
+        "pages_expected": {
+          "minimum": 0,
+          "title": "Pages Expected",
+          "type": "integer"
+        },
+        "pages_read": {
+          "maximum": 600,
+          "minimum": 0,
+          "title": "Pages Read",
+          "type": "integer"
+        },
+        "unreadable_pages": {
+          "minimum": 0,
+          "title": "Unreadable Pages",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "documents",
+        "pages_expected",
+        "pages_read",
+        "unreadable_pages",
+        "limited",
+        "findings_limited"
+      ],
+      "title": "BriefCoverage",
+      "type": "object"
+    },
+    "BriefField": {
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 2,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "group": {
+          "enum": [
+            "scope",
+            "qualification",
+            "delivery"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "review",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "group",
+        "status",
+        "evidence"
+      ],
+      "title": "BriefField",
+      "type": "object"
+    },
+    "BriefRegulation": {
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 2,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/RegulationReference"
+          },
+          "maxItems": 6,
+          "title": "References",
+          "type": "array"
+        },
+        "regime": {
+          "enum": [
+            "32069",
+            "30225",
+            "mixed",
+            "unknown"
+          ],
+          "title": "Regime",
+          "type": "string"
+        },
+        "reviewed_on": {
+          "format": "date",
+          "title": "Reviewed On",
+          "type": "string"
+        }
+      },
+      "required": [
+        "regime",
+        "evidence",
+        "references",
+        "reviewed_on",
+        "note"
+      ],
+      "title": "BriefRegulation",
+      "type": "object"
+    },
+    "BriefScoring": {
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Citation"
+        },
+        "other": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Other",
+          "type": "integer"
+        },
+        "price": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Price points",
+          "type": "integer"
+        },
+        "total": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "price",
+        "other",
+        "evidence"
+      ],
+      "title": "BriefScoring",
+      "type": "object"
+    },
     "Category": {
       "properties": {
         "grupo": {
@@ -2184,6 +2500,173 @@
       "title": "ObservedSupplier",
       "type": "object"
     },
+    "OfferDeadline": {
+      "properties": {
+        "day_type": {
+          "enum": [
+            "business",
+            "calendar",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Day Type",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Citation"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "start_event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Event"
+        }
+      },
+      "required": [
+        "label",
+        "day_type",
+        "evidence"
+      ],
+      "title": "OfferDeadline",
+      "type": "object"
+    },
+    "OfferFactor": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "maximum_points": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maximum Points"
+        },
+        "points_conflict": {
+          "title": "Points Conflict",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "label",
+        "maximum_points",
+        "points_conflict",
+        "evidence"
+      ],
+      "title": "OfferFactor",
+      "type": "object"
+    },
+    "OfferRequirement": {
+      "properties": {
+        "annex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Annex"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Citation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Required"
+        },
+        "stage": {
+          "enum": [
+            "offer",
+            "qualification",
+            "contract",
+            "delivery",
+            "optional"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "stage",
+        "required",
+        "annex",
+        "evidence",
+        "form"
+      ],
+      "title": "OfferRequirement",
+      "type": "object"
+    },
     "ParticipationReadiness": {
       "properties": {
         "complete_processes": {
@@ -2948,6 +3431,24 @@
       "title": "RecordPage",
       "type": "object"
     },
+    "RegulationReference": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "title": "RegulationReference",
+      "type": "object"
+    },
     "Section": {
       "properties": {
         "note": {
@@ -3567,6 +4068,9 @@
     "bases": {
       "$ref": "#/$defs/BasesOverview"
     },
+    "bid_brief": {
+      "$ref": "#/$defs/BidBrief"
+    },
     "collector": {
       "$ref": "#/$defs/CollectorStatus"
     },
@@ -3615,6 +4119,7 @@
     "market",
     "intelligence",
     "bases",
+    "bid_brief",
     "page",
     "question",
     "answer",

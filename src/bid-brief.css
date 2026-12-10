@@ -1,0 +1,63 @@
+.bid-brief { margin-block: 1.5rem 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.bid-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.bid-heading h3 { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.4; }
+.bid-coverage { margin-block: 1rem 2rem; color: var(--muted); font-size: .875rem; }
+.bid-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); min-width: 0; }
+.bid-section > h4 { margin: 0 0 .625rem; font-size: 1rem; line-height: 1.5; }
+.bid-section > p { max-width: 74ch; line-height: 1.7; }
+.bid-facts { margin-top: 1rem; }
+.bid-fact { border-bottom: 1px solid var(--line); padding-block: 1rem; }
+.bid-fact > summary { display: grid; grid-template-columns: minmax(10rem, .75fr) minmax(0, 1.5fr); gap: .75rem 1.5rem; cursor: pointer; list-style-position: inside; }
+.bid-fact-label { font-size: .9375rem; font-weight: 600; line-height: 1.65; }
+.bid-fact-label .icon { width: 14px; height: 14px; margin-left: .3rem; vertical-align: middle; }
+.bid-fact[open] > summary .icon { transform: rotate(180deg); }
+.bid-fact-value { font-size: .9375rem; font-weight: 400; line-height: 1.7; overflow-wrap: anywhere; }
+.bid-unresolved { color: var(--warning); font-size: .875rem; line-height: 1.7; }
+.bid-evidence { margin-top: 1rem; max-width: 74ch; }
+.bid-evidence blockquote { margin: 0 0 .5rem; font-size: .9375rem; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+.bid-evidence .bases-source-name { margin-top: .5rem; }
+.bid-more, .bid-regulation { margin-top: 1.25rem; padding-block: .75rem; }
+.bid-more > summary, .bid-regulation > summary { cursor: pointer; font-size: .9375rem; color: var(--accent-strong); }
+.bid-score-summary { margin-block: 1.25rem; padding-block: .75rem; }
+.bid-score-summary p { font-size: .9375rem; line-height: 1.7; margin: 0; font-variant-numeric: tabular-nums; }
+.bid-factor-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1rem; }
+.bid-factor-table th, .bid-factor-table td { padding: 1rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: .875rem; line-height: 1.7; overflow-wrap: anywhere; }
+.bid-factor-table thead th { color: var(--muted); font-weight: 600; }
+.bid-factor-table th:first-child { width: 35%; }
+.bid-factor-table th:nth-child(2) { width: 21%; }
+.bid-factor-table tbody th { font-weight: 600; }
+.bid-factor-table td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.bid-factor-table summary, .bid-requirement-source > summary { cursor: pointer; color: var(--accent-strong); font-weight: 400; }
+.bid-document-group { border-bottom: 1px solid var(--line); padding-block: 1rem; }
+.bid-document-group > summary { cursor: pointer; font-size: .9375rem; font-weight: 600; line-height: 1.7; }
+.bid-document-group > summary span { font-weight: 400; color: var(--muted); margin-left: .5rem; }
+.bid-checklist { padding: 0; margin: .75rem 0 0; list-style: none; }
+.bid-checklist > li { padding-block: 1rem; border-top: 1px solid var(--line); }
+.bid-checklist label, .bid-final-checks label { display: flex; gap: .75rem; align-items: start; cursor: pointer; font-size: .9375rem; line-height: 1.7; overflow-wrap: anywhere; }
+.bid-checklist label, .bid-document-group > summary, .bid-requirement-source > summary { min-height: 44px; }
+.bid-checklist input, .bid-final-checks input { width: 20px; height: 20px; flex: 0 0 20px; margin-top: .2rem; accent-color: var(--accent-strong); }
+.bid-checklist small { display: block; color: var(--muted); font-size: .8125rem; margin-top: .25rem; }
+.bid-requirement-source { margin: .75rem 0 0 2rem; font-size: .875rem; }
+.bid-final-checks { border: 0; padding: 0; margin-top: 1.5rem; min-width: 0; }
+.bid-final-checks legend { font-weight: 600; font-size: .9375rem; margin-bottom: .5rem; }
+.bid-final-checks label { margin-top: .75rem; min-height: 44px; }
+.bid-review-progress { font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bid-deadline { margin-top: 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.bid-deadline > summary { font-size: .9375rem; font-weight: 600; cursor: pointer; line-height: 1.7; }
+.bid-deadline > summary span { display: block; margin-top: .25rem; font-size: .8125rem; color: var(--muted); font-weight: 400; }
+.bid-regulation > p, .bid-regulation li { margin-top: .75rem; font-size: .875rem; line-height: 1.75; max-width: 74ch; }
+.bid-brief-error { margin-block: 1rem 2rem; }
+.bid-brief-error h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+.bases-previous-summary { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.bases-previous-summary > summary { cursor: pointer; color: var(--accent-strong); margin-bottom: 1rem; }
+@media (max-width: 760px) {
+  .bid-fact > summary { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .bid-factor-table, .bid-factor-table tbody, .bid-factor-table tr { display: block; }
+  .bid-factor-table thead { display: table-header-group; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bid-factor-table tr { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .bid-factor-table tbody th, .bid-factor-table td { display: block; width: auto; padding: .25rem 0; border: 0; }
+  .bid-factor-table tbody th:first-child { width: auto; }
+  .bid-factor-table td:nth-child(2)::before { content: 'Puntaje máximo: '; color: var(--muted); }
+  .bid-factor-table .bid-evidence blockquote { font-size: 1rem; }
+  .bid-document-group > summary span { display: block; margin: .25rem 0 0 1rem; }
+}

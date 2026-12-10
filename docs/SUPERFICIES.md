@@ -1,5 +1,7 @@
 # Superficies de Kipu
 
+El resumen ejecutivo incorpora «Resumen para preparar tu oferta». Filas de condiciones con vista breve y evidencia desplegable, tabla de factores, revisión manual de documentos agrupada por etapa y plazos con referencias normativas. Reutiliza el lector existente; abrir una cita conserva la pregunta del asistente. Las marcas se asocian al documento y huella, se guardan en el navegador y se invalidan al cambiar la lectura. Los extractos anteriores quedan en un desplegable y se abren si falla el análisis. Se consulta únicamente al entrar en resumen; no inicia inferencia ni descarga de bases. En móvil, condiciones y factores pasan a una columna con encabezados accesibles y controles de al menos 44 px.
+
 Modo: Operate. Extensión de la aplicación existente, conservando nombre, color de identidad, información y controles. El usuario confirmó las tres vistas.
 
 El panel comercial abre con un perfil de ejemplo etiquetado y resultados reales. El editor usa un desplegable nativo de detalles: muestra primero compradores, referencias de precio y compras afines. Los campos conservan borradores durante la actualización; el presupuesto se filtra localmente y los importes desconocidos quedan por revisar. Los intervalos de compra son descriptivos; el inventario mantiene los meses sin registros como cobertura desconocida. Se distingue fecha de cálculo de la fecha de corte de las referencias. Las tablas conservan su desplazamiento en móvil y la página no desborda horizontalmente.

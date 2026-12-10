@@ -12,6 +12,8 @@ Personas que investigan oportunidades de contratación pública de equipos, disp
 
 ## Product Purpose
 
+El resumen ejecutivo ayuda a preparar ofertas: condiciones de TDR/EETT, experiencia de empresa y personal, mantenimiento, entrega, documentos/anexos por etapa, factores puntuables y plazos. Cada hallazgo enlaza a su fuente. La revisión manual se conserva localmente por versión; no comprueba archivos empresariales ni certifica cumplimiento. Los datos no localizados permanecen por verificar.
+
 Encontrar publicaciones recientes de SEACE y revisar antecedentes verificables de ofertas, adjudicaciones y contratos. El usuario confirmó tres vistas: oportunidades, análisis comercial y estado del sistema.
 
 El análisis comercial incorpora un perfil local de productos y presupuesto, un ejemplo dental expresamente autorizado y resultados de compras afines, compradores recurrentes, proveedores y precios. Los datos son reales y parciales; el ejemplo no se atribuye a una empresa. Los controles del perfil se despliegan a demanda y los resultados aparecen primero. La ubicación de entrega y la vigencia se confirman por expediente. Las probabilidades y la demanda futura requieren superar los criterios de datos y evaluación; una muestra incompleta muestra ese estado.

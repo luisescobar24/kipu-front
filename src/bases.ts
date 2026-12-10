@@ -3,6 +3,7 @@ import { basesSession, pendingExchange, submitQuestion, watchQuestion } from './
 import type { ApiContract, Citation as ContractCitation } from './generated/api-contract';
 import { escapeHtml as e } from './format';
 import { icon } from './ui/icons';
+import { bidBrief } from './application/bid-brief';
 
 export type Citation = ContractCitation;
 type Overview = ApiContract['bases'];
@@ -72,7 +73,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     if (!overview.documents.length) { const [title, message] = processingNotice(overview.processing); empty(message, title); return; }
     const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento<select id="bases-document-${kind}" data-bases-select>${overview.documents.map(d => `<option value="${e(d.id)}">${e(d.name)}</option>`).join('')}</select></label>`;
     const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
-    setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bases-summary></div>`);
+    setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts open><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
     setBody('reader', `<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div><form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
     setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p class="quiet">Puedes seguir leyendo las bases mientras se prepara la respuesta.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
     const query = <T extends HTMLElement>(kind: keyof typeof headings, selector: string) => panes[kind].querySelector<T>(selector)!;
@@ -92,19 +93,21 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     query<HTMLSelectElement>('reader', '[data-bases-select]').value = readerDocument.id;
     chatSelect.value = chatDocument.id; number.value = String(currentPage); input.value = session.draft;
     input.oninput = () => { session.draft = input.value; };
+    let briefController: ReturnType<typeof bidBrief> | null = null;
     const renderSummary = () => {
       query<HTMLElement>('summary', '[data-bases-coverage]').textContent = coverage(summaryDocument);
       query<HTMLElement>('summary', '[data-bases-summary]').innerHTML = summaryDocument.summary
         ? `<p class="bases-draft">Borrador para revisión. Comprueba las condiciones en las páginas citadas.</p>${renderClaims(summaryDocument.summary, summaryDocument.id)}`
         : '<div class="bases-empty"><h3>Resumen pendiente</h3><p>La lectura del documento está disponible. Puedes revisar las bases mientras se genera o revisa su resumen.</p><button type="button" class="button outline" data-bases-open-reader>Leer las bases</button></div>';
       query<HTMLButtonElement>('summary', '[data-bases-open-reader]')?.addEventListener('click', panes.openReader, { signal });
+      briefController?.select(summaryDocument.id);
     };
     query<HTMLButtonElement>('summary', '[data-bases-summary-refresh]').onclick = async event => {
       const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
       try {
         const updated = await api('bases', base, signal);
         const document = updated.documents.find(d => d.id === summaryDocument.id);
-        if (!signal.aborted && document) { summaryDocument = document; renderSummary(); }
+        if (!signal.aborted && document) { summaryDocument = document; renderSummary(); briefController?.refresh(); }
       } catch { if (!signal.aborted) query<HTMLElement>('summary', '[data-bases-coverage]').textContent = 'No se pudo actualizar. Se conserva la última lectura.'; }
       finally { if (!signal.aborted) button.disabled = false; }
     };
@@ -204,6 +207,9 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       session.draft = input.value;
       await submitQuestion(session, base, chatDocument.id);
     };
+    briefController = bidBrief(query<HTMLElement>('summary', '[data-bid-brief]'), recordId, signal,
+      (documentId, page) => { panes.openReader(); void showPage(documentId, page, true); },
+      structured => { query<HTMLDetailsElement>('summary', '[data-bases-extracts]').open = !structured; });
     renderSummary(); renderChat(); readerControls();
     if (!panes.reader.closest('[hidden]')) void showPage(readerDocument.id, currentPage);
   } catch (error) { if (!signal.aborted) empty(error instanceof Error ? error.message : 'No se pudo consultar la lectura de las bases. Intenta nuevamente.'); }

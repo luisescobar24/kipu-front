@@ -1,6 +1,7 @@
 import './ui/theme.css';
 import './intelligence.css';
 import './bases.css';
+import './bid-brief.css';
 import './record.css';
 import './market.css';
 import { mountBases } from './bases';

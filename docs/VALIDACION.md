@@ -1,5 +1,11 @@
 # Validación de la entrega
 
+## Actualización del 10/12/2026: resumen para preparar ofertas
+
+57 pruebas unitarias, generación/verificación de contrato y compilación aprobadas. Seis escenarios nuevos de navegador en escritorio/móvil verifican carga a demanda, mínimos frente a puntajes, referencias y formato de anexo, conservación del borrador del asistente, revisión personal tras recarga y cambio de versión, datos pendientes y rechazo de una respuesta de otra convocatoria. Dos recorridos adicionales usan FastAPI y PostgreSQL reales, sin POST desde el resumen. El detector de diseño no encuentra patrones pendientes en los cambios; capturas de escritorio/móvil revisadas.
+
+El contraste médico usa 95 páginas almacenadas de LP-SM-5-2026-HSR--1. El cuadro original asigna 40 puntos al precio y 60 a otros factores; el plazo de entrega se distingue de la duración de ejecución. Los años mínimos del mantenedor no se inventan cuando no se localizan. Las pruebas con fixtures no se muestran como resultados comerciales de una empresa y las marcas no validan archivos empresariales.
+
 ## Actualización del 09/12/2026: piloto comercial y evaluación de modelos
 
 El panel comercial añade resultados de un perfil dental de ejemplo autorizado, editor desplegable, afinidad por palabras y presupuesto, compradores, proveedores, precios e inventario mensual. El perfil conserva borradores, se guarda localmente y no transmite presupuesto ni nombre de empresa. La ubicación se indica por verificar. Compradores y precios se refieren a la familia; los filtros privados actúan sobre las compras afines.
