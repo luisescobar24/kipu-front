@@ -177,6 +177,18 @@ export type Id5 = string;
 export type Name2 = string;
 export type Ruc = string | null;
 export type Suppliers1 = ObservedSupplier[];
+export type DocumentId2 = string;
+export type Id6 = string;
+export type RecordId3 = string;
+export type CreatedAt1 = string;
+export type ErrorCode1 = string | null;
+export type Id7 = string;
+export type Question = string;
+export type Status6 = "pending" | "running" | "complete" | "failed";
+/**
+ * @maxItems 40
+ */
+export type Turns = ConversationTurn[];
 export type Note2 = string | null;
 export type AsOf = string;
 export type CandidatePolicy = string | null;
@@ -184,21 +196,21 @@ export type Basis = string;
 export type Entity1 = string;
 export type Nomenclature2 = string;
 export type ProcessId2 = string;
-export type RecordId3 = string | null;
+export type RecordId4 = string | null;
 export type SimilarityScore = number | null;
 export type SourceUrl = string;
 export type Comparables = Comparable[];
 export type Description2 = string;
 export type ItemKey1 = string;
 export type Prices = Price[];
-export type Status6 = string;
+export type Status7 = string;
 export type Items = AnalysisItem[];
 export type ExpiresAt = string | null;
 export type ModelVersion = string | null;
 export type Reason = string | null;
-export type Status7 = string;
-export type RelatedProcesses = Comparable[];
 export type Status8 = string;
+export type RelatedProcesses = Comparable[];
+export type Status9 = string;
 export type Awards = number;
 export type Contracts = number;
 export type Basis1 = string;
@@ -212,7 +224,7 @@ export type ItemKey2 = string;
 export type Kind3 = string;
 export type Nomenclature3 = string;
 export type ProcessId3 = string;
-export type RecordId4 = string | null;
+export type RecordId5 = string | null;
 export type SimilarityScore1 = number | null;
 export type SourceUrl1 = string;
 export type TargetCubso = string | null;
@@ -264,7 +276,7 @@ export type Family1 = string | null;
 export type Key1 = string;
 export type Quantity1 = string | number | null;
 export type Compatibility = string[] | null;
-export type Status9 = string | null;
+export type Status10 = string | null;
 export type DocumentName = string;
 export type Excerpt = string;
 export type ObservedAt1 = string;
@@ -274,14 +286,14 @@ export type Items1 = Item[];
 export type Note3 = string;
 export type ObservedAt2 = string | null;
 export type Rows = number;
-export type Status10 = string;
+export type Status11 = string;
 export type SubmissionDeadline1 = string | null;
 export type EndsAt1 = string | null;
 export type Stage1 = string;
 export type StartsAt = string | null;
 export type Timeline = TimelineEntry[];
 export type EnrichmentStatus1 = string | null;
-export type ErrorCode1 = string | null;
+export type ErrorCode2 = string | null;
 export type ContentHash = string;
 export type ObservedAt3 = string;
 export type ParserVersion = string;
@@ -291,8 +303,8 @@ export type Evidence5 = SourceEvidence[];
 export type CompletedAt = string | null;
 export type DossiersPending = number;
 export type ProcessesFound = number;
-export type Status11 = "pending" | "running" | "retry" | "reading" | "ready";
-export type Id6 = string;
+export type Status12 = "pending" | "running" | "retry" | "reading" | "ready";
+export type Id8 = string;
 export type NextReviewAt = string | null;
 export type ObservedAt4 = string | null;
 export type CheckedAt = string;
@@ -303,14 +315,14 @@ export type MatchedTerms = string[];
 export type Nomenclature4 = string;
 export type ProcessId4 = string;
 export type PublishedAt2 = string;
-export type RecordId5 = string | null;
+export type RecordId6 = string | null;
 export type SimilarityScore2 = number | null;
 export type SourceUrl3 = string;
 export type RelatedProcesses1 = PublicationReference[];
 export type ScannedProcesses = number;
-export type Status12 = "related" | "no_matches";
-export type RecordId6 = string | null;
-export type Status13 = "available" | "pending" | "not_enriched";
+export type Status13 = "related" | "no_matches";
+export type RecordId7 = string | null;
+export type Status14 = "available" | "pending" | "not_enriched";
 export type CompleteBidderLists1 = number;
 export type DatabaseBytes = number;
 export type DatabaseLimitBytes = number | null;
@@ -322,7 +334,7 @@ export type FirstPublication = string;
 export type LastPublication = string;
 export type ObservedGapDays = number | null;
 export type Processes3 = number;
-export type RecordId7 = string | null;
+export type RecordId8 = string | null;
 export type Buyers = MarketBuyer[];
 export type CandidateLimit = number;
 export type CandidatesExamined = number;
@@ -334,7 +346,7 @@ export type SpecifiedItems = number;
 export type ObservedMonths = number;
 export type Reason1 = string;
 export type RequiredMonths = number;
-export type Status14 = "insufficient_coverage";
+export type Status15 = "insufficient_coverage";
 export type VerifiedCompleteMonths = number;
 export type Family2 = "resina_fotocurado" | "equipo_infusion" | "jeringa_hipodermica" | "jeringa_perfusora";
 export type GeneratedAt2 = string;
@@ -351,7 +363,7 @@ export type Description6 = string;
 export type Entity5 = string;
 export type Evidence6 = string[];
 export type FirstSeen = string | null;
-export type Id7 = string;
+export type Id9 = string;
 export type MedicalMask = number;
 export type Nomenclature5 = string;
 export type Object = string;
@@ -365,7 +377,7 @@ export type Opportunities = ProcurementRecord[];
 export type CompleteProcesses = number;
 export type MinimumProcesses = number;
 export type Reason2 = string;
-export type Status15 = "requires_evaluation" | "insufficient_data";
+export type Status16 = "requires_evaluation" | "insufficient_data";
 export type PeriodEnd = string;
 export type PeriodStart = string;
 export type AnalysisStale1 = boolean;
@@ -375,7 +387,7 @@ export type EvidenceCutoff = string | null;
 export type ItemKey5 = string;
 export type Nomenclature6 = string;
 export type ProcessId5 = string;
-export type RecordId8 = string | null;
+export type RecordId9 = string | null;
 export type PriceReferences3 = MarketPriceReference[];
 export type Suppliers2 = ObservedSupplier[];
 export type Complete = boolean | null;
@@ -385,7 +397,7 @@ export type Note4 = string | null;
 export type Source = string | null;
 export type SourceTotal = number | null;
 export type Grupo = string;
-export type Id8 = string;
+export type Id10 = string;
 export type Nombre = string;
 export type Revision = boolean;
 export type Categorias = Category[];
@@ -398,14 +410,15 @@ export type Kind5 = ("pdf" | "docx") | null;
 export type Name4 = string | null;
 export type Position = number | null;
 export type Text1 = string;
-export type Id9 = string;
-export type Status16 = "pending";
-export type DocumentId2 = string;
+export type Id11 = string;
+export type Status17 = "pending";
+export type ConversationId = string | null;
+export type DocumentId3 = string;
 /**
  * @maxItems 3
  */
 export type History = string[];
-export type Question = string;
+export type Question1 = string;
 export type RequestId = string | null;
 export type ObservedAt5 = string | null;
 export type PriceReferences4 = number;
@@ -457,6 +470,7 @@ export interface ApiContract {
   bid_brief: BidBrief;
   collector: CollectorStatus;
   commercial: CommercialOverview;
+  conversation: Conversation;
   intelligence: IntelligenceResponse;
   intelligence_status: IntelligenceStatus;
   market: MarketReport;
@@ -715,11 +729,27 @@ export interface ObservedSupplier {
   ruc: Ruc;
   [k: string]: unknown;
 }
+export interface Conversation {
+  document_id: DocumentId2;
+  id: Id6;
+  record_id: RecordId3;
+  turns: Turns;
+  [k: string]: unknown;
+}
+export interface ConversationTurn {
+  answer?: Answer | null;
+  created_at: CreatedAt1;
+  error_code?: ErrorCode1;
+  id: Id7;
+  question: Question;
+  status: Status6;
+  [k: string]: unknown;
+}
 export interface IntelligenceResponse {
   note?: Note2;
   process: IntelligenceProcess | null;
-  record_id?: RecordId6;
-  status: Status13;
+  record_id?: RecordId7;
+  status: Status14;
   [k: string]: unknown;
 }
 export interface IntelligenceProcess {
@@ -727,10 +757,10 @@ export interface IntelligenceProcess {
   analysis_stale: AnalysisStale;
   dossier: Dossier | null;
   enrichment_status: EnrichmentStatus1;
-  error_code: ErrorCode1;
+  error_code: ErrorCode2;
   evidence: Evidence5;
   history_search?: HistorySearch | null;
-  id: Id6;
+  id: Id8;
   next_review_at: NextReviewAt;
   observed_at: ObservedAt4;
   publication_history?: PublicationHistory | null;
@@ -742,7 +772,7 @@ export interface Analysis {
   items: Items;
   probabilities?: Probabilities | null;
   related_processes: RelatedProcesses;
-  status: Status8;
+  status: Status9;
   supplier_ranking: SupplierRanking;
   supplier_status?: SupplierStatus;
   suppliers_to_review?: SuppliersToReview1;
@@ -753,7 +783,7 @@ export interface AnalysisItem {
   description: Description2;
   item_key: ItemKey1;
   prices: Prices;
-  status: Status6;
+  status: Status7;
   [k: string]: unknown;
 }
 export interface Comparable {
@@ -761,7 +791,7 @@ export interface Comparable {
   entity: Entity1;
   nomenclature: Nomenclature2;
   process_id: ProcessId2;
-  record_id: RecordId3;
+  record_id: RecordId4;
   similarity_score?: SimilarityScore;
   source_url: SourceUrl;
   [k: string]: unknown;
@@ -770,7 +800,7 @@ export interface Probabilities {
   expires_at?: ExpiresAt;
   model_version?: ModelVersion;
   reason?: Reason;
-  status: Status7;
+  status: Status8;
   [k: string]: unknown;
 }
 export interface SupplierEntry {
@@ -797,7 +827,7 @@ export interface SupplierProof {
   kind: Kind3;
   nomenclature: Nomenclature3;
   process_id: ProcessId3;
-  record_id: RecordId4;
+  record_id: RecordId5;
   similarity_score?: SimilarityScore1;
   source_url: SourceUrl1;
   target_cubso?: TargetCubso;
@@ -867,7 +897,7 @@ export interface Item {
   key: Key1;
   quantity: Quantity1;
   specification?: Specification;
-  status: Status9;
+  status: Status10;
   technical_evidence?: TechnicalEvidence;
   unit: Unit1;
   [k: string]: unknown;
@@ -889,7 +919,7 @@ export interface Section {
   note: Note3;
   observed_at: ObservedAt2;
   rows: Rows;
-  status: Status10;
+  status: Status11;
   [k: string]: unknown;
 }
 export interface TimelineEntry {
@@ -910,14 +940,14 @@ export interface HistorySearch {
   completed_at: CompletedAt;
   dossiers_pending: DossiersPending;
   processes_found: ProcessesFound;
-  status: Status11;
+  status: Status12;
   [k: string]: unknown;
 }
 export interface PublicationHistory {
   checked_at: CheckedAt;
   related_processes: RelatedProcesses1;
   scanned_processes: ScannedProcesses;
-  status: Status12;
+  status: Status13;
   [k: string]: unknown;
 }
 export interface PublicationReference {
@@ -928,7 +958,7 @@ export interface PublicationReference {
   nomenclature: Nomenclature4;
   process_id: ProcessId4;
   published_at: PublishedAt2;
-  record_id: RecordId5;
+  record_id: RecordId6;
   similarity_score?: SimilarityScore2;
   source_url: SourceUrl3;
   [k: string]: unknown;
@@ -973,7 +1003,7 @@ export interface MarketBuyer {
   last_publication: LastPublication;
   observed_gap_days: ObservedGapDays;
   processes: Processes3;
-  record_id: RecordId7;
+  record_id: RecordId8;
   [k: string]: unknown;
 }
 export interface MarketCounts {
@@ -988,7 +1018,7 @@ export interface DemandReadiness {
   observed_months: ObservedMonths;
   reason: Reason1;
   required_months: RequiredMonths;
-  status: Status14;
+  status: Status15;
   verified_complete_months: VerifiedCompleteMonths;
   [k: string]: unknown;
 }
@@ -1006,7 +1036,7 @@ export interface ProcurementRecord {
   entity: Entity5;
   evidence: Evidence6;
   first_seen: FirstSeen;
-  id: Id7;
+  id: Id9;
   medical_mask: MedicalMask;
   nomenclature: Nomenclature5;
   object: Object;
@@ -1022,7 +1052,7 @@ export interface ParticipationReadiness {
   complete_processes: CompleteProcesses;
   minimum_processes: MinimumProcesses;
   reason: Reason2;
-  status: Status15;
+  status: Status16;
   [k: string]: unknown;
 }
 export interface MarketPriceReference {
@@ -1034,7 +1064,7 @@ export interface MarketPriceReference {
   nomenclature: Nomenclature6;
   price: Price;
   process_id: ProcessId5;
-  record_id: RecordId8;
+  record_id: RecordId9;
   [k: string]: unknown;
 }
 export interface Metadata {
@@ -1065,7 +1095,7 @@ export interface Dictionary {
 }
 export interface Category {
   grupo: Grupo;
-  id: Id8;
+  id: Id10;
   nombre: Nombre;
   revision: Revision;
   [k: string]: unknown;
@@ -1078,14 +1108,15 @@ export interface BasesPage {
   [k: string]: unknown;
 }
 export interface QuestionAccepted {
-  id: Id9;
-  status: Status16;
+  id: Id11;
+  status: Status17;
   [k: string]: unknown;
 }
 export interface QuestionRequest {
-  document_id: DocumentId2;
+  conversation_id?: ConversationId;
+  document_id: DocumentId3;
   history?: History;
-  question: Question;
+  question: Question1;
   request_id?: RequestId;
 }
 export interface RecordPage {

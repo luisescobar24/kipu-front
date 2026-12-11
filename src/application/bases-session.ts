@@ -15,6 +15,9 @@ export interface Exchange {
   missingReads?: number;
 }
 export interface BasesSession {
+  recordId: string;
+  conversations: Record<string, string>;
+  hydrated: Set<string>;
   draft: string;
   summaryDocument?: string;
   readerDocument?: string;
@@ -33,12 +36,52 @@ export function basesSession(recordId: string): BasesSession {
       const disposable = [...sessions].find(([, state]) => !state.draft && !pendingExchange(state));
       if (disposable) sessions.delete(disposable[0]);
     }
-    value = { draft: '', readerPage: 1, exchanges: [], listeners: new Set() };
+    value = { recordId, conversations: {}, hydrated: new Set(), draft: '', readerPage: 1, exchanges: [], listeners: new Set() };
   }
   sessions.delete(recordId); sessions.set(recordId, value);
   return value;
 }
 export function notifySession(session: BasesSession): void { session.listeners.forEach(listener => listener()); }
+export function conversationIdentity(session: BasesSession, documentId: string): string {
+  if (session.conversations[documentId]) return session.conversations[documentId]!;
+  const key = `kipu:conversation:v1:${session.recordId}:${documentId}`;
+  let id: string | null = null;
+  try { id = localStorage.getItem(key); } catch { /* The conversation remains usable in this tab. */ }
+  if (!id || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) id = crypto.randomUUID();
+  session.conversations[documentId] = id;
+  try { localStorage.setItem(key, id); } catch { /* No persistent browser storage. */ }
+  return id;
+}
+
+export async function restoreConversation(session: BasesSession, base: string, documentId: string, signal: AbortSignal,
+  read = (id: string) => api('conversation', `${base}/conversations/${id}?document_id=${encodeURIComponent(documentId)}`, signal)) {
+  if (session.hydrated.has(documentId) || signal.aborted) return;
+  const id = conversationIdentity(session, documentId);
+  const value = await read(id);
+  if (signal.aborted || session.conversations[documentId] !== id) return;
+  if (value.id !== id || value.record_id !== session.recordId || value.document_id !== documentId) throw Error('La conversación no corresponde a estas bases.');
+  const additions: Exchange[] = [];
+  for (const turn of value.turns) {
+    const existing = session.exchanges.find(entry => entry.jobId === turn.id);
+    const entry: Exchange = { key: turn.id, jobId: turn.id, documentId, question: turn.question, state: turn.status,
+      ...(turn.answer ? { answer: turn.answer } : {}), ...(turn.status === 'failed' ? { error: 'Esta consulta no se completó. Puedes revisar las fuentes y enviar otra pregunta.' } : {}) };
+    if (!existing) additions.push(entry);
+    else if (existing.state !== 'sending' && (turn.status === 'complete' || existing.state !== 'complete')) Object.assign(existing, entry);
+  }
+  session.exchanges = [...additions, ...session.exchanges];
+  session.hydrated.add(documentId); notifySession(session);
+}
+
+export function startConversation(session: BasesSession, documentId: string): boolean {
+  if (pendingExchange(session)) return false;
+  const id = crypto.randomUUID();
+  session.conversations[documentId] = id;
+  session.hydrated.add(documentId);
+  session.exchanges = session.exchanges.filter(entry => entry.documentId !== documentId);
+  session.draft = '';
+  try { localStorage.setItem(`kipu:conversation:v1:${session.recordId}:${documentId}`, id); } catch { /* Current tab remains usable. */ }
+  notifySession(session); return true;
+}
 export function questionHistory(session: BasesSession, documentId: string): string[] {
   return session.exchanges.filter(entry => entry.documentId === documentId && entry.state === 'complete').map(entry => entry.question).slice(-3);
 }
@@ -55,7 +98,7 @@ export async function submitQuestion(session: BasesSession, base: string, docume
   try {
     // Leaving a route cancels GETs, but must not discard an in-flight acceptance.
     const job = await post(`${base}/chat`, { request_id: key, document_id: documentId,
-      question: entry.question, history: questionHistory(session, documentId) }, new AbortController().signal);
+      conversation_id: conversationIdentity(session, documentId), question: entry.question, history: questionHistory(session, documentId) }, new AbortController().signal);
     entry.jobId = job.id; entry.state = 'pending';
     if (session.draft === draft) session.draft = '';
   } catch (error) {

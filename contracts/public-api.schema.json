@@ -1304,6 +1304,98 @@
       "title": "ContractEvent",
       "type": "object"
     },
+    "Conversation": {
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "turns": {
+          "items": {
+            "$ref": "#/$defs/ConversationTurn"
+          },
+          "maxItems": 40,
+          "title": "Turns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "record_id",
+        "document_id",
+        "turns"
+      ],
+      "title": "Conversation",
+      "type": "object"
+    },
+    "ConversationTurn": {
+      "properties": {
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Answer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "complete",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "question",
+        "created_at"
+      ],
+      "title": "ConversationTurn",
+      "type": "object"
+    },
     "Coverage": {
       "properties": {
         "complete": {
@@ -3178,6 +3270,19 @@
     "QuestionRequest": {
       "additionalProperties": false,
       "properties": {
+        "conversation_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conversation Id"
+        },
         "document_id": {
           "pattern": "^[a-f0-9]{64}$",
           "title": "Document Id",
@@ -4077,6 +4182,9 @@
     "commercial": {
       "$ref": "#/$defs/CommercialOverview"
     },
+    "conversation": {
+      "$ref": "#/$defs/Conversation"
+    },
     "intelligence": {
       "$ref": "#/$defs/IntelligenceResponse"
     },
@@ -4120,6 +4228,7 @@
     "intelligence",
     "bases",
     "bid_brief",
+    "conversation",
     "page",
     "question",
     "answer",

@@ -1,5 +1,11 @@
 # Validación de la entrega
 
+## Actualización del 10/12/2026: conversación persistente
+
+61 pruebas unitarias, contrato generado, TypeScript y compilación aprobados. Dos recorridos nuevos de navegador con fixtures verificaron respuesta legible, recarga sin reenvío, seguimiento con la misma identidad y conversación nueva. Dos recorridos adicionales desde Back, escritorio y móvil, comprobaron pregunta pendiente y contexto recuperado contra FastAPI/PostgreSQL reales. La primera corrida móvil tuvo una desconexión del servidor local de Windows; la repetición completa pasó sin reintentos añadidos ni cambios de aserciones. Detector de interfaz sin incidencias.
+
+El chat guarda únicamente el UUID de acceso por convocatoria/documento en el navegador y recupera hasta 40 turnos del servidor. Los borradores siguen perteneciendo a la pestaña. Las fuentes usan un desplegable nativo y abren el lector existente. No hay cuentas ni sincronización entre equipos. El trabajador local incorpora n8n y un modelo ligero para orientar preguntas abiertas; su validación real y los límites están en `Kipu Back/docs/CHATBOT.md` y `docs/VALIDACION.md`. Publicar primero Back, comprobar la recuperación y después Front.
+
 ## Actualización del 10/12/2026: resumen para preparar ofertas
 
 57 pruebas unitarias, generación/verificación de contrato y compilación aprobadas. Seis escenarios nuevos de navegador en escritorio/móvil verifican carga a demanda, mínimos frente a puntajes, referencias y formato de anexo, conservación del borrador del asistente, revisión personal tras recarga y cambio de versión, datos pendientes y rechazo de una respuesta de otra convocatoria. Dos recorridos adicionales usan FastAPI y PostgreSQL reales, sin POST desde el resumen. El detector de diseño no encuentra patrones pendientes en los cambios; capturas de escritorio/móvil revisadas.

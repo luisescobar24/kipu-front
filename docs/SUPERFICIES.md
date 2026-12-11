@@ -1,5 +1,7 @@
 # Superficies de Kipu
 
+El asistente conserva una conversación anónima por convocatoria y documento en este navegador. Muestra primero la respuesta y deja las referencias en un desplegable nativo; cada fuente abre el lector existente. «Nueva conversación» inicia otro contexto y se deshabilita mientras una consulta está pendiente. Recargar recupera los turnos mediante GET, incluida una pregunta en curso, sin repetir el envío. Solo se persiste la identidad opaca de acceso, no los mensajes. No hay cuenta ni sincronización entre dispositivos.
+
 El resumen ejecutivo incorpora «Resumen para preparar tu oferta». Filas de condiciones con vista breve y evidencia desplegable, tabla de factores, revisión manual de documentos agrupada por etapa y plazos con referencias normativas. Reutiliza el lector existente; abrir una cita conserva la pregunta del asistente. Las marcas se asocian al documento y huella, se guardan en el navegador y se invalidan al cambiar la lectura. Los extractos anteriores quedan en un desplegable y se abren si falla el análisis. Se consulta únicamente al entrar en resumen; no inicia inferencia ni descarga de bases. En móvil, condiciones y factores pasan a una columna con encabezados accesibles y controles de al menos 44 px.
 
 Modo: Operate. Extensión de la aplicación existente, conservando nombre, color de identidad, información y controles. El usuario confirmó las tres vistas.

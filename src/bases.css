@@ -55,3 +55,5 @@
   .bases-chat-actions { align-items: stretch; flex-direction: column; }
   .bases-findings blockquote { font-size: 1rem; }
 }
+.bases-chat-answer { white-space: pre-line; line-height: 1.8; overflow-wrap: anywhere; max-width: 74ch; margin-block: 1rem; }
+.bases-chat-sources > summary { cursor: pointer; color: var(--accent-strong); font-size: .875rem; min-height: 44px; padding-block: .75rem; }

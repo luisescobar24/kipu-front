@@ -1,5 +1,5 @@
 import { API_BASE, api } from './api';
-import { basesSession, pendingExchange, submitQuestion, watchQuestion } from './application/bases-session';
+import { basesSession, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
 import type { ApiContract, Citation as ContractCitation } from './generated/api-contract';
 import { escapeHtml as e } from './format';
 import { icon } from './ui/icons';
@@ -147,7 +147,19 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     };
     query<HTMLSelectElement>('summary', '[data-bases-select]').onchange = event => { summaryDocument = overview.documents.find(d => d.id === (event.target as HTMLSelectElement).value)!; session.summaryDocument = summaryDocument.id; renderSummary(); };
     query<HTMLSelectElement>('reader', '[data-bases-select]').onchange = event => void showPage((event.target as HTMLSelectElement).value, 1, true);
-    chatSelect.onchange = () => { chatDocument = findDocument(chatSelect.value); session.chatDocument = chatDocument.id; renderChat(); };
+    const memoryNote = document.createElement('p'); memoryNote.className = 'quiet';
+    const newConversation = document.createElement('button'); newConversation.type = 'button'; newConversation.className = 'text-button';
+    newConversation.textContent = 'Nueva conversación';
+    messages.before(newConversation, memoryNote);
+    newConversation.onclick = () => { if (startConversation(session, chatDocument.id)) memoryNote.textContent = 'Comenzamos otra conversación sobre estas bases.'; };
+    const restore = () => {
+      if (document.hidden || panes.chat.closest('[hidden]')) return;
+      void restoreConversation(session, base, chatDocument.id, signal).then(() => {
+        if (!signal.aborted && !memoryNote.textContent) memoryNote.textContent = 'Puedes retomar esta conversación desde este navegador.';
+      }).catch(() => { if (!signal.aborted) memoryNote.textContent = 'No se pudo recuperar el historial. Puedes continuar la consulta y volver a intentarlo al abrir esta sección.'; });
+    };
+    document.addEventListener('kipu:visibility', restore, { signal });
+    chatSelect.onchange = () => { chatDocument = findDocument(chatSelect.value); session.chatDocument = chatDocument.id; renderChat(); restore(); };
     query<HTMLFormElement>('reader', '[data-bases-page-form]').onsubmit = event => {
       event.preventDefault(); const page = Number(number.value);
       if (!Number.isInteger(page) || page < 1 || page > readerDocument.page_count) {
@@ -184,11 +196,14 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
         if (node.dataset.revision === revision) continue;
         node.dataset.revision = revision;
         const answer = node.querySelector<HTMLElement>('[data-answer]')!;
-        if (entry.answer) answer.innerHTML = renderClaims(entry.answer, entry.documentId, 4);
+        if (entry.answer) answer.innerHTML = entry.answer.message
+          ? `<p class="bases-chat-answer">${e(entry.answer.message)}</p>${entry.answer.claims.length ? `<details class="bases-chat-sources"><summary>Ver ${entry.answer.claims.length} referencia${entry.answer.claims.length === 1 ? '' : 's'} en las bases</summary>${renderClaims(entry.answer, entry.documentId, 4)}</details>` : ''}`
+          : renderClaims(entry.answer, entry.documentId, 4);
         else answer.textContent = entry.error || 'Esperando la respuesta del asistente…';
         if (entry.state === 'failed' && entry.httpStatus === 503) overview.chat_online = false;
       }
       const latest = entries.at(-1);
+      newConversation.disabled = Boolean(pendingExchange(session));
       requestStatus.textContent = !latest ? '' : latest.state === 'sending' ? 'Enviando consulta…'
         : latest.state === 'complete' ? 'Respuesta lista' : latest.state === 'failed' ? 'Consulta sin completar'
         : latest.error ? 'Comprobación pendiente' : latest.state === 'running' ? 'Preparando una respuesta con referencias…' : 'Consulta en cola…';
@@ -210,7 +225,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     briefController = bidBrief(query<HTMLElement>('summary', '[data-bid-brief]'), recordId, signal,
       (documentId, page) => { panes.openReader(); void showPage(documentId, page, true); },
       structured => { query<HTMLDetailsElement>('summary', '[data-bases-extracts]').open = !structured; });
-    renderSummary(); renderChat(); readerControls();
+    renderSummary(); renderChat(); readerControls(); restore();
     if (!panes.reader.closest('[hidden]')) void showPage(readerDocument.id, currentPage);
   } catch (error) { if (!signal.aborted) empty(error instanceof Error ? error.message : 'No se pudo consultar la lectura de las bases. Intenta nuevamente.'); }
 }

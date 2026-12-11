@@ -12,6 +12,8 @@ Personas que investigan oportunidades de contratación pública de equipos, disp
 
 ## Product Purpose
 
+El asistente convierte la lectura de bases en una conversación con respuestas y citas comprobables. Retoma el contexto en el mismo navegador al recargar y permite comenzar otra conversación por documento. No valida la oferta de la empresa ni completa datos no encontrados. Su disponibilidad depende del trabajador local.
+
 El resumen ejecutivo ayuda a preparar ofertas: condiciones de TDR/EETT, experiencia de empresa y personal, mantenimiento, entrega, documentos/anexos por etapa, factores puntuables y plazos. Cada hallazgo enlaza a su fuente. La revisión manual se conserva localmente por versión; no comprueba archivos empresariales ni certifica cumplimiento. Los datos no localizados permanecen por verificar.
 
 Encontrar publicaciones recientes de SEACE y revisar antecedentes verificables de ofertas, adjudicaciones y contratos. El usuario confirmó tres vistas: oportunidades, análisis comercial y estado del sistema.
