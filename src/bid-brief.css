@@ -2,7 +2,9 @@
 .bid-coverage { margin-block: .75rem 1rem; color: var(--muted); font-size: 1rem; }
 .bid-coverage + .bid-section { margin-top:1rem; padding-top:1rem; }
 .bid-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); min-width: 0; }
-.bid-task > summary { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:64px; cursor:pointer; }
+.bid-task > summary { position:relative; display:flex; justify-content:space-between; align-items:center; gap:1.5rem; min-height:64px; padding-right:2rem; cursor:pointer; }
+.bid-task > summary::after { content:''; position:absolute; right:.25rem; top:50%; width:.5rem; height:.5rem; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:translateY(-70%) rotate(45deg); }
+.bid-task[open] > summary::after { transform:translateY(-30%) rotate(225deg); }
 .bid-task > summary h4 { font-size:1.125rem; line-height:1.5; margin:0; }
 .bid-task > summary > span { font-size:.9375rem; font-weight:400; color:var(--muted); }
 .bid-task[open] > summary { margin-bottom:1.25rem; }

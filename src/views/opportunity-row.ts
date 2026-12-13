@@ -25,7 +25,7 @@ export function renderOpportunityRow(record: Procurement,summary?: AntecedentSum
   return `<tr><td><a class="record-link" href="${recordHref(record.id)}" data-record="${e(record.id)}" data-record-action="open">${e(record.nomenclature)}</a><span class="entity-name">${e(record.entity)}</span><span class="object-label">${e(record.object)} · ${record.year || 'Año no definido'} · ${record.dataset === 'historico' ? 'Histórico · proceso consolidado' : 'SEACE · publicación'}</span></td>
     <td><p class="description">${e(record.description)}</p><p class="antecedent-status">${e(label)}${updating ? ' · Actualización en curso':''}</p></td>
     <td class="date-cell">${e(dateTime(record.published_at))}</td><td class="amount-cell">${e(money(record.amount,record.currency))}<span>${record.amount ? e(record.currency):'Dato de la fuente'}</span></td>
-    <td><details class="row-options" name="record-options" data-row-options="${e(record.id)}"><summary aria-label="Opciones de ${e(record.nomenclature)}">Opciones</summary><div class="row-options-content">
+    <td><details class="row-options" name="record-options" data-row-options="${e(record.id)}"><summary aria-label="Opciones de ${e(record.nomenclature)}">Opciones ${icon('chevron')}</summary><div class="row-options-content">
       <a href="${recordHref(record.id)}" data-record="${e(record.id)}" data-record-action="detail" aria-label="Ver detalle de ${e(record.nomenclature)}">Ver convocatoria ${icon('arrow')}</a>
       <a class="antecedent-link" href="${recordHref(record.id, 'analisis')}" data-record="${e(record.id)}" data-record-action="analysis" data-antecedents="true" aria-label="Revisar antecedentes de ${e(record.nomenclature)}">Revisar antecedentes</a>
     </div></details></td></tr>`;

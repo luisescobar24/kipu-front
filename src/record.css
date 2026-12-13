@@ -8,7 +8,9 @@
 .procedure-heading p, .procedure-status, .procedure-pending { font-size:1rem; line-height:1.7; color:var(--muted); }
 .procedure-pending { margin-top:1rem; }
 .procedure-group { margin-top:1rem; border-bottom:1px solid var(--line); padding-block:.5rem; }
-.procedure-group > summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:56px; font-size:1.0625rem; cursor:pointer; }
+.procedure-group > summary { position:relative; display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:56px; padding-right:2rem; font-size:1.0625rem; cursor:pointer; }
+.procedure-group > summary > .icon { position:absolute; right:0; top:50%; transform:translateY(-50%); }
+.procedure-group[open] > summary > .icon { transform:translateY(-50%) rotate(180deg); }
 .procedure-group > summary span { color:var(--muted); font-size:.9375rem; font-weight:400; }
 .procedure-resource { padding-block:1.5rem; }
 .procedure-resource + .procedure-resource { border-top:1px solid var(--line); }
@@ -21,7 +23,9 @@
 .procedure-entries dd { white-space:pre-line; overflow-wrap:anywhere; font-size:1rem; }
 .procedure-source { display:inline-flex; align-items:center; min-height:48px; font-size:1rem; }
 .row-options { position:relative; }
-.row-options > summary { min-height:48px; display:flex; align-items:center; color:var(--accent-strong); cursor:pointer; font-size:.9375rem; }
+.row-options > summary { min-height:48px; display:flex; align-items:center; gap:.375rem; color:var(--accent-strong); cursor:pointer; font-size:.9375rem; }
+.row-options > summary > .icon { width:1rem; height:1rem; }
+.row-options[open] > summary > .icon { transform:rotate(180deg); }
 .row-options-content { padding-block:.25rem; border-top:1px solid var(--line); }
 .row-options-content a { display:flex; align-items:center; gap:.5rem; min-height:48px; padding:.625rem; color:var(--ink); font-size:1rem; text-decoration:none; }
 .row-options-content a:hover { background:var(--selected); }
