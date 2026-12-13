@@ -4,6 +4,9 @@ import './bases.css';
 import './bid-brief.css';
 import './record.css';
 import './market.css';
+import './offer.css';
+import { mountSourceVersions } from './application/source-versions';
+import { mountOfferReviewer } from './application/offer-reviewer';
 import { mountBases } from './bases';
 import { mountProcedure } from './application/procedure-resources';
 import { renderShell } from './views/shell';
@@ -36,6 +39,14 @@ let activeRecordId: string | null = null;
 let activeRecord: Procurement | null = null;
 let basesStarted = false;
 let intelligenceStarted = false;
+function mountDocumentFeatures(root:HTMLElement,recordId:string,signal:AbortSignal) {
+  mountOfferReviewer(root.querySelector('[data-offer-review]')!,recordId,signal);
+  mountSourceVersions(root,recordId,signal,()=>{
+    basesStarted=false;
+    root.querySelector('[data-offer-review]')?.dispatchEvent(new Event('offer-source-changed'));
+    changeRecordSection(recordFromHash(location.hash)?.section||'general',false);
+  });
+}
 let lastBrowseRoute: BrowseRoute = 'opportunities';
 const browsePositions = new Map<BrowseRoute, number>();
 let toastTimer: ReturnType<typeof setTimeout>;
@@ -232,7 +243,7 @@ function navigateRecordSection(section: RecordSection) {
 async function loadRecordPage(ident: string, section: RecordSection, force = false) {
   const root = el('#record-view');
   if (!force && activeRecordId === ident && activeRecord) {
-    if (detailRequest?.signal.aborted) { detailRequest = new AbortController(); basesStarted = false; intelligenceStarted = false; mountProcedure(root,ident,detailRequest.signal); }
+    if (detailRequest?.signal.aborted) { detailRequest = new AbortController(); basesStarted = false; intelligenceStarted = false; mountProcedure(root,ident,detailRequest.signal); mountDocumentFeatures(root,ident,detailRequest.signal); }
     root.querySelector('[data-record-return]')!.outerHTML = recordReturnLink(lastBrowseRoute);
     window.scrollTo(0, 0); changeRecordSection(section, section !== 'general');
     return;
@@ -248,6 +259,7 @@ async function loadRecordPage(ident: string, section: RecordSection, force = fal
     activeRecord = record;
     root.innerHTML = renderRecordPage(record, lastBrowseRoute);
     mountProcedure(root,record.id,active.signal);
+    mountDocumentFeatures(root,record.id,active.signal);
     root.querySelectorAll<HTMLAnchorElement>('[data-record-section]').forEach(link => {
       link.onclick = event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigateRecordSection(link.dataset.recordSection as RecordSection); };
     });

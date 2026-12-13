@@ -315,7 +315,8 @@
         "kind": {
           "enum": [
             "pdf",
-            "docx"
+            "docx",
+            "text"
           ],
           "title": "Kind",
           "type": "string"
@@ -381,6 +382,18 @@
           "title": "Chat Online",
           "type": "boolean"
         },
+        "current_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Version Id"
+        },
         "documents": {
           "items": {
             "$ref": "#/$defs/BasesDocument"
@@ -398,6 +411,18 @@
             }
           ],
           "default": null
+        },
+        "selected_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selected Version Id"
         },
         "status": {
           "enum": [
@@ -424,7 +449,8 @@
             {
               "enum": [
                 "pdf",
-                "docx"
+                "docx",
+                "text"
               ],
               "type": "string"
             },
@@ -690,6 +716,18 @@
               "type": "null"
             }
           ]
+        },
+        "source_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version Id"
         },
         "status": {
           "enum": [
@@ -958,7 +996,8 @@
         "kind": {
           "enum": [
             "pdf",
-            "docx"
+            "docx",
+            "text"
           ],
           "title": "Kind",
           "type": "string"
@@ -1334,6 +1373,18 @@
           "maxItems": 40,
           "title": "Turns",
           "type": "array"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Id"
         }
       },
       "required": [
@@ -3543,6 +3594,19 @@
           ],
           "default": null,
           "title": "Request Id"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Id"
         }
       },
       "required": [
@@ -3872,6 +3936,84 @@
       "title": "SourceAccess",
       "type": "object"
     },
+    "SourceChange": {
+      "properties": {
+        "after_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Value"
+        },
+        "before_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Value"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "source_document_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Document Id"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Id"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "observed_at"
+      ],
+      "title": "SourceChange",
+      "type": "object"
+    },
     "SourceEvidence": {
       "properties": {
         "content_hash": {
@@ -3904,6 +4046,173 @@
         "source_url"
       ],
       "title": "SourceEvidence",
+      "type": "object"
+    },
+    "SourceRevisions": {
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/SourceChange"
+          },
+          "maxItems": 40,
+          "title": "Changes",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/SourceVersion"
+          },
+          "maxItems": 30,
+          "title": "Versions",
+          "type": "array"
+        },
+        "watch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceWatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "record_id",
+        "status"
+      ],
+      "title": "SourceRevisions",
+      "type": "object"
+    },
+    "SourceVersion": {
+      "properties": {
+        "documents": {
+          "minimum": 0,
+          "title": "Documents",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "inventory_complete": {
+          "title": "Inventory Complete",
+          "type": "boolean"
+        },
+        "is_current": {
+          "default": false,
+          "title": "Is Current",
+          "type": "boolean"
+        },
+        "legacy": {
+          "title": "Legacy",
+          "type": "boolean"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "reading_complete": {
+          "title": "Reading Complete",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "observed_at",
+        "inventory_complete",
+        "reading_complete",
+        "legacy",
+        "documents"
+      ],
+      "title": "SourceVersion",
+      "type": "object"
+    },
+    "SourceWatch": {
+      "properties": {
+        "checked_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked At"
+        },
+        "coverage": {
+          "additionalProperties": true,
+          "title": "Coverage",
+          "type": "object"
+        },
+        "current_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Version Id"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "next_check_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Check At"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "SourceWatch",
       "type": "object"
     },
     "Specification": {
@@ -4443,6 +4752,9 @@
     "records": {
       "$ref": "#/$defs/RecordPage"
     },
+    "revisions": {
+      "$ref": "#/$defs/SourceRevisions"
+    },
     "summary": {
       "$ref": "#/$defs/Summary"
     }
@@ -4458,6 +4770,7 @@
     "market",
     "intelligence",
     "procedure",
+    "revisions",
     "bases",
     "bid_brief",
     "conversation",

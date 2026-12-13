@@ -1,2 +1,2 @@
 // Generated from contracts/public-api.schema.json; run npm run contracts:generate.
-export const CONTRACT_SHA256 = '8038c9dbbeb329eed8fd48220b62b287c3113f2ff27f9a1046eaf3c7f2ce1a1f';
+export const CONTRACT_SHA256 = '604a6692bfdbfd49db5f7b692825e538dbf942aa1dbdb5573fd1594050472daf';

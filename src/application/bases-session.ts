@@ -5,6 +5,7 @@ type Answer = NonNullable<ApiContract['answer']['answer']>;
 export interface Exchange {
   key: string;
   documentId: string;
+  versionId?: string;
   question: string;
   jobId: string;
   state: 'sending' | 'pending' | 'running' | 'complete' | 'failed';
@@ -16,6 +17,9 @@ export interface Exchange {
 }
 export interface BasesSession {
   recordId: string;
+  versionId?: string;
+  legacyVersionId?:string;
+  versionsReady?:Promise<void>;
   conversations: Record<string, string>;
   hydrated: Set<string>;
   draft: string;
@@ -42,48 +46,58 @@ export function basesSession(recordId: string): BasesSession {
   return value;
 }
 export function notifySession(session: BasesSession): void { session.listeners.forEach(listener => listener()); }
+export function versionQuery(session: BasesSession,hasQuery=false):string {
+  return session.versionId ? `${hasQuery ? '&' : '?'}version_id=${encodeURIComponent(session.versionId)}` : '';
+}
+function slot(session:BasesSession,documentId:string) { return session.versionId ? `${documentId}:${session.versionId}` : documentId; }
 export function conversationIdentity(session: BasesSession, documentId: string): string {
-  if (session.conversations[documentId]) return session.conversations[documentId]!;
-  const key = `kipu:conversation:v1:${session.recordId}:${documentId}`;
+  const context=slot(session,documentId);
+  if (session.conversations[context]) return session.conversations[context]!;
+  const key = `kipu:conversation:v1:${session.recordId}:${context}`;
   let id: string | null = null;
-  try { id = localStorage.getItem(key); } catch { /* The conversation remains usable in this tab. */ }
+  try {
+    id = localStorage.getItem(key);
+    if(!id&&session.versionId===session.legacyVersionId)id=localStorage.getItem(`kipu:conversation:v1:${session.recordId}:${documentId}`);
+  } catch { /* The conversation remains usable in this tab. */ }
   if (!id || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) id = crypto.randomUUID();
-  session.conversations[documentId] = id;
+  session.conversations[context] = id;
   try { localStorage.setItem(key, id); } catch { /* No persistent browser storage. */ }
   return id;
 }
 
 export async function restoreConversation(session: BasesSession, base: string, documentId: string, signal: AbortSignal,
-  read = (id: string) => api('conversation', `${base}/conversations/${id}?document_id=${encodeURIComponent(documentId)}`, signal)) {
-  if (session.hydrated.has(documentId) || signal.aborted) return;
+  read = (id: string) => api('conversation', `${base}/conversations/${id}?document_id=${encodeURIComponent(documentId)}${versionQuery(session,true)}`, signal)) {
+  const context=slot(session,documentId),versionId=session.versionId;
+  if (session.hydrated.has(context) || signal.aborted) return;
   const id = conversationIdentity(session, documentId);
   const value = await read(id);
-  if (signal.aborted || session.conversations[documentId] !== id) return;
+  if (signal.aborted || session.versionId!==versionId || session.conversations[context] !== id) return;
   if (value.id !== id || value.record_id !== session.recordId || value.document_id !== documentId) throw Error('La conversación no corresponde a estas bases.');
   const additions: Exchange[] = [];
   for (const turn of value.turns) {
     const existing = session.exchanges.find(entry => entry.jobId === turn.id);
-    const entry: Exchange = { key: turn.id, jobId: turn.id, documentId, question: turn.question, state: turn.status,
+    const entry: Exchange = { key: turn.id, jobId: turn.id, documentId, versionId, question: turn.question, state: turn.status,
       ...(turn.answer ? { answer: turn.answer } : {}), ...(turn.status === 'failed' ? { error: 'Esta consulta no se completó. Puedes revisar las fuentes y enviar otra pregunta.' } : {}) };
     if (!existing) additions.push(entry);
     else if (existing.state !== 'sending' && (turn.status === 'complete' || existing.state !== 'complete')) Object.assign(existing, entry);
   }
   session.exchanges = [...additions, ...session.exchanges];
-  session.hydrated.add(documentId); notifySession(session);
+  session.hydrated.add(context); notifySession(session);
 }
 
 export function startConversation(session: BasesSession, documentId: string): boolean {
   if (pendingExchange(session)) return false;
   const id = crypto.randomUUID();
-  session.conversations[documentId] = id;
-  session.hydrated.add(documentId);
-  session.exchanges = session.exchanges.filter(entry => entry.documentId !== documentId);
+  const context=slot(session,documentId);
+  session.conversations[context] = id;
+  session.hydrated.add(context);
+  session.exchanges = session.exchanges.filter(entry => entry.documentId !== documentId || entry.versionId!==session.versionId);
   session.draft = '';
-  try { localStorage.setItem(`kipu:conversation:v1:${session.recordId}:${documentId}`, id); } catch { /* Current tab remains usable. */ }
+  try { localStorage.setItem(`kipu:conversation:v1:${session.recordId}:${context}`, id); } catch { /* Current tab remains usable. */ }
   notifySession(session); return true;
 }
 export function questionHistory(session: BasesSession, documentId: string): string[] {
-  return session.exchanges.filter(entry => entry.documentId === documentId && entry.state === 'complete').map(entry => entry.question).slice(-3);
+  return session.exchanges.filter(entry => entry.documentId === documentId && entry.versionId===session.versionId && entry.state === 'complete').map(entry => entry.question).slice(-3);
 }
 
 /** The accepted job belongs to the tab's session, independently of its current view. */
@@ -92,13 +106,13 @@ export async function submitQuestion(session: BasesSession, base: string, docume
   if (pendingExchange(session) || !session.draft.trim()) return;
   const draft = session.draft;
   const key = crypto.randomUUID();
-  const entry: Exchange = { key, jobId: key, documentId, question: draft.trim(), state: 'sending' };
+  const entry: Exchange = { key, jobId: key, documentId, versionId:session.versionId, question: draft.trim(), state: 'sending' };
   session.exchanges = session.exchanges.filter((item, index, all) => unsettled(item) || index >= all.length - 19);
   session.exchanges.push(entry); notifySession(session);
   try {
     // Leaving a route cancels GETs, but must not discard an in-flight acceptance.
     const job = await post(`${base}/chat`, { request_id: key, document_id: documentId,
-      conversation_id: conversationIdentity(session, documentId), question: entry.question, history: questionHistory(session, documentId) }, new AbortController().signal);
+      conversation_id: conversationIdentity(session, documentId), ...(entry.versionId ? {version_id:entry.versionId} : {}), question: entry.question, history: questionHistory(session, documentId) }, new AbortController().signal);
     entry.jobId = job.id; entry.state = 'pending';
     if (session.draft === draft) session.draft = '';
   } catch (error) {

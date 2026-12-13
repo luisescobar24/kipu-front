@@ -1,12 +1,13 @@
 export type BrowseRoute = 'opportunities' | 'commercial' | 'operations';
 export type AppRoute = BrowseRoute | 'record';
-export type RecordSection = 'general' | 'resumen' | 'documentos' | 'asistente' | 'analisis';
+export type RecordSection = 'general' | 'resumen' | 'documentos' | 'asistente' | 'oferta' | 'analisis';
 
 export const recordSections: { id: RecordSection; label: string }[] = [
   { id: 'general', label: 'Información general' },
   { id: 'resumen', label: 'Resumen ejecutivo' },
   { id: 'documentos', label: 'Bases y documentos' },
   { id: 'asistente', label: 'Consultar las bases' },
+  { id: 'oferta', label: 'Revisar mi oferta' },
   { id: 'analisis', label: 'Análisis comercial' },
 ];
 

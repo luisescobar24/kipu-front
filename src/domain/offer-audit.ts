@@ -1,0 +1,43 @@
+import type { ApiContract,Citation } from '../generated/api-contract';
+type Brief=ApiContract['bid_brief'];
+export interface OfferPage {position:number;text:string}
+export interface OfferFile {id:string;name:string;kind:'pdf'|'docx'|'text';pages:OfferPage[];complete:boolean;note:string}
+export interface OfferEvidence {fileId:string;fileName:string;kind:OfferFile['kind'];position:number;quote:string}
+export interface OfferFinding {id:string;label:string;state:'located'|'not_located'|'unknown'|'review'|'attention';note:string;evidence:OfferEvidence[];requirement?:Citation}
+const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function evidence(file:OfferFile,page:OfferPage,index:number):OfferEvidence {
+  return {fileId:file.id,fileName:file.name,kind:file.kind,position:page.position,quote:page.text.slice(Math.max(0,index-60),Math.max(0,index-60)+420)};
+}
+export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFinding[] {
+  const findings:OfferFinding[]=[];
+  const partial=!files.length||files.some(file=>!file.complete);
+  for(const item of brief.requirements.filter(r=>['offer','qualification'].includes(r.stage)&&r.required!==false)) {
+    const found:OfferEvidence[]=[];
+    // A filename is a hint, never proof. Only literal annex headings in file text.
+    if(item.annex){
+      const escaped=/^\d+$/.test(item.annex)?`0*${Number(item.annex)}`:item.annex.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const heading=new RegExp(`(?:^|\\n)\\s*anexo\\s*(?:n[°ºo.]*\\s*)?(?:numero\\s*)?${escaped}(?![0-9a-z])`,'im');
+      for(const file of files)for(const page of file.pages){const match=plain(page.text).match(heading);if(match&&page.text.trim().length>100)found.push(evidence(file,page,match.index!));}
+    }
+    findings.push({id:item.id,label:item.label,state:found.length?'located':!item.annex?'review':partial?'unknown':'not_located',
+      note:found.length?'Se identificó el encabezado del anexo. Comprueba contenido, firma y formato.':!item.annex?'Requiere contraste del sustento con las bases.':partial?'No es posible concluir: hay archivos pendientes o ilegibles.':'No se localizó el encabezado en el texto leído. Comprueba si está incluido con otra denominación.',evidence:found.slice(0,3),requirement:item.evidence[0]});
+  }
+  for(const file of files)for(const page of file.pages){
+    const placeholder=/\[(?:CONSIGNAR|COMPLETAR|INDICAR|INSERTAR|NOMBRE|RAZ[OÓ]N SOCIAL|RUC)[^\]\n]{0,150}\]|\bX{4,}\b/ig;
+    for(const match of page.text.matchAll(placeholder)) {
+      if(findings.filter(f=>f.id.startsWith('blank:')).length>=20)break;
+      findings.push({id:`blank:${file.id}:${page.position}:${match.index}`,label:'Posible campo sin completar',state:'attention',
+        note:'El texto conserva una instrucción o marcador. Comprueba si es un campo de la oferta o una instrucción del formato.',evidence:[evidence(file,page,match.index!)]});
+    }
+    if(/^\d{11}$/.test(declaredRuc)) {
+      for(const match of page.text.matchAll(/\bRUC\s*(?:N[°ºo.]*)?\s*[:\-]?\s*(\d{11})\b/ig)) {
+        if(match[1]!==declaredRuc)findings.push({id:`ruc:${file.id}:${page.position}:${match.index}`,label:'RUC diferente al declarado',state:'attention',note:`Se leyó ${match[1]}; declaraste ${declaredRuc}. Puede corresponder a otra entidad: verifica a quién identifica.`,evidence:[evidence(file,page,match.index!)]});
+      }
+    }
+  }
+  for(const field of brief.fields.filter(f=>['experience_amount','expert_profile','expert_experience','maintenance_experience','delivery','specifications'].includes(f.id))) {
+    findings.push({id:`manual:${field.id}`,label:field.label,state:'review',note:field.status==='observed'?'Contrasta cantidades, moneda, acreditación y condiciones con el sustento de tu empresa. La lectura de texto no certifica suficiencia.':'La condición está pendiente de confirmar en el expediente; no se puede validar la oferta.',evidence:[],...(field.evidence[0]?{requirement:field.evidence[0]}:{})});
+  }
+  findings.push({id:'manual:signatures',label:'Firmas, representación y envío completo',state:'review',note:'Verifica firmas válidas, poderes, folios, formatos y todos los archivos que efectivamente presentarás en SEACE. Esta revisión no realiza el envío.',evidence:[]});
+  return findings.slice(0,100);
+}

@@ -27,6 +27,7 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
       </nav><label class="record-mobile-navigation" for="record-section">Sección de la convocatoria<select id="record-section">${recordSections.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}</select></label>
       <p class="record-source-hint">Información de SEACE.<br>Comprueba las condiciones y el cronograma en la fuente oficial.</p></aside>
       <div class="record-content">
+        <div data-source-versions></div>
         <section class="record-panel" data-record-panel="general" aria-labelledby="record-general-title">
           <div class="record-panel-heading"><h2 id="record-general-title" tabindex="-1">Información general</h2><p>Los datos principales de esta publicación.</p></div>
           <h3>Objeto de la contratación</h3><p class="record-description">${e(record.description)}</p>
@@ -39,6 +40,7 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
         <section class="record-panel" data-record-panel="resumen" aria-label="Resumen ejecutivo" hidden><div data-bases-summary-pane></div><section class="procedure-overview" data-procedure-scope="review"></section></section>
         <section class="record-panel" data-record-panel="documentos" aria-label="Bases y documentos" hidden><div data-bases-reader-pane></div><section class="procedure-overview" data-procedure-scope="documents"></section></section>
         <section class="record-panel" data-record-panel="asistente" aria-label="Consultar las bases" hidden><div data-bases-chat-pane></div></section>
+        <section class="record-panel" data-record-panel="oferta" aria-label="Revisar mi oferta" hidden><div data-offer-review></div></section>
         <section class="record-panel" data-record-panel="analisis" aria-label="Análisis comercial de esta convocatoria" hidden><div class="record-panel-heading"><h2 tabindex="-1">Análisis comercial</h2><p>Antecedentes, proveedores y precios observados para investigar esta oportunidad.</p></div><div data-record-intelligence class="intelligence-view"><p class="quiet" role="status">Consultando el expediente almacenado…</p></div></section>
       </div>
     </div>`;

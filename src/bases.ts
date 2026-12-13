@@ -1,5 +1,5 @@
 import { API_BASE, api } from './api';
-import { basesSession, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
+import { basesSession, versionQuery, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
 import type { ApiContract, Citation as ContractCitation } from './generated/api-contract';
 import { escapeHtml as e, safeSource } from './format';
 import { icon } from './ui/icons';
@@ -23,7 +23,7 @@ function renderQuote(quote: string): string {
 
 export function renderClaims(answer: Answer, selectedDocument?: string, level: 3 | 4 = 3): string {
   if (!answer.claims.length) return `<p class="quiet">${e(answer.message || 'No se encontraron datos suficientes en los fragmentos analizados.')}</p>`;
-  return `<ul class="bases-findings">${answer.claims.map(c => `<li><h${level}>${e(c.text)}</h${level}>${renderQuote(c.quote)}<div class="bases-evidence-source">${c.document_id !== selectedDocument ? `<span class="bases-source-name">${e(c.name)}</span>` : ''}<button type="button" class="text-button bases-citation" data-bases-document="${e(c.document_id)}" data-bases-page="${c.page}" aria-label="Ver ${c.kind === 'pdf' ? 'página PDF' : 'fragmento Word'} ${c.page} de ${e(c.name)}">Ver ${c.kind === 'pdf' ? 'página PDF' : 'fragmento Word'} ${c.page} ${icon('arrow')}</button></div></li>`).join('')}</ul>`;
+  return `<ul class="bases-findings">${answer.claims.map(c => `<li><h${level}>${e(c.text)}</h${level}>${renderQuote(c.quote)}<div class="bases-evidence-source">${c.document_id !== selectedDocument ? `<span class="bases-source-name">${e(c.name)}</span>` : ''}<button type="button" class="text-button bases-citation" data-bases-document="${e(c.document_id)}" data-bases-page="${c.page}" aria-label="Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'texto de SEACE' : 'fragmento Word'} ${c.page} de ${e(c.name)}">Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'texto de SEACE' : 'fragmento Word'} ${c.page} ${icon('arrow')}</button></div></li>`).join('')}</ul>`;
 }
 
 const headings = {
@@ -68,12 +68,16 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     }
   };
   try {
-    const overview = await api('bases', base, signal);
+    await session.versionsReady;
+    if(signal.aborted)return;
+    const overview = await api('bases', base+versionQuery(session), signal);
+    session.versionId=overview.selected_version_id||session.versionId;
     if (signal.aborted) return;
     if (!overview.documents.length) { const [title, message] = processingNotice(overview.processing); empty(message, title); return; }
-    const documentLabel=(d:BasesDocument,index:number)=>`${/integrad/i.test(d.name) ? 'Bases integradas' : /bases?/i.test(d.name) ? 'Bases del procedimiento' : /anex/i.test(d.name) ? 'Anexo' : 'Documento'} ${overview.documents.length>1 ? index+1+' · ' : '· '}${d.page_count} ${d.kind==='pdf' ? 'páginas PDF' : 'fragmentos Word'}`;
+    const sourceNames:Record<string,string>={documents:'Documentos del procedimiento',clarifications:'Consultas y respuestas',supervision_letters:'Oficios de supervisión',supervision_actions:'Acciones de supervisión',supervision_notifications:'Notificaciones de supervisión',general_actions:'Acciones generales',committee:'Comité y encargado'};
+    const documentLabel=(d:BasesDocument,index:number)=>`${d.kind==='text' ? sourceNames[d.name.split(' —')[0]!]||'Texto de SEACE' : /integrad/i.test(d.name) ? 'Bases integradas' : /bases?/i.test(d.name) ? 'Bases del procedimiento' : /anex/i.test(d.name) ? 'Anexo' : 'Documento'} ${overview.documents.length>1 ? index+1+' · ' : '· '}${d.page_count} ${d.kind==='pdf' ? 'páginas PDF' : d.kind==='text' ? 'textos de SEACE' : 'fragmentos Word'}`;
     const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento consultado<select id="bases-document-${kind}" data-bases-select>${overview.documents.map((d,index) => `<option value="${e(d.id)}" title="${e(d.name)}">${e(documentLabel(d,index))}</option>`).join('')}</select></label>`;
-    const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
+    const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : d.kind==='text' ? 'textos públicos de SEACE' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
     setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts open><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
     setBody('reader', `<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div><form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
     setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p class="quiet">Puedes seguir leyendo las bases mientras se prepara la respuesta.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
@@ -106,7 +110,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     query<HTMLButtonElement>('summary', '[data-bases-summary-refresh]').onclick = async event => {
       const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
       try {
-        const updated = await api('bases', base, signal);
+        const updated = await api('bases', base+versionQuery(session), signal);
         const document = updated.documents.find(d => d.id === summaryDocument.id);
         if (!signal.aborted && document) { summaryDocument = document; renderSummary(); briefController?.refresh(); }
       } catch { if (!signal.aborted) query<HTMLElement>('summary', '[data-bases-coverage]').textContent = 'No se pudo actualizar. Se conserva la última lectura.'; }
@@ -133,10 +137,10 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       query<HTMLSelectElement>('reader', '[data-bases-select]').value = document.id;
       number.value = String(page); readerControls(true);
       query<HTMLElement>('reader', '#bases-page-error').hidden = true; number.removeAttribute('aria-invalid');
-      query<HTMLElement>('reader', '[data-bases-page-label]').textContent = `${document.kind === 'pdf' ? 'Página PDF' : 'Fragmento Word'} ${page} de ${document.page_count}`;
+      query<HTMLElement>('reader', '[data-bases-page-label]').textContent = `${document.kind === 'pdf' ? 'Página PDF' : document.kind==='text' ? 'Texto de SEACE' : 'Fragmento Word'} ${page} de ${document.page_count}`;
       const text = query<HTMLElement>('reader', '[data-bases-text]'); text.textContent = 'Cargando el texto de la página…'; text.setAttribute('aria-busy', 'true');
       try {
-        const value = await api('page', `${base}/${documentId}/pages/${page}`, AbortSignal.any([signal, active.signal]));
+        const value = await api('page', `${base}/${documentId}/pages/${page}${versionQuery(session)}`, AbortSignal.any([signal, active.signal]));
         if (!signal.aborted && !active.signal.aborted) text.textContent = value.text || 'No se pudo recuperar texto legible de esta página. Comprueba el original en SEACE.';
       } catch (error) { if (!signal.aborted && !active.signal.aborted) text.textContent = error instanceof Error ? error.message : 'No se pudo abrir la página. Intenta nuevamente.'; }
       finally {
@@ -178,13 +182,13 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     panes.chat.querySelectorAll<HTMLButtonElement>('[data-question]').forEach(button => { button.onclick = () => { session.draft = input.value = button.dataset.question!; input.focus(); }; });
     query<HTMLButtonElement>('chat', '[data-bases-availability]').onclick = async event => {
       const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
-      try { const updated = await api('bases', base, signal); overview.chat_online = updated.chat_online; renderAvailability(); }
+      try { const updated = await api('bases', base+versionQuery(session), signal); overview.chat_online = updated.chat_online; renderAvailability(); }
       catch { query<HTMLElement>('chat', '[data-bases-chat-status]').textContent = 'No se pudo actualizar la disponibilidad. Intenta nuevamente.'; }
       finally { if (!signal.aborted) button.disabled = false; }
     };
     const renderChat = () => {
       if (signal.aborted) return;
-      const entries = session.exchanges.filter(entry => entry.documentId === chatDocument.id);
+      const entries = session.exchanges.filter(entry => entry.documentId === chatDocument.id && entry.versionId===session.versionId);
       const keys = new Set(entries.map(entry => entry.key));
       messages.querySelectorAll<HTMLElement>('[data-exchange]').forEach(node => { if (!keys.has(node.dataset.exchange!)) node.remove(); });
       for (const entry of entries) {

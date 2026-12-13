@@ -1,7 +1,7 @@
 // Generated from contracts/public-api.schema.json; run npm run contracts:generate.
 
 export type DocumentId = string;
-export type Kind = "pdf" | "docx";
+export type Kind = "pdf" | "docx" | "text";
 export type Name = string;
 export type Page = number;
 export type Quote = string;
@@ -21,9 +21,10 @@ export type ErrorCode = string | null;
 export type Id = string;
 export type Status = "pending" | "running" | "complete" | "failed";
 export type ChatOnline = boolean;
+export type CurrentVersionId = string | null;
 export type CreatedAt = string | null;
 export type Id1 = string;
-export type Kind1 = "pdf" | "docx";
+export type Kind1 = "pdf" | "docx" | "text";
 export type Name1 = string;
 export type OriginalAvailable = boolean;
 export type PageCount = number;
@@ -35,6 +36,7 @@ export type NextAttemptAt = string | null;
 export type Status1 = string;
 export type UpdatedAt = string | null;
 export type WorkerOnline = boolean;
+export type SelectedVersionId = string | null;
 export type Status2 = "available" | "pending" | "not_configured";
 export type Documents1 = number;
 export type FindingsLimited = boolean;
@@ -111,6 +113,7 @@ export type ScheduleObservedAt = string | null;
 export type Other = number;
 export type PricePoints = number;
 export type Total = number;
+export type SourceVersionId = string | null;
 export type Status4 = "available" | "pending";
 export type SubmissionDeadline = string | null;
 export type Version = string;
@@ -197,6 +200,7 @@ export type Status6 = "pending" | "running" | "complete" | "failed";
  * @maxItems 40
  */
 export type Turns = ConversationTurn[];
+export type VersionId = string | null;
 export type Note2 = string | null;
 export type AsOf = string;
 export type CandidatePolicy = string | null;
@@ -435,7 +439,7 @@ export type Version2 = string;
 export type Notes1 = string[];
 export type Objects1 = string[];
 export type Years = number[];
-export type Kind6 = ("pdf" | "docx") | null;
+export type Kind6 = ("pdf" | "docx" | "text") | null;
 export type Name4 = string | null;
 export type Position = number | null;
 export type Text1 = string;
@@ -454,6 +458,7 @@ export type DocumentId3 = string;
 export type History = string[];
 export type Question1 = string;
 export type RequestId = string | null;
+export type VersionId1 = string | null;
 export type ObservedAt8 = string | null;
 export type PriceReferences4 = number;
 export type RelatedProcesses2 = number;
@@ -479,6 +484,37 @@ export type Page1 = number;
 export type PageSize = number;
 export type Total1 = number;
 export type Unit2 = string;
+export type AfterValue = string | null;
+export type BeforeValue = string | null;
+export type Id13 = string;
+export type Kind7 = string;
+export type ObservedAt9 = string;
+export type SourceDocumentId = string | null;
+export type Title2 = string;
+export type VersionId2 = string | null;
+/**
+ * @maxItems 40
+ */
+export type Changes = SourceChange[];
+export type Note7 = string;
+export type RecordId11 = string;
+export type Status20 = "available" | "pending";
+export type Documents2 = number;
+export type Id14 = string;
+export type InventoryComplete = boolean;
+export type IsCurrent = boolean;
+export type Legacy = boolean;
+export type ObservedAt10 = string;
+export type ReadingComplete = boolean;
+/**
+ * @maxItems 30
+ */
+export type Versions = SourceVersion[];
+export type CheckedAt2 = string | null;
+export type CurrentVersionId1 = string | null;
+export type ErrorCode3 = string | null;
+export type NextCheckAt = string | null;
+export type Status21 = string;
 export type Amount5 = string | number | null;
 export type Currency7 = string;
 export type Informed = number;
@@ -515,6 +551,7 @@ export interface ApiContract {
   question_request: QuestionRequest;
   record: ProcurementRecord;
   records: RecordPage;
+  revisions: SourceRevisions;
   summary: Summary;
 }
 export interface QuestionResult {
@@ -549,8 +586,10 @@ export interface ProcedureReference {
 }
 export interface BasesOverview {
   chat_online: ChatOnline;
+  current_version_id?: CurrentVersionId;
   documents: Documents;
   processing?: BasesProcessing | null;
+  selected_version_id?: SelectedVersionId;
   status: Status2;
   [k: string]: unknown;
 }
@@ -587,6 +626,7 @@ export interface BidBrief {
   requirements: Requirements;
   schedule_observed_at: ScheduleObservedAt;
   scoring: BriefScoring | null;
+  source_version_id?: SourceVersionId;
   status: Status4;
   submission_deadline: SubmissionDeadline;
   version: Version;
@@ -777,6 +817,7 @@ export interface Conversation {
   id: Id6;
   record_id: RecordId3;
   turns: Turns;
+  version_id?: VersionId;
   [k: string]: unknown;
 }
 export interface ConversationTurn {
@@ -1193,6 +1234,7 @@ export interface QuestionRequest {
   history?: History;
   question: Question1;
   request_id?: RequestId;
+  version_id?: VersionId1;
 }
 export interface RecordPage {
   antecedents?: Antecedents;
@@ -1215,6 +1257,48 @@ export interface AntecedentSummary {
   suppliers_to_review: SuppliersToReview2;
   textual_references?: TextualReferences;
   updating: Updating;
+  [k: string]: unknown;
+}
+export interface SourceRevisions {
+  changes?: Changes;
+  note?: Note7;
+  record_id: RecordId11;
+  status: Status20;
+  versions?: Versions;
+  watch?: SourceWatch | null;
+  [k: string]: unknown;
+}
+export interface SourceChange {
+  after_value?: AfterValue;
+  before_value?: BeforeValue;
+  id: Id13;
+  kind: Kind7;
+  observed_at: ObservedAt9;
+  source_document_id?: SourceDocumentId;
+  title: Title2;
+  version_id?: VersionId2;
+  [k: string]: unknown;
+}
+export interface SourceVersion {
+  documents: Documents2;
+  id: Id14;
+  inventory_complete: InventoryComplete;
+  is_current?: IsCurrent;
+  legacy: Legacy;
+  observed_at: ObservedAt10;
+  reading_complete: ReadingComplete;
+  [k: string]: unknown;
+}
+export interface SourceWatch {
+  checked_at?: CheckedAt2;
+  coverage?: Coverage3;
+  current_version_id?: CurrentVersionId1;
+  error_code?: ErrorCode3;
+  next_check_at?: NextCheckAt;
+  status: Status21;
+  [k: string]: unknown;
+}
+export interface Coverage3 {
   [k: string]: unknown;
 }
 export interface Summary {

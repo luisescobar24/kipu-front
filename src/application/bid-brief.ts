@@ -1,4 +1,5 @@
 import { api } from '../api';
+import { basesSession,versionQuery } from './bases-session';
 import { escapeHtml as e } from '../format';
 import { readOfferReview, saveOfferReview } from '../domain/offer-review';
 import { finalChecks, renderBidBrief } from '../views/bid-brief';
@@ -18,7 +19,7 @@ export function bidBrief(root: HTMLElement, recordId: string, signal: AbortSigna
     const documentId = selected;
     root.innerHTML = '<p class="quiet" role="status">Leyendo condiciones, documentos y factores de evaluación…</p>';
     try {
-      const value = await api('bid_brief', `/api/v1/records/${encodeURIComponent(recordId)}/bases/brief?document_id=${encodeURIComponent(documentId)}`, AbortSignal.any([signal, active.signal]));
+      const value = await api('bid_brief', `/api/v1/records/${encodeURIComponent(recordId)}/bases/brief?document_id=${encodeURIComponent(documentId)}${versionQuery(basesSession(recordId),true)}`, AbortSignal.any([signal, active.signal]));
       if (signal.aborted || active.signal.aborted || selected !== documentId) return;
       if (value.record_id !== recordId || value.document_id !== documentId) throw Error('El análisis no corresponde a la versión seleccionada. Vuelve a actualizar.');
       report = value; loaded = documentId;
