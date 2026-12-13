@@ -10,7 +10,7 @@ const report:ApiContract['procedure']={record_id:'record',status:'available',obs
 
 it('groups procedure records and keeps partial observations explicit and escaped',()=>{
   const html=renderProcedure(report);
-  expect(html).toContain('Actuaciones y convocatorias vinculadas');
+  expect(html).toContain('Actuaciones e historial del procedimiento');
   expect(html).toContain('Lectura parcial');
   expect(html).toContain('Datos de la observación anterior.');
   expect(html).toContain('&lt;script&gt;');
