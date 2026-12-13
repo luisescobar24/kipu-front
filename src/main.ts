@@ -5,6 +5,7 @@ import './bid-brief.css';
 import './record.css';
 import './market.css';
 import { mountBases } from './bases';
+import { mountProcedure } from './application/procedure-resources';
 import { renderShell } from './views/shell';
 import { renderOpportunityRow } from './views/opportunity-row';
 import { el } from './ui/dom';
@@ -73,9 +74,16 @@ function renderPage(page: Page) {
     ? (document.activeElement as HTMLElement).closest<HTMLAnchorElement>('a[data-record-action]') : null;
   const focusedRecord = focusedLink?.dataset.record;
   const focusedAction = focusedLink?.dataset.recordAction;
+  const openedRows=new Set(Array.from(rows.querySelectorAll<HTMLDetailsElement>('[data-row-options][open]')).map(menu=>menu.dataset.rowOptions));
+  const focusedMenu=(document.activeElement as HTMLElement)?.closest<HTMLDetailsElement>('[data-row-options]')?.dataset.rowOptions;
   currentPage = page;
   el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Filtros seleccionados'}`;
   rows.innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
+  rows.querySelectorAll<HTMLDetailsElement>('[data-row-options]').forEach(menu=>{
+    menu.open=openedRows.has(menu.dataset.rowOptions);
+    menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector<HTMLElement>('summary')?.focus();}});
+    if(focusedMenu===menu.dataset.rowOptions&&!focusedLink)menu.querySelector<HTMLElement>('summary')?.focus({preventScroll:true});
+  });
   el('#empty').hidden = page.total !== 0;
   const totalPages = Math.max(Math.ceil(page.total / page.page_size), 1);
   el('#page-info').textContent = page.total ? `${number((page.page - 1) * page.page_size + 1)}–${number(Math.min(page.page * page.page_size, page.total))} de ${number(page.total)}` : '0 resultados';
@@ -224,7 +232,7 @@ function navigateRecordSection(section: RecordSection) {
 async function loadRecordPage(ident: string, section: RecordSection, force = false) {
   const root = el('#record-view');
   if (!force && activeRecordId === ident && activeRecord) {
-    if (detailRequest?.signal.aborted) { detailRequest = new AbortController(); basesStarted = false; intelligenceStarted = false; }
+    if (detailRequest?.signal.aborted) { detailRequest = new AbortController(); basesStarted = false; intelligenceStarted = false; mountProcedure(root,ident,detailRequest.signal); }
     root.querySelector('[data-record-return]')!.outerHTML = recordReturnLink(lastBrowseRoute);
     window.scrollTo(0, 0); changeRecordSection(section, section !== 'general');
     return;
@@ -239,6 +247,7 @@ async function loadRecordPage(ident: string, section: RecordSection, force = fal
     if (active.signal.aborted) return;
     activeRecord = record;
     root.innerHTML = renderRecordPage(record, lastBrowseRoute);
+    mountProcedure(root,record.id,active.signal);
     root.querySelectorAll<HTMLAnchorElement>('[data-record-section]').forEach(link => {
       link.onclick = event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigateRecordSection(link.dataset.recordSection as RecordSection); };
     });

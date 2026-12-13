@@ -318,15 +318,15 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Desktop base; paragraphs are limited to 75ch."
+        "purpose": "Base text is 17px with 1.6 line height; paragraphs are limited to 75ch."
       },
       "body-compact": {
         "displayName": "Compact body",
-        "purpose": "Phone base body size."
+        "purpose": "Reading and input text stays at least 16px on phones; secondary captions use 14–15px."
       },
       "label": {
         "displayName": "Field label",
-        "purpose": "Filter labels; button and navigation weights are distinct."
+        "purpose": "Readable 16px field labels; secondary navigation labels use 15–16px."
       },
       "button": {
         "displayName": "Button label",
@@ -334,11 +334,11 @@
       },
       "metadata": {
         "displayName": "Metadata",
-        "purpose": "Dates, entity names, source and coverage details."
+        "purpose": "Secondary metadata uses 15px; dates and table content use 16px."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Compact annotations and badge-adjacent information."
+        "purpose": "Compact annotations and badges use a 14px floor."
       },
       "dashboard-number": {
         "displayName": "Dashboard figure",

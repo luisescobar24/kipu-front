@@ -145,6 +145,14 @@
           "default": null,
           "title": "Message"
         },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/ProcedureReference"
+          },
+          "maxItems": 9,
+          "title": "References",
+          "type": "array"
+        },
         "requires_review": {
           "title": "Requires Review",
           "type": "boolean"
@@ -1633,6 +1641,13 @@
           "title": "Items",
           "type": "array"
         },
+        "procedure_resources": {
+          "items": {
+            "$ref": "#/$defs/ProcedureResource"
+          },
+          "title": "Procedure Resources",
+          "type": "array"
+        },
         "sections": {
           "additionalProperties": {
             "$ref": "#/$defs/Section"
@@ -2999,6 +3014,219 @@
       "title": "Probabilities",
       "type": "object"
     },
+    "ProcedureCell": {
+      "properties": {
+        "label": {
+          "maxLength": 100,
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 1000,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "ProcedureCell",
+      "type": "object"
+    },
+    "ProcedureEntry": {
+      "properties": {
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/ProcedureCell"
+          },
+          "maxItems": 8,
+          "title": "Cells",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 240,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "cells"
+      ],
+      "title": "ProcedureEntry",
+      "type": "object"
+    },
+    "ProcedureOverview": {
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/ProcedureResource"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id",
+        "status"
+      ],
+      "title": "ProcedureOverview",
+      "type": "object"
+    },
+    "ProcedureReference": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "quote": {
+          "maxLength": 2000,
+          "title": "Quote",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "quote",
+        "url"
+      ],
+      "title": "ProcedureReference",
+      "type": "object"
+    },
+    "ProcedureResource": {
+      "properties": {
+        "checked_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checked At"
+        },
+        "complete": {
+          "default": false,
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ProcedureEntry"
+          },
+          "maxItems": 40,
+          "title": "Entries",
+          "type": "array"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "source_url": {
+          "default": "",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "empty",
+            "partial",
+            "not_visible",
+            "not_applicable",
+            "error",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "status"
+      ],
+      "title": "ProcedureResource",
+      "type": "object"
+    },
     "ProcurementRecord": {
       "properties": {
         "amount": {
@@ -4200,6 +4428,9 @@
     "page": {
       "$ref": "#/$defs/BasesPage"
     },
+    "procedure": {
+      "$ref": "#/$defs/ProcedureOverview"
+    },
     "question": {
       "$ref": "#/$defs/QuestionAccepted"
     },
@@ -4226,6 +4457,7 @@
     "commercial",
     "market",
     "intelligence",
+    "procedure",
     "bases",
     "bid_brief",
     "conversation",

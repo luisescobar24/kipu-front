@@ -102,6 +102,7 @@ for (const action of ['open', 'analysis', 'detail']) {
     });
     await page.goto('/');
     const link = page.locator(`[data-record="test-record"][data-record-action="${action}"]`);
+    if(action!=='open')await page.locator('[data-row-options="test-record"] > summary').click();
     await expect(link).toBeVisible();
     await expect(page.locator('#loading')).toBeHidden();
     await link.focus();
@@ -179,6 +180,7 @@ test('dirige el foco al título de resultados si la convocatoria desaparece al a
   });
   await page.goto('/');
   const link = page.locator('[data-record-action="analysis"]');
+  await page.locator('[data-row-options="test-record"] > summary').click();
   await expect(link).toBeVisible();
   await expect(page.locator('#loading')).toBeHidden();
   await link.focus();
@@ -289,6 +291,7 @@ test('muestra el estado de antecedentes en recientes y permite abrirlos directam
   await page.clock.fastForward(15001);
   await expect(page.locator('.antecedent-status')).toHaveText('1 empresa con antecedentes');
   const button=page.getByRole('link',{name:`Revisar antecedentes de ${record.nomenclature}`,exact:true});
+  await page.locator('[data-row-options="test-record"] > summary').click();
   const tapHeight=await button.evaluate(el=>el.getBoundingClientRect().height);
   await button.focus(); await button.press('Enter');
   await expect(page.locator('[data-record-panel=analisis] h2')).toBeInViewport();

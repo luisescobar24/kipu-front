@@ -1,36 +1,63 @@
 .record-page { padding-bottom: 2rem; }
-.record-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-bottom: 1rem; color: var(--accent-strong); font-size: .875rem; font-weight: 600; text-decoration: none; }
+.record-official-link { display:inline-flex; gap:.5rem; align-items:center; min-height:48px; font-size:1rem; }
+.record-tools { min-width:9rem; }
+.record-tools > summary { cursor:pointer; min-height:48px; padding:.625rem 0; font-size:1rem; color:var(--muted); }
+.record-tools .text-button { font-size:1rem; }
+.procedure-overview { border-top:1px solid var(--line); margin-top:2rem; padding-top:2rem; }
+.procedure-heading h2 { font-size:1.375rem; margin-bottom:.75rem; }
+.procedure-heading p, .procedure-status, .procedure-pending { font-size:1rem; line-height:1.7; color:var(--muted); }
+.procedure-pending { margin-top:1rem; }
+.procedure-group { margin-top:1rem; border-bottom:1px solid var(--line); padding-block:.5rem; }
+.procedure-group > summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:56px; font-size:1.0625rem; cursor:pointer; }
+.procedure-group > summary span { color:var(--muted); font-size:.9375rem; font-weight:400; }
+.procedure-resource { padding-block:1.5rem; }
+.procedure-resource + .procedure-resource { border-top:1px solid var(--line); }
+.procedure-resource h3 { margin-bottom:.5rem; font-size:1.125rem; }
+.procedure-entries { padding:0; list-style:none; margin-block:1rem; }
+.procedure-entries > li { border-bottom:1px solid var(--line); }
+.procedure-entries summary { font-size:1rem; font-weight:500; padding-block:.75rem; cursor:pointer; }
+.procedure-entries dl { margin:0 0 1rem; display:grid; gap:1rem; }
+.procedure-entries dt { color:var(--muted); font-size:.9375rem; }
+.procedure-entries dd { white-space:pre-line; overflow-wrap:anywhere; font-size:1rem; }
+.procedure-source { display:inline-flex; align-items:center; min-height:48px; font-size:1rem; }
+.row-options { position:relative; }
+.row-options > summary { min-height:48px; display:flex; align-items:center; color:var(--accent-strong); cursor:pointer; font-size:.9375rem; }
+.row-options-content { padding-block:.25rem; border-top:1px solid var(--line); }
+.row-options-content a { display:flex; align-items:center; gap:.5rem; min-height:48px; padding:.625rem; color:var(--ink); font-size:1rem; text-decoration:none; }
+.row-options-content a:hover { background:var(--selected); }
+@media(max-width:760px) { .procedure-group > summary { align-items:flex-start; flex-direction:column; gap:.25rem; padding-block:.75rem; } }
+.record-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-bottom: 1rem; color: var(--accent-strong); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .record-back .icon { transform: rotate(180deg); }
 .record-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); }
 .record-identity { min-width: 0; max-width: 50rem; }
 .record-identity h1 { margin: .75rem 0 .5rem; font-size: 1.65rem; line-height: 1.35; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.record-entity { color: var(--muted); font-size: .9375rem; line-height: 1.65; max-width: 68ch; }
+.record-entity { color: var(--muted); font-size: 1rem; line-height: 1.65; max-width: 68ch; }
 .record-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; flex-shrink: 0; max-width: 23rem; }
 .record-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 2rem; scroll-margin-top: 1.5rem; }
 .record-sidebar { position: sticky; top: 1.5rem; min-width: 0; }
 .record-navigation { display: grid; gap: .5rem; }
-.record-navigation a { display: flex; align-items: center; min-height: 48px; padding: .75rem 1rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: .9375rem; font-weight: 550; line-height: 1.5; }
+.record-navigation a { display: flex; align-items: center; min-height: 48px; padding: .75rem 1rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 1rem; font-weight: 550; line-height: 1.5; }
 .record-navigation a[aria-current="page"] { color: var(--accent-strong); background: var(--selected); font-weight: 650; }
-.record-source-hint { margin: 1.5rem 1rem 0; color: var(--muted); font-size: .8125rem; line-height: 1.7; }
+.record-source-hint { margin: 1.5rem 1rem 0; color: var(--muted); font-size: .9375rem; line-height: 1.7; }
 .record-mobile-navigation { display: none; }
 .record-content { min-width: 0; }
 .record-panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; min-width: 0; }
 .record-panel-heading { margin-bottom: 2rem; }
 .record-panel-heading h2 { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.015em; margin: 0; }
-.record-panel-heading p { max-width: 70ch; margin-top: .5rem; color: var(--muted); font-size: .9375rem; line-height: 1.65; }
+.record-panel-heading p { max-width: 70ch; margin-top: .5rem; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 .record-panel h3 { font-size: 1rem; line-height: 1.5; }
 .record-description { margin: .75rem 0 2rem; font-size: 1rem; line-height: 1.75; max-width: 72ch; overflow-wrap: anywhere; }
 .record-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; padding: 1.5rem 0; margin: 0 0 2rem; border-block: 1px solid var(--line); }
-.record-facts dt { font-size: .8125rem; color: var(--muted); margin-bottom: .5rem; }
-.record-facts dd { margin: 0; font-size: .9375rem; line-height: 1.6; font-weight: 600; font-variant-numeric: tabular-nums; }
-.record-facts dd span { margin-left: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 400; }
+.record-facts dt { font-size: .9375rem; color: var(--muted); margin-bottom: .5rem; }
+.record-facts dd { margin: 0; font-size: 1rem; line-height: 1.6; font-weight: 600; font-variant-numeric: tabular-nums; }
+.record-facts dd span { margin-left: .5rem; color: var(--muted); font-size: .9375rem; font-weight: 400; }
 .record-general-next { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-bottom: 2rem; }
 .record-general-next > div { flex: 1 1 17rem; }
-.record-general-next p { max-width: 60ch; margin-top: .5rem; font-size: .875rem; line-height: 1.65; color: var(--muted); }
+.record-general-next p { max-width: 60ch; margin-top: .5rem; font-size: 1rem; line-height: 1.65; color: var(--muted); }
 .record-classification, .record-source-help { border-top: 1px solid var(--line); padding-block: .75rem; }
-.record-panel summary { cursor: pointer; min-height: 44px; align-content: center; font-size: .875rem; font-weight: 600; line-height: 1.5; }
+.record-panel summary { cursor: pointer; min-height: 44px; align-content: center; font-size: 1rem; font-weight: 600; line-height: 1.5; }
 .record-classification .keywords { margin-top: .75rem; }
-.record-classification p, .record-source-help p { margin-top: .75rem; font-size: .875rem; line-height: 1.7; }
+.record-classification p, .record-source-help p { margin-top: .75rem; font-size: 1rem; line-height: 1.7; }
 .record-loading, .record-error { max-width: 52rem; padding: 2rem 0; }
 .record-loading h1, .record-error h1 { margin-bottom: 1rem; font-size: 1.625rem; }
 .record-error p { line-height: 1.7; margin-bottom: 1.5rem; }
@@ -68,7 +95,7 @@
   .record-layout { display: block; }
   .record-sidebar { top: 0; z-index: 5; margin-bottom: 1rem; padding-block: .75rem; background: var(--canvas); }
   .record-navigation, .record-source-hint { display: none; }
-  .record-mobile-navigation { display: grid; gap: .5rem; font-size: .8125rem; font-weight: 600; }
+  .record-mobile-navigation { display: grid; gap: .5rem; font-size: .9375rem; font-weight: 600; }
   .record-mobile-navigation select { min-height: 48px; width: 100%; background: var(--paper); color: var(--ink); border: 1px solid #bacccc; border-radius: 7px; padding: .75rem; font: inherit; font-size: 1rem; }
   .record-panel { padding: 1.5rem; }
   .record-panel-heading { margin-bottom: 1.5rem; }
@@ -81,6 +108,6 @@
   .record-actions .button { min-width: 0; padding-inline: .75rem; }
   .record-panel { padding: 1.25rem; }
   .record-facts { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .record-entity { font-size: .875rem; }
+  .record-entity { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .record-page * { transition-duration: 0ms !important; scroll-behavior: auto !important; } }

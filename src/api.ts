@@ -16,9 +16,9 @@ export function configurationError(): string | null {
   try {
     const url = new URL(API_BASE);
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error();
-    if (location.protocol === 'https:' && url.protocol !== 'https:') return 'La página publicada necesita una API con HTTPS.';
+    if (location.protocol === 'https:' && url.protocol !== 'https:') return 'La conexión con los datos debe usar HTTPS.';
     return null;
-  } catch { return 'La dirección configurada para la API no es válida.'; }
+  } catch { return 'La configuración de conexión no es válida.'; }
 }
 function retryAfter(value: string | null): number | null {
   if (!value) return null;
@@ -41,7 +41,7 @@ async function responseFor(path: string, signal?: AbortSignal, body?: unknown, a
   } catch (error) {
     if (signal?.aborted) throw error;
     if (timeout.aborted) throw new ApiError('La consulta tardó más de lo esperado. Vuelve a intentar.', 0, 'timeout');
-    throw new ApiError('No pudimos conectar con la API. Comprueba tu conexión y vuelve a intentar.', 0, 'network');
+    throw new ApiError('No pudimos conectar con los datos. Comprueba tu conexión y vuelve a intentar.', 0, 'network');
   }
   if (!response.ok) {
     const value: unknown = await response.json().catch(() => null);

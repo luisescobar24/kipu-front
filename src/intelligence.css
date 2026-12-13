@@ -21,14 +21,14 @@
 .supplier-proofs li { padding: 12px 0; border-top: 1px solid var(--line); }
 .supplier-proofs a { font-weight: 600; }
 .supplier-ranking strong, .supplier-ranking .quiet, .intelligence-table td strong, .intelligence-table td span { display: block; }
-.supplier-ranking p { margin: 6px 0; font-size: .875rem; }
+.supplier-ranking p { margin: 6px 0; font-size: 1rem; }
 .supplier-position { background: #eee7d8; color: #5d481b; border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; flex-shrink: 0; }
 .intelligence-view .table-scroll { overflow-x: auto; max-width: 100%; }
 .intelligence-table { min-width: 490px; display: table; width: 100%; }
 .intelligence-table thead { position: static; width: auto; height: auto; clip: auto; display: table-header-group; }
 .intelligence-table tbody { display: table-row-group; }
 .intelligence-table tr { display: table-row; padding: 0; }
-.intelligence-table td, .intelligence-table th { display: table-cell; padding: 12px; font-size: .875rem; }
+.intelligence-table td, .intelligence-table th { display: table-cell; padding: 12px; font-size: 1rem; }
 .award-list li, .comparable-list li, .evidence-list li { margin: 12px 0; overflow-wrap: anywhere; }
 .price-reference { border-top: 1px solid var(--line); padding: 16px 0 0; margin: 16px 0; }
 .sample-note { color: #76581f; font-size: .85rem; }

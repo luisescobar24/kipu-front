@@ -19,7 +19,7 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
       <div class="record-identity"><span class="badge ${record.medical_mask ? 'match' : record.review_mask ? 'review' : 'neutral'}">${classification}</span>
         <h1 tabindex="-1">${e(record.nomenclature)}</h1><p class="record-entity">${e(record.entity)}</p>
       </div>
-      <div class="record-actions"><a class="button primary" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><button class="button outline" data-record-copy>Copiar enlace</button></div>
+      <div class="record-actions"><a class="record-official-link" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><details class="record-tools"><summary>Compartir</summary><button class="text-button" data-record-copy>Copiar enlace</button></details></div>
     </header>
     <div class="record-layout">
       <aside class="record-sidebar"><nav class="record-navigation" aria-label="Secciones de la convocatoria">
@@ -34,9 +34,10 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
           <div class="record-general-next"><div><h3>Revisa las condiciones de participación</h3><p>Consulta el resumen y ubica cada referencia en las bases del procedimiento.</p></div><a class="button outline" href="${recordHref(record.id, 'resumen')}" data-record-section="resumen">Ver resumen ejecutivo ${icon('arrow')}</a></div>
           <details class="record-classification"><summary>Palabras y categorías identificadas</summary><div class="keywords">${record.evidence.length ? record.evidence.map(item => `<span>${e(item)}</span>`).join('') : '<p class="quiet">Sin coincidencias en el diccionario.</p>'}</div><p class="quiet">Las coincidencias del diccionario ayudan a encontrar publicaciones; no confirman su adecuación a tu empresa.</p></details>
           <details class="record-source-help"><summary>Cómo ubicar esta convocatoria en SEACE</summary><p>Si el enlace abre el buscador, utiliza la nomenclatura <strong>${e(record.nomenclature)}</strong>.</p><button type="button" class="text-button" data-record-name>Copiar nomenclatura</button></details>
+          <section class="procedure-overview" data-procedure-scope="all"></section>
         </section>
-        <section class="record-panel" data-record-panel="resumen" aria-label="Resumen ejecutivo" hidden><div data-bases-summary-pane></div></section>
-        <section class="record-panel" data-record-panel="documentos" aria-label="Bases y documentos" hidden><div data-bases-reader-pane></div></section>
+        <section class="record-panel" data-record-panel="resumen" aria-label="Resumen ejecutivo" hidden><div data-bases-summary-pane></div><section class="procedure-overview" data-procedure-scope="review"></section></section>
+        <section class="record-panel" data-record-panel="documentos" aria-label="Bases y documentos" hidden><div data-bases-reader-pane></div><section class="procedure-overview" data-procedure-scope="documents"></section></section>
         <section class="record-panel" data-record-panel="asistente" aria-label="Consultar las bases" hidden><div data-bases-chat-pane></div></section>
         <section class="record-panel" data-record-panel="analisis" aria-label="Análisis comercial de esta convocatoria" hidden><div class="record-panel-heading"><h2 tabindex="-1">Análisis comercial</h2><p>Antecedentes, proveedores y precios observados para investigar esta oportunidad.</p></div><div data-record-intelligence class="intelligence-view"><p class="quiet" role="status">Consultando el expediente almacenado…</p></div></section>
       </div>

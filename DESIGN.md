@@ -48,40 +48,46 @@ typography:
     fontWeight: 650
     lineHeight: 1.4
   body:
+    # Native disclosure section titles use the documented section-title step.
+    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  body-compact:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
-  body-compact:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.9375rem"
-    fontWeight: 400
-    lineHeight: 1.55
   label:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.875rem"
+    fontSize: "1rem"
     fontWeight: 550
     lineHeight: 1.55
   input:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.875rem"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
   button:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.875rem"
+    fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.35
   metadata:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.8125rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.55
   caption:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "0.75rem"
+    fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.55
+  section-title:
+    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
+    fontSize: "1.125rem"
+    fontWeight: 650
+    lineHeight: 1.4
   dashboard-number:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
     fontSize: "1.85rem"
