@@ -5,6 +5,7 @@ import './bid-brief.css';
 import './record.css';
 import './market.css';
 import './offer.css';
+import './ui/workspace.css';
 import { mountSourceVersions } from './application/source-versions';
 import { mountOfferReviewer } from './application/offer-reviewer';
 import { mountBases } from './bases';

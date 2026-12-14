@@ -2,62 +2,80 @@
 name: Kipu
 description: Spanish-language workspace for researching public medical procurement in Peru.
 colors:
-  canvas: "#f4f7f7"
+  forest-950: "#123c34"
+  forest-800: "#155b4d"
+  forest-700: "#26715d"
+  mineral-50: "#f5f7f6"
+  mineral-100: "#e7eee8"
+  mineral-200: "#dfe6e1"
+  mineral-600: "#566b62"
+  mineral-950: "#18342f"
+  canvas: "#f5f7f6"
   paper: "#ffffff"
-  ink: "#163137"
-  muted: "#52666b"
-  line: "#dce5e5"
-  accent: "#176b63"
-  accent-strong: "#10574f"
-  selected: "#e6f2ef"
+  ink: "#18342f"
+  muted: "#566b62"
+  line: "#dfe6e1"
+  accent: "#26715d"
+  accent-strong: "#155b4d"
+  selected: "#e7eee8"
+  rail: "#123c34"
+  rail-text: "#e4eee8"
+  rail-muted: "#b6ccbf"
+  rail-selected: "#2b5348"
+  control-line: "#b4c5bb"
+  focus: "#26715d"
+  field: "#ffffff"
+  primary-hover: "#10493e"
   warning: "#82581a"
   warning-bg: "#fff4df"
   danger: "#9f352b"
-  focus: "#277d76"
-  field-line: "#bacccc"
-  control-line: "#b9cccc"
-  primary-hover: "#0c4942"
-  outline-hover: "#eef5f3"
-  control-hover: "#eaf2f0"
-  link-hover: "#073f37"
-  match-ink: "#185b48"
-  neutral-bg: "#edf1f2"
-  neutral-ink: "#4c6167"
+  focus-fallback: "#277d76"
+  selection-bg: "#c8e7dd"
+  selection-ink: "#123c34"
+  field-line-legacy: "#bacccc"
+  outline-line-legacy: "#b9cccc"
 typography:
   headline:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
     fontSize: "2rem"
-    fontWeight: 650
-    lineHeight: 1.22
+    fontWeight: 700
+    lineHeight: 1.25
     letterSpacing: "-0.025em"
   headline-compact:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1.65rem"
-    fontWeight: 650
-    lineHeight: 1.22
-    letterSpacing: "-0.025em"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.25
   title:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1.25rem"
+    fontSize: "1.375rem"
     fontWeight: 650
     lineHeight: 1.35
-    letterSpacing: "-0.015em"
   item-title:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1rem"
+    fontSize: "1.125rem"
     fontWeight: 650
     lineHeight: 1.4
+  record-headline-compact:
+    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
+    fontSize: "1.5rem"
+    fontWeight: 650
+    lineHeight: 1.3
+  record-panel-title:
+    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
+    fontSize: "1.5rem"
+    fontWeight: 650
+    lineHeight: 1.35
   body:
-    # Native disclosure section titles use the documented section-title step.
+    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  reading:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
     fontSize: "1.0625rem"
     fontWeight: 400
-    lineHeight: 1.6
-  body-compact:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.85
   label:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
     fontSize: "1rem"
@@ -83,14 +101,9 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.55
-  section-title:
-    fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1.125rem"
-    fontWeight: 650
-    lineHeight: 1.4
   dashboard-number:
     fontFamily: '"Segoe UI Variable", "Segoe UI", system-ui, sans-serif'
-    fontSize: "1.85rem"
+    fontSize: "1.75rem"
     fontWeight: 650
     lineHeight: 1.55
 rounded:
@@ -105,15 +118,15 @@ spacing:
   "16": "16px"
   "20": "20px"
   "24": "24px"
-  "28": "28px"
   "32": "32px"
+  "48": "48px"
 components:
   button-primary:
     backgroundColor: "{colors.accent-strong}"
     textColor: "{colors.paper}"
     typography: "{typography.button}"
     rounded: "{rounded.control}"
-    padding: "10px 16px"
+    padding: "10px 20px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   button-outline:
@@ -121,52 +134,45 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.button}"
     rounded: "{rounded.control}"
-    padding: "10px 16px"
+    padding: "10px 20px"
   button-outline-hover:
-    backgroundColor: "{colors.outline-hover}"
+    backgroundColor: "{colors.selected}"
   button-subtle:
     backgroundColor: "transparent"
     textColor: "{colors.muted}"
     typography: "{typography.button}"
     rounded: "{rounded.control}"
-    padding: "10px 16px"
+    padding: "10px 20px"
   field:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
     typography: "{typography.input}"
     rounded: "{rounded.field}"
     padding: "9px 11px"
   navigation:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
+    backgroundColor: "{colors.rail}"
+    textColor: "{colors.rail-muted}"
+    typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: "11px 14px"
+    padding: "14px 12px"
   navigation-current:
-    backgroundColor: "{colors.selected}"
-    textColor: "{colors.accent-strong}"
+    backgroundColor: "{colors.rail-selected}"
+    textColor: "{colors.rail-text}"
   badge-match:
     backgroundColor: "{colors.selected}"
-    textColor: "{colors.match-ink}"
-    rounded: "{rounded.badge}"
-    padding: "4px 8px"
-  badge-review:
-    backgroundColor: "{colors.warning-bg}"
-    textColor: "{colors.warning}"
-    rounded: "{rounded.badge}"
-    padding: "4px 8px"
-  badge-neutral:
-    backgroundColor: "{colors.neutral-bg}"
-    textColor: "{colors.neutral-ink}"
+    textColor: "{colors.accent-strong}"
+    typography: "{typography.caption}"
     rounded: "{rounded.badge}"
     padding: "4px 8px"
   data-panel:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.radius}"
-    padding: "{spacing.24}"
+    padding: "24px"
   record-link:
     backgroundColor: "transparent"
     textColor: "{colors.accent-strong}"
+    typography: "{typography.label}"
     padding: "8px 0"
 ---
 
@@ -174,149 +180,109 @@ components:
 
 ## Overview
 
-**Creative North Star: "Kipu · Operate"**
+**Creative North Star: Kipu · Operate · Mineral**
 
-Kipu is a working interface for reading procurement records in Spanish. Its established petroleum green identity, cool light canvas and white panels support repeated searching, comparison and source checking. Compact headings and visible labels keep the content ahead of decoration.
+Rediseño autorizado el 14 de diciembre de 2026. Kipu es un espacio de trabajo para investigar contratación médica peruana: buscar, contrastar fuentes y preparar una oferta. El tema propio «Mineral de Kipu» concentra la identidad en un rail verde profundo y mantiene la lectura sobre superficies claras. Reemplaza la composición anterior de cabecera y filtros laterales por búsqueda horizontal y un área de trabajo amplia.
 
-The implemented system uses one system sans family, tabular figures and restrained outlines. Desktop and mobile keep the same named destinations and controls; grids change to preserve useful reading width. This record describes the shipped implementation in `src/ui/theme.css`, with local detail conventions from `src/intelligence.css`, rather than proposing a new identity. `PRODUCT.md` supplies the Kipu name, Spanish interface and continuity of green; `docs/SUPERFICIES.md` records the confirmed Operate direction.
+Esta documentación describe la implementación en curso de `src/ui/theme.css`, `src/ui/workspace.css`, `src/record.css` y `src/views/shell.ts`. `workspace.css` se importa después de los estilos de cada función. Los resultados de validación y publicación se registran en [REDISENO_FRONTEND_20261214.md](docs/REDISENO_FRONTEND_20261214.md); no se deducen de esta especificación.
 
 **Key Characteristics:**
 
-- Petroleum green identifies actions, selected destinations and record links.
-- White working surfaces sit on a cool neutral canvas with thin boundaries.
-- A compact system sans hierarchy supports long record names and tabular data.
-- Responsive layouts retain visible navigation labels and explicit state text.
+- Rail global verde y destinos estables; el expediente usa su propia navegación horizontal.
+- Búsqueda principal visible, filtros adicionales y estadísticas desplegables.
+- Texto principal y controles de 16px; lectura documental de 17px con interlineado amplio.
+- Paneles planos, límites finos y acciones secundarias agrupadas.
+- Fuentes, fechas, versiones y estados de lectura junto al contenido que explican.
 
 ## Colors
 
-One petroleum green accent family is supported by cool neutrals and semantic amber/red states. The frontmatter owns the exact values; CSS custom properties of the same name remain the implementation source for the eleven root colors. Sidecar tonal ramps are synthesized swatch previews, not additional implementation tokens.
+La paleta base usa verde bosque y neutrales minerales. Los estados ámbar y rojo conservan sus funciones. Un estado siempre incluye texto: el color no acredita cobertura ni cumplimiento.
 
-### Primary
+### Token Architecture
 
-- **Petroleum green** (`accent`): status dots, selected-tab underline, progress and the most recent chart bar.
-- **Deep petroleum** (`accent-strong`): primary buttons, active navigation text, links and the brand mark.
-- **Pale green selection** (`selected`): current navigation, medical-match badges and keyword tags.
-- **Primary hover**, **outline hover**, **control hover** and **link hover** retain their observed component roles. They are interaction states, not additional brand accents.
-- **Focus green** (`focus`): the shared keyboard focus outline.
+| Capa | Implementación observada | Propósito |
+| --- | --- | --- |
+| Primitivos | `--forest-950/800/700`, `--mineral-50/100/200/600/950` | Valores base de verde y neutrales |
+| Semánticos | `--canvas`, `--paper`, `--ink`, `--muted`, `--line`, `--accent-strong`, `--selected`, `--rail`, `--focus`, `--warning`, `--danger` | Fondo, lectura, acción, selección, navegación y estados |
+| Componentes | `.button.primary`, `.route-link`, `.filter-panel`, `.record-panel` consumen los alias; `--control-height` y `--rail-width` fijan dimensiones compartidas | Contratos de uso y estados por componente |
 
-### Neutral
+La tercera capa se expresa actualmente mediante clases y tokens de dimensión; no hay una variable CSS independiente para cada propiedad de cada componente. El frontmatter describe esos contratos sin inventar variables de ejecución. Las rampas auxiliares del sidecar, cuando existen, son vistas previas y no amplían los colores implementados.
 
-- **Cool canvas** (`canvas`) fills the page; **white paper** (`paper`) fills the header, fields and panels.
-- **Deep ink** (`ink`) carries headings and primary content; **muted slate** (`muted`) carries labels, explanatory text and dates.
-- **Soft divider** (`line`) separates panels, rows and metric bands. **Field line** and **control line** retain the two slightly different implemented input/button strokes.
-- **Neutral badge background** and **neutral badge ink** distinguish unclassified or unrecorded states from medical matches.
-
-Semantic states use **amber text and wash** (`warning`, `warning-bg`) for review or activity warnings and **red** (`danger`) for field errors. Match badges use their dedicated **match ink**. These are functional state colors, not secondary brand palettes.
-
-### Named Rules
-
-**The Selection Rule.** Use the pale green fill with deep petroleum text to identify the current navigation destination; retain the visible destination label and `aria-current="page"`.
-
-**The State Text Rule.** Keep a written state beside a colored badge or status dot; color alone does not explain a record's coverage or operational condition.
+`canvas` es mineral claro, `paper` blanco y `ink` verde oscuro. `accent-strong` identifica la acción principal y los enlaces. El rail usa `rail`, `rail-text`, `rail-muted` y `rail-selected`; el resto de las superficies usa `selected` con texto oscuro. `focus` delimita los controles al navegar con teclado. `control-line` se aplica a campos; algunos contornos y hover heredados siguen definidos localmente en `theme.css` y no son nuevos colores de marca.
 
 ## Typography
 
-**Interface Font:** Segoe UI Variable, then Segoe UI, system-ui and sans-serif. No separate display or mono face is implemented.
+Una familia: `Segoe UI Variable`, `Segoe UI`, `system-ui`, `sans-serif`. Se utiliza la familia instalada; el rediseño no añade una descarga de fuente. Texto principal y controles: 16px. Lectura del documento: 17px y `1.85`; respuestas del chat: 17px y `1.8`. Los metadatos usan 15px y algunas etiquetas compactas 14px. No se promete un mínimo de 16px para todos los textos secundarios.
 
-**Character:** A compact, familiar sans hierarchy gives procurement text and numbers room to wrap. Fixed rem sizes and modest weight changes establish hierarchy; there is no global geometric type ratio.
+El h1 global usa 32px y baja a 28px en teléfono. La identidad del expediente usa 32px en escritorio y 24px en teléfono, con peso 650; sus paneles usan títulos de 24px/22px. El h2 global es 22px y el h3 global 18px. El cuerpo general hereda interlineado `1.6`. Párrafos normales se limitan a 75ch; el lector admite 76ch. Los avisos de cobertura pueden usar un ancho distinto para conservar su contexto.
 
-### Hierarchy
-
-- **Headline** (`headline`): the page h1; changes to `headline-compact` at the phone breakpoint.
-- **Title** (`title`): main panel h2. Local content headings also use an observed `1.4rem`, and phone panel titles may use `1.125rem`.
-- **Item title** (`item-title`): card h3, with price-item headings locally set to `0.9375rem`.
-- **Body** (`body`): the desktop base. Phones use `body-compact`; paragraphs have an implemented maximum of `75ch`.
-- **Label** (`label`): filter labels. Buttons use the distinct `button` role; navigation uses the same size with weight 600 and inherited line height.
-- **Metadata** and **caption**: dates, source notes, secondary entity text and compact annotations. Smaller text supports the primary record rather than replacing it.
-- **Dashboard number** (`dashboard-number`): the commercial summary strip; decreases to `1.5rem` on phones. Search summary figures and queue counts also use `1.5rem` on desktop, with search figures at `1.3rem` on phones.
-
-### Named Rules
-
-**The Comparable Numbers Rule.** Use `font-variant-numeric: tabular-nums` for metrics, amounts and service facts so changing values retain stable alignment.
+Las cifras comparables usan `font-variant-numeric: tabular-nums`. Nombres de archivos, entidades y nomenclaturas deben envolver dentro de su contenedor. Las notas de cobertura no se convierten en títulos decorativos.
 
 ## Layout
 
-The shared shell is centered with width `min(1440px, calc(100% - 64px))`. The white header has an 84px minimum-height row. The workspace starts 32px below it. Repeated internal spacing centers on the frontmatter's 8–32px steps, with component-specific insets retained where the code requires them.
+### Global workspace
 
-The opportunities workspace uses a 252px filter column and a flexible result column separated by 28px. At 901px and above, the sidebar date fields stack in one column; their inner wrappers allow shrinking and the controls are capped at the available width. Dashboard panels use 24px gaps and padding. Commercial content starts with a two-to-one main/aside grid; services and historical-price sections use two columns. Three-column metric strips use divider lines rather than raised cards. Long descriptions wrap; result tables have deliberate column widths.
+- Desde **1000px**: rail fijo de **224px** a la izquierda, marca, tres destinos globales y utilidades. Entre 1000 y 1199px su ancho es **208px**. El contenido descuenta ese espacio.
+- El shell usa `min(1480px, calc(100% - 64px))`; a partir de los anchos compactos reduce sus márgenes. El contenido inicial tiene 48px de separación superior en escritorio, 32px en tableta y 24px en teléfono.
+- Entre **601 y 999px**: marca y utilidades arriba; los tres destinos globales se muestran en una segunda fila.
+- Hasta **600px**: navegación global fija inferior con tres destinos, icono y texto. Se reserva espacio inferior con `safe-area-inset-bottom` para no tapar contenido.
+- Ancho mínimo del documento: **320px**. Las tablas operativas conservan scroll horizontal cuando mantener relaciones entre columnas es necesario.
 
-- **At 1180px and below:** shell gutters become 20px; the filter column becomes 230px with a 20px gap. Header labels compress selectively, result actions wrap, and commercial process signals can move below the record text.
-- **At 900px and below:** shell gutters become 16px. Navigation becomes a separate three-column header row. Opportunities and commercial grids become one column; advanced filters collapse behind a labeled control. Commercial family coverage appears before the record list, initially in three columns. Service panels stack.
-- **At 600px and below:** navigation icons sit above their visible labels. Page headings and dashboard refresh controls stack. Search-result rows become two-column record blocks with record and description spanning both columns; historical operational tables retain horizontal scrolling. Families, prices, suppliers and service facts become one column; queue counts remain two columns. Dashboard panel padding becomes 20px vertically and 16px horizontally.
+### Opportunities
 
-The body has a 320px minimum width. The operations table has a 670px minimum width inside its scroll container; the detail intelligence table uses 490px. These table exceptions preserve column relationships instead of compressing cells beyond their content.
+El título integra `page-status` con fuente SEACE y estado del recolector en escritorio, sin una barra de sección redundante. Ese bloque auxiliar se oculta en teléfono. La consulta principal y Buscar oportunidades comparten una fila; en teléfono se apilan. Más filtros abre procedencia, entidad, año, objeto, categoría y fechas. El bloque de resultados ocupa el ancho útil. Distribución de esta búsqueda conserva la nota `dataset-note`, estadísticas y gráficos dentro de un `details` inicialmente cerrado. Se mantiene una lista por proceso y el alcance de coincidencia médica.
 
-Supplier product evidence stays inside native disclosures under each company. Summaries have a 44px minimum target; evidence rows wrap within the dialog and retain the existing text/link hierarchy, with `.875rem` supporting text. Item disclosures can show the catalog code, unknown equipment compatibility and scoped technical excerpts. These are local detail conventions; they introduce no new global tokens or animated state.
+### Procurement dossier
 
-## Elevation & Depth
+El expediente mantiene seis destinos en una navegación horizontal con ajuste de línea. Hasta **760px**, se sustituye por un `select` nativo con etiqueta visible. La versión es un control de contexto compartido, fuera del panel de lectura. El caption reúne la etiqueta y Actualizar estado; la nota inicial conserva el estado corto y la fecha de última comprobación se consulta en el historial desplegable. El panel usa 40px de padding amplio, 32px a 1050px, 24px a 760px y 20px a 480px. Los hechos generales pasan de dos columnas a una hasta 480px.
 
-The working surface is flat: panels, metric bands and tables are separated by background changes and thin divider lines, without resting card shadows. Elevation is reserved for overlays already implemented by the app.
-
-### Shadow Vocabulary
-
-- **Dialog** (`0 18px 90px #102f3440`): native modal sheet, with backdrop `#18333891`.
-- **Toast** (`0 8px 28px #173d3726`): fixed feedback near the bottom center.
-
-### Named Rules
-
-**The Overlay Depth Rule.** Preserve flat data panels; use the implemented shadows for dialogs and toasts that sit above the workspace.
-
-## Shapes
-
-Working panels use the shared `radius`; controls use `control`, fields use `field`, and compact state badges use `badge`. The dialog uses its larger `dialog` radius. Boundaries are normally 1px. The brand mark keeps its existing asymmetric lower-left corner; that logo silhouette is not a general card shape. Status dots, the email icon and detail supplier-rank markers use circles for their specific roles.
+Las citas abren el PDF/Word correspondiente o la lectura de actividad en Información general. Documentos solo contiene archivos publicados, incluidas incorporaciones posteriores pendientes de lectura. Navegar conserva documentos, página, borrador y conversación según las reglas existentes de sesión y versión.
 
 ## Components
 
-### Buttons
+| Componente | Uso y dimensiones | Estados |
+| --- | --- | --- |
+| Acción principal | Fondo `accent-strong`, texto blanco, 16px, mínimo 48px; la búsqueda usa 52px en escritorio | Hover `primary-hover` con puntero fino; foco visible; deshabilitado nativo |
+| Acción secundaria | Superficie blanca, texto `ink`, contorno, mismo tamaño de control | Hover `selected`; la acción conserva su etiqueta |
+| Campo | Etiqueta visible, tipografía 16px, borde legible, ancho reducible | Foco 3px; error próximo; texto y valor conservados ante fallo |
+| Navegación global | Rail en escritorio, fila en tableta, barra inferior en teléfono | `aria-current=page` y etiqueta; no depender solo del color |
+| Navegación de expediente | Seis enlaces horizontales o selector nativo a 760px | Destino actual visible, cambio con teclado |
+| Archivo | Nombre, formato, fecha disponible y estado de lectura | Pendiente/ilegible visible; lectura solo cuando existe; versión conservada |
+| Desplegable | `details/summary` nativos para filtros de contexto, actividad y evidencias | Interacción explícita; foco y nombre del control |
+| Panel de trabajo | Superficie `paper`, borde `line`, radio 14px; sin sombra de tarjeta | Vacío, carga, error y contenido real distinguibles por texto |
 
-Compact, labeled actions align their icon and text on one baseline.
+Las insignias de coincidencia y cobertura son etiquetas, no filtros interactivos. Los controles principales no se reemplazan por iconos sin nombre. Las utilidades de Mis búsquedas y Cómo funciona conservan su nombre accesible cuando el texto se oculta en anchos compactos.
 
-- **Shape and size:** control radius, minimum height 44px, 9px icon gap and the frontmatter's button padding. Small variants use `0.8125rem` text and 13px horizontal padding.
-- **Primary:** deep petroleum with white text. **Outline:** white with the control-line stroke and ink text. **Subtle:** transparent with muted text; it has no separate implemented hover fill.
-- **Hover:** color changes run for 160ms and apply inside `(hover: hover) and (pointer: fine)`.
-- **Press:** buttons and icon buttons scale to `.98` when active and not focus-visible; the button transform transition lasts 120ms with `cubic-bezier(.23, 1, .32, 1)`.
-- **Focus and disabled:** shared 3px focus outline with 3px offset; disabled buttons use `.55` opacity and a waiting cursor. Icon actions have a 44px minimum target and an accessible name.
+## Spacing and shape
 
-### Chips
+Escala compartida: 8, 12, 16, 24, 32 y 48px (`--space-1` a `--space-6`). Hay insets locales de 20 y 40px donde los paneles lo requieren. Radios: 5px en insignias, 7px en campos, 8px en controles, 14px en paneles y 16px en diálogo. El rail hace reconocible la aplicación; no necesita sombras, degradados ni escenas decorativas.
 
-State badges are labels, not filters or buttons. They use compact corners, `0.75rem` text, weight 550, line height 1.45 and the frontmatter's badge padding. Match, review and neutral color assignments are distinct. Keyword tags reuse the match colors with 6px by 10px padding and `0.8125rem` text. Static badges have no hover, focus or press state.
+Los datos se agrupan mediante alineación, espacio y límites. Dialog y toast conservan la profundidad existente (`0 18px 90px #102f3440` y `0 8px 28px #173d3726`); no se trasladan esas sombras a los paneles ordinarios.
 
-### Cards / Containers
+## Feedback and motion
 
-White panels have a shared rounded outline and no resting shadow. Filters and chart/entity cards use 20px desktop padding; dashboard data panels use 24px. Title rows align headings with a small link or state label. Lists within panels use divider lines rather than a new nested card for every item. Phone padding follows Layout.
+Cargar, vacío, error, pendiente, lectura parcial y desconexión se comunican por texto. Un fallo conserva la evidencia disponible y ofrece la recuperación correspondiente. Desconocido no se muestra como cero. El chat conserva su aviso de envío de preguntas y fragmentos públicos a Claude; los archivos privados de oferta siguen en el navegador.
 
-### Inputs / Fields
-
-Filter fields use white backgrounds, ink text, the field-line stroke, field radius and a 44px minimum height. Search fields reserve 35px on the left for a 17px inline SVG icon. Placeholder text uses the existing muted `#64777b`. Keep a visible label, petroleum caret and shared keyboard focus outline. Validation text uses the danger color and a live alert in the filter form. The separate detail cost simulator currently uses 42px number inputs; this local convention is not the default filter field.
-
-### Navigation
-
-The header exposes Oportunidades, Análisis comercial and Estado del sistema with inline stroke SVGs. Default links are muted; current links use the Selection Rule; fine-pointer hover uses control-hover. The desktop row is centered, while tablet and phone layouts retain all three named destinations in a dedicated row. Dataset tabs are separate buttons with `aria-pressed`, a 3px selected underline and a 48px minimum height. The implemented routes are hash based; navigation must keep the current filters.
-
-### Record links and evidence lists
-
-Record-opening buttons appear as deep petroleum underlined text, weight 650, left aligned with an 8px vertical inset and a 44px minimum target. Long identifiers may wrap anywhere. Record lists keep entity text, observed dates and coverage signals next to the record; these signals can wrap below it at compact widths. Price references keep the offer/adjudication/contract label and currency/unit context beside their figures.
-
-### Feedback and motion
-
-Loading, empty, error and pending states use explicit text. Operational source failures show a readable explanation and recovery behavior rather than an internal error code alone. Missing reference prices remain explicitly unknown. The current spinner rotates linearly in 750ms; skeleton blocks are static. The native dialog constrains its height to the viewport and scrolls; toast messages appear near the bottom center. There is no implemented list entrance sequence. Reduced-motion preference disables animations and reduces transitions to `.01ms`.
+Las transiciones de color duran 160ms. La presión de botones habilitados usa escala `.97` con transición de 120ms; los iconos conservan la regla local `.98`. No se añade una secuencia de entrada repetida a las filas. `prefers-reduced-motion` elimina animaciones, reduce transiciones y desactiva la escala de botones y el desplazamiento suave. El expediente reduce sus propias transiciones a 0ms. En teléfono el toast se coloca sobre la navegación inferior, con la reserva de área segura correspondiente. La revisión visual pendiente debe comprobar que el foco no quede tapado por la barra inferior.
 
 ## Do's and Don'ts
 
-### Do:
+### Do
 
-- **Do** preserve the Kipu name, Spanish interface and petroleum green identity.
-- **Do** use the existing shell, shared panel radius, thin boundaries and spacing steps for new workspace surfaces.
-- **Do** keep visible labels, written coverage states, keyboard focus and source context beside records and numbers.
-- **Do** use tabular figures for comparable amounts, counts and service facts.
-- **Do** follow the observed breakpoint behavior and retain useful table scrolling where the implementation preserves column relationships.
-- **Do** keep control motion brief and honor reduced-motion preference.
+- Mantener nombre Kipu, idioma español, fuentes públicas y alcance médico.
+- Mostrar primero la tarea: buscar, leer una condición o verificar una fuente.
+- Separar navegación global, navegación del expediente y controles de versión.
+- Conservar fechas, cobertura, valores desconocidos y referencias junto a los hallazgos.
+- Probar nombres largos, errores, vacíos, teclado, zoom y los anchos de cambio.
 
-### Don't:
+### Don't
 
-- **Don't** infer an interactive chip from the static status-badge styling.
-- **Don't** apply the overlay shadows to ordinary data panels.
-- **Don't** substitute green or amber alone for a written state.
-- **Don't** promote local legacy detail styles or decorative uppercase captions into reusable global type roles.
+- No presentar capturas de texto del portal como archivos del expediente.
+- No convertir un lector pendiente en ausencia confirmada de documentos.
+- No añadir cuentas empresariales, garantías de adjudicación, porcentajes o funciones inexistentes.
+- No usar el color como único estado ni llevar las utilidades por delante de la tarea principal.
+- No considerar el rediseño publicado solo porque el CSS compile.
 
-Not canonized: `src/intelligence.css` still carries local warm ivory/ochre surfaces, hard-coded gray/olive text, `.85rem`/`.9rem` detail text and 42px simulator fields. Visible uppercase mini-captions also remain in the optional search breakdown. These are extraction exceptions, not new global palette/type rules; this documentation pass does not repair application code. Font rendering may vary with the installed system family, and screenshot evidence cannot establish every dialog or interaction state; exact state values above come from the source.
+## Scope and evidence
+
+La paleta y la estructura anteriores quedan sustituidas por esta dirección para el shell y el expediente. Persisten componentes de funciones existentes y excepciones locales; se deben evaluar en el render, no asumir una migración total por la presencia de tokens. Las cinco guías solicitadas, el mapa de rutas, el objetivo y el cierre de verificación se documentan en [el registro del rediseño](docs/REDISENO_FRONTEND_20261214.md). El detector se ejecutó una vez y produjo avisos de colores y tamaños desalineados con la documentación, incluidos fallbacks y estilos heredados. Se distinguen esos valores de los roles actuales: aparecen tamaños locales como 1.25rem, 1.5rem, 1.625rem y 1.6rem, el foco de respaldo #277d76, la selección #c8e7dd y contornos heredados. No se registra un detector sin hallazgos ni se vuelve a ejecutar como sustituto de la revisión visual. La documentación no certifica por sí sola cumplimiento integral de accesibilidad ni éxito de publicación.

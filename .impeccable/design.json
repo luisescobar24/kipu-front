@@ -1,352 +1,142 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T03:03:00.979885+00:00",
-  "title": "Design System: Kipu",
+  "generatedAt": "2026-12-14T12:06:42.927172+00:00",
+  "title": "Design System: Kipu · Mineral",
   "extensions": {
     "colorMeta": {
       "canvas": {
         "role": "neutral",
-        "displayName": "Cool canvas",
-        "tonalRamp": [
-          "oklch(15.00% 0.0011 197.10)",
-          "oklch(26.43% 0.0021 197.10)",
-          "oklch(37.86% 0.0029 197.10)",
-          "oklch(49.29% 0.0032 197.10)",
-          "oklch(60.71% 0.0030 197.10)",
-          "oklch(72.14% 0.0022 197.10)",
-          "oklch(83.57% 0.0012 197.10)",
-          "oklch(95.00% 0.0003 197.10)"
-        ]
+        "displayName": "Fondo mineral"
       },
       "paper": {
         "role": "neutral",
-        "displayName": "White paper",
-        "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
-        ]
+        "displayName": "Superficie de trabajo"
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Deep ink",
-        "tonalRamp": [
-          "oklch(15.00% 0.0119 213.89)",
-          "oklch(26.43% 0.0230 213.89)",
-          "oklch(37.86% 0.0313 213.89)",
-          "oklch(49.29% 0.0346 213.89)",
-          "oklch(60.71% 0.0320 213.89)",
-          "oklch(72.14% 0.0242 213.89)",
-          "oklch(83.57% 0.0133 213.89)",
-          "oklch(95.00% 0.0028 213.89)"
-        ]
+        "displayName": "Tinta verde"
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Muted slate",
-        "tonalRamp": [
-          "oklch(15.00% 0.0087 214.61)",
-          "oklch(26.43% 0.0168 214.61)",
-          "oklch(37.86% 0.0229 214.61)",
-          "oklch(49.29% 0.0253 214.61)",
-          "oklch(60.71% 0.0234 214.61)",
-          "oklch(72.14% 0.0177 214.61)",
-          "oklch(83.57% 0.0098 214.61)",
-          "oklch(95.00% 0.0021 214.61)"
-        ]
+        "displayName": "Texto secundario"
       },
       "line": {
         "role": "neutral",
-        "displayName": "Soft divider",
-        "tonalRamp": [
-          "oklch(15.00% 0.0033 196.99)",
-          "oklch(26.43% 0.0064 196.99)",
-          "oklch(37.86% 0.0087 196.99)",
-          "oklch(49.29% 0.0097 196.99)",
-          "oklch(60.71% 0.0089 196.99)",
-          "oklch(72.14% 0.0068 196.99)",
-          "oklch(83.57% 0.0037 196.99)",
-          "oklch(95.00% 0.0008 196.99)"
-        ]
+        "displayName": "Límite mineral"
       },
       "accent": {
         "role": "primary",
-        "displayName": "Petroleum green",
-        "tonalRamp": [
-          "oklch(15.00% 0.0266 185.35)",
-          "oklch(26.43% 0.0512 185.35)",
-          "oklch(37.86% 0.0698 185.35)",
-          "oklch(49.29% 0.0771 185.35)",
-          "oklch(60.71% 0.0714 185.35)",
-          "oklch(72.14% 0.0540 185.35)",
-          "oklch(83.57% 0.0297 185.35)",
-          "oklch(95.00% 0.0063 185.35)"
-        ]
+        "displayName": "Verde de acción"
       },
       "accent-strong": {
         "role": "primary",
-        "displayName": "Deep petroleum",
-        "tonalRamp": [
-          "oklch(15.00% 0.0233 183.58)",
-          "oklch(26.43% 0.0449 183.58)",
-          "oklch(37.86% 0.0612 183.58)",
-          "oklch(49.29% 0.0676 183.58)",
-          "oklch(60.71% 0.0626 183.58)",
-          "oklch(72.14% 0.0473 183.58)",
-          "oklch(83.57% 0.0261 183.58)",
-          "oklch(95.00% 0.0055 183.58)"
-        ]
+        "displayName": "Acción principal"
       },
       "selected": {
         "role": "primary",
-        "displayName": "Pale green selection",
-        "tonalRamp": [
-          "oklch(15.00% 0.0046 179.46)",
-          "oklch(26.43% 0.0088 179.46)",
-          "oklch(37.86% 0.0120 179.46)",
-          "oklch(49.29% 0.0133 179.46)",
-          "oklch(60.71% 0.0123 179.46)",
-          "oklch(72.14% 0.0093 179.46)",
-          "oklch(83.57% 0.0051 179.46)",
-          "oklch(95.00% 0.0011 179.46)"
-        ]
+        "displayName": "Selección clara"
       },
-      "warning": {
-        "role": "semantic",
-        "displayName": "Amber state text",
-        "tonalRamp": [
-          "oklch(15.00% 0.0322 72.27)",
-          "oklch(26.43% 0.0620 72.27)",
-          "oklch(37.86% 0.0845 72.27)",
-          "oklch(49.29% 0.0934 72.27)",
-          "oklch(60.71% 0.0864 72.27)",
-          "oklch(72.14% 0.0654 72.27)",
-          "oklch(83.57% 0.0360 72.27)",
-          "oklch(95.00% 0.0076 72.27)"
-        ]
-      },
-      "warning-bg": {
-        "role": "semantic",
-        "displayName": "Amber state wash",
-        "tonalRamp": [
-          "oklch(15.00% 0.0103 83.63)",
-          "oklch(26.43% 0.0199 83.63)",
-          "oklch(37.86% 0.0271 83.63)",
-          "oklch(49.29% 0.0300 83.63)",
-          "oklch(60.71% 0.0278 83.63)",
-          "oklch(72.14% 0.0210 83.63)",
-          "oklch(83.57% 0.0116 83.63)",
-          "oklch(95.00% 0.0025 83.63)"
-        ]
-      },
-      "danger": {
-        "role": "semantic",
-        "displayName": "Error red",
-        "tonalRamp": [
-          "oklch(15.00% 0.0491 28.81)",
-          "oklch(26.43% 0.0946 28.81)",
-          "oklch(37.86% 0.1289 28.81)",
-          "oklch(49.29% 0.1425 28.81)",
-          "oklch(60.71% 0.1319 28.81)",
-          "oklch(72.14% 0.0998 28.81)",
-          "oklch(83.57% 0.0550 28.81)",
-          "oklch(95.00% 0.0117 28.81)"
-        ]
-      },
-      "focus": {
+      "rail": {
         "role": "primary",
-        "displayName": "Focus green",
-        "tonalRamp": [
-          "oklch(15.00% 0.0278 187.29)",
-          "oklch(26.43% 0.0536 187.29)",
-          "oklch(37.86% 0.0731 187.29)",
-          "oklch(49.29% 0.0808 187.29)",
-          "oklch(60.71% 0.0748 187.29)",
-          "oklch(72.14% 0.0566 187.29)",
-          "oklch(83.57% 0.0312 187.29)",
-          "oklch(95.00% 0.0066 187.29)"
-        ]
+        "displayName": "Navegación profunda"
       },
-      "field-line": {
+      "rail-text": {
         "role": "neutral",
-        "displayName": "Field line",
-        "tonalRamp": [
-          "oklch(15.00% 0.0067 196.78)",
-          "oklch(26.43% 0.0130 196.78)",
-          "oklch(37.86% 0.0177 196.78)",
-          "oklch(49.29% 0.0195 196.78)",
-          "oklch(60.71% 0.0181 196.78)",
-          "oklch(72.14% 0.0137 196.78)",
-          "oklch(83.57% 0.0075 196.78)",
-          "oklch(95.00% 0.0016 196.78)"
-        ]
+        "displayName": "Texto del rail"
+      },
+      "rail-muted": {
+        "role": "neutral",
+        "displayName": "Texto secundario del rail"
+      },
+      "rail-selected": {
+        "role": "primary",
+        "displayName": "Destino activo del rail"
       },
       "control-line": {
         "role": "neutral",
-        "displayName": "Control line",
-        "tonalRamp": [
-          "oklch(15.00% 0.0071 196.76)",
-          "oklch(26.43% 0.0137 196.76)",
-          "oklch(37.86% 0.0186 196.76)",
-          "oklch(49.29% 0.0206 196.76)",
-          "oklch(60.71% 0.0191 196.76)",
-          "oklch(72.14% 0.0144 196.76)",
-          "oklch(83.57% 0.0079 196.76)",
-          "oklch(95.00% 0.0017 196.76)"
-        ]
+        "displayName": "Límite del control"
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Foco de teclado"
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Superficie de campo"
       },
       "primary-hover": {
         "role": "primary",
-        "displayName": "Primary hover",
-        "tonalRamp": [
-          "oklch(15.00% 0.0207 183.39)",
-          "oklch(26.43% 0.0398 183.39)",
-          "oklch(37.86% 0.0543 183.39)",
-          "oklch(49.29% 0.0600 183.39)",
-          "oklch(60.71% 0.0555 183.39)",
-          "oklch(72.14% 0.0420 183.39)",
-          "oklch(83.57% 0.0231 183.39)",
-          "oklch(95.00% 0.0049 183.39)"
-        ]
+        "displayName": "Acción principal en hover"
       },
-      "outline-hover": {
-        "role": "primary",
-        "displayName": "Outline hover",
-        "tonalRamp": [
-          "oklch(15.00% 0.0027 177.32)",
-          "oklch(26.43% 0.0052 177.32)",
-          "oklch(37.86% 0.0071 177.32)",
-          "oklch(49.29% 0.0079 177.32)",
-          "oklch(60.71% 0.0073 177.32)",
-          "oklch(72.14% 0.0055 177.32)",
-          "oklch(83.57% 0.0030 177.32)",
-          "oklch(95.00% 0.0006 177.32)"
-        ]
+      "warning": {
+        "role": "state",
+        "displayName": "Advertencia"
       },
-      "control-hover": {
-        "role": "primary",
-        "displayName": "Control hover",
-        "tonalRamp": [
-          "oklch(15.00% 0.0031 179.60)",
-          "oklch(26.43% 0.0059 179.60)",
-          "oklch(37.86% 0.0080 179.60)",
-          "oklch(49.29% 0.0089 179.60)",
-          "oklch(60.71% 0.0082 179.60)",
-          "oklch(72.14% 0.0062 179.60)",
-          "oklch(83.57% 0.0034 179.60)",
-          "oklch(95.00% 0.0007 179.60)"
-        ]
+      "warning-bg": {
+        "role": "state",
+        "displayName": "Fondo de advertencia"
       },
-      "link-hover": {
-        "role": "primary",
-        "displayName": "Link hover",
-        "tonalRamp": [
-          "oklch(15.00% 0.0194 180.43)",
-          "oklch(26.43% 0.0373 180.43)",
-          "oklch(37.86% 0.0509 180.43)",
-          "oklch(49.29% 0.0562 180.43)",
-          "oklch(60.71% 0.0520 180.43)",
-          "oklch(72.14% 0.0394 180.43)",
-          "oklch(83.57% 0.0217 180.43)",
-          "oklch(95.00% 0.0046 180.43)"
-        ]
-      },
-      "match-ink": {
-        "role": "semantic",
-        "displayName": "Match ink",
-        "tonalRamp": [
-          "oklch(15.00% 0.0253 170.01)",
-          "oklch(26.43% 0.0487 170.01)",
-          "oklch(37.86% 0.0664 170.01)",
-          "oklch(49.29% 0.0734 170.01)",
-          "oklch(60.71% 0.0679 170.01)",
-          "oklch(72.14% 0.0514 170.01)",
-          "oklch(83.57% 0.0283 170.01)",
-          "oklch(95.00% 0.0060 170.01)"
-        ]
-      },
-      "neutral-bg": {
-        "role": "neutral",
-        "displayName": "Neutral badge background",
-        "tonalRamp": [
-          "oklch(15.00% 0.0015 214.33)",
-          "oklch(26.43% 0.0030 214.33)",
-          "oklch(37.86% 0.0041 214.33)",
-          "oklch(49.29% 0.0045 214.33)",
-          "oklch(60.71% 0.0042 214.33)",
-          "oklch(72.14% 0.0031 214.33)",
-          "oklch(83.57% 0.0017 214.33)",
-          "oklch(95.00% 0.0004 214.33)"
-        ]
-      },
-      "neutral-ink": {
-        "role": "neutral",
-        "displayName": "Neutral badge ink",
-        "tonalRamp": [
-          "oklch(15.00% 0.0093 217.07)",
-          "oklch(26.43% 0.0180 217.07)",
-          "oklch(37.86% 0.0245 217.07)",
-          "oklch(49.29% 0.0271 217.07)",
-          "oklch(60.71% 0.0251 217.07)",
-          "oklch(72.14% 0.0190 217.07)",
-          "oklch(83.57% 0.0105 217.07)",
-          "oklch(95.00% 0.0022 217.07)"
-        ]
+      "danger": {
+        "role": "state",
+        "displayName": "Error"
       }
     },
     "typographyMeta": {
       "headline": {
-        "displayName": "Page headline",
-        "purpose": "Main page heading, compact variant at 600px."
+        "displayName": "Título de página",
+        "purpose": "32px, peso700; 28px en teléfono."
       },
       "headline-compact": {
-        "displayName": "Compact page headline",
-        "purpose": "Phone page h1."
+        "displayName": "Título compacto",
+        "purpose": "28px para teléfono; el expediente conserva su peso650."
       },
       "title": {
-        "displayName": "Panel title",
-        "purpose": "Main h2 across the workspace."
+        "displayName": "Título de sección",
+        "purpose": "22px global; panel de expediente 24px y 22px compacto."
       },
       "item-title": {
-        "displayName": "Item title",
-        "purpose": "Card h3; local price headings use a smaller observed size."
+        "displayName": "Título de bloque",
+        "purpose": "18px en el espacio de trabajo."
       },
       "body": {
-        "displayName": "Body",
-        "purpose": "Base text is 17px with 1.6 line height; paragraphs are limited to 75ch."
+        "displayName": "Texto principal",
+        "purpose": "16px con interlineado1.6; lectura sin convertir metadatos en títulos."
       },
-      "body-compact": {
-        "displayName": "Compact body",
-        "purpose": "Reading and input text stays at least 16px on phones; secondary captions use 14–15px."
+      "reading": {
+        "displayName": "Lectura documental",
+        "purpose": "17px e interlineado1.85 en el lector; chat1.8."
       },
       "label": {
-        "displayName": "Field label",
-        "purpose": "Readable 16px field labels; secondary navigation labels use 15–16px."
-      },
-      "button": {
-        "displayName": "Button label",
-        "purpose": "Shared text button treatment."
-      },
-      "metadata": {
-        "displayName": "Metadata",
-        "purpose": "Secondary metadata uses 15px; dates and table content use 16px."
-      },
-      "caption": {
-        "displayName": "Caption",
-        "purpose": "Compact annotations and badges use a 14px floor."
-      },
-      "dashboard-number": {
-        "displayName": "Dashboard figure",
-        "purpose": "Commercial metric strip, using tabular figures."
+        "displayName": "Etiqueta",
+        "purpose": "16px y etiqueta visible en campos y controles."
       },
       "input": {
-        "displayName": "Field input",
-        "purpose": "Regular-weight input text inside the labeled filter fields."
+        "displayName": "Texto del campo",
+        "purpose": "16px; ancho reducible para móvil."
+      },
+      "button": {
+        "displayName": "Acción",
+        "purpose": "16px; mínimo 48px en botones principales y 52px en búsqueda de escritorio."
+      },
+      "metadata": {
+        "displayName": "Metadatos",
+        "purpose": "15px para fechas, procedencia y notas secundarias."
+      },
+      "caption": {
+        "displayName": "Etiqueta compacta",
+        "purpose": "14px en algunas insignias y anotaciones secundarias."
+      },
+      "dashboard-number": {
+        "displayName": "Cifra de panorama",
+        "purpose": "28px y cifras tabulares en la banda comercial."
+      },
+      "record-headline-compact": {
+        "displayName": "Identidad compacta del expediente",
+        "purpose": "24px y peso650 en teléfono; el h1 global conserva su escala propia."
+      },
+      "record-panel-title": {
+        "displayName": "Título del panel de expediente",
+        "purpose": "24px en escritorio y 22px a 760px."
       }
     },
     "shadows": [
@@ -365,159 +155,215 @@
       {
         "name": "ease-out",
         "value": "cubic-bezier(.23, 1, .32, 1)",
-        "purpose": "Button press transform; source custom property --ease-out."
+        "purpose": "Respuesta breve a presión."
       },
       {
         "name": "control-color",
         "value": "160ms ease",
-        "purpose": "Button and route-link color/background transitions."
+        "purpose": "Cambios de color y fondo por interacción."
       },
       {
         "name": "button-press",
         "value": "120ms cubic-bezier(.23, 1, .32, 1)",
-        "purpose": "Active scale(.98) on buttons when not focus-visible."
+        "purpose": "Escala.97 en botón habilitado; los iconos conservan.98."
       },
       {
         "name": "loading-spinner",
         "value": ".75s linear infinite",
-        "purpose": "Source spinner rotation while loading."
+        "purpose": "Carga en espera; desactivado con movimiento reducido."
       },
       {
         "name": "reduced-motion",
         "value": ".01ms",
-        "purpose": "Reduced-motion preference removes animations and reduces transition duration."
+        "purpose": "Sin animaciones ni desplazamiento suave; el expediente usa 0ms y el botón no escala."
       }
     ],
     "breakpoints": [
       {
-        "name": "compressed-desktop",
-        "value": "1180px"
+        "name": "desktop-rail-min",
+        "value": "1000px"
       },
       {
-        "name": "sidebar-date-stack-min",
-        "value": "901px"
+        "name": "rail-standard-min",
+        "value": "1200px"
       },
       {
-        "name": "stacked-workspace",
-        "value": "900px"
+        "name": "record-select-max",
+        "value": "760px"
       },
       {
-        "name": "phone",
+        "name": "bottom-navigation-max",
         "value": "600px"
+      },
+      {
+        "name": "record-single-facts-max",
+        "value": "480px"
       }
-    ]
+    ],
+    "tokenArchitecture": {
+      "primitive": [
+        "forest-950",
+        "forest-800",
+        "forest-700",
+        "mineral-50",
+        "mineral-100",
+        "mineral-200",
+        "mineral-600",
+        "mineral-950"
+      ],
+      "semantic": [
+        "canvas",
+        "paper",
+        "ink",
+        "muted",
+        "line",
+        "accent-strong",
+        "selected",
+        "rail",
+        "focus",
+        "warning",
+        "danger"
+      ],
+      "component": [
+        "control-height",
+        "rail-width"
+      ],
+      "note": "Las clases de componente consumen los alias semánticos. No existe una variable de ejecución por cada propiedad de cada componente."
+    },
+    "delivery": {
+      "status": "in_progress",
+      "objective": "Remodelar, verificar y publicar el frontend de Kipu; continuar tras restauraciones de contexto o presupuesto.",
+      "validation": "69_unit_94_e2e_6_document_regressions_passed; reviewer_ship_for_two_fixes; public_check_pending",
+      "publication": "pending",
+      "record": "docs/REDISENO_FRONTEND_20261214.md",
+      "detector": "run_once_advisories_legacy_colors_and_type; not zero findings; no rerun"
+    },
+    "legacyValues": {
+      "typeSizes": [
+        "1.25rem",
+        "1.5rem",
+        "1.625rem",
+        "1.6rem"
+      ],
+      "colors": {
+        "focus-fallback": "#277d76",
+        "selection-bg": "#c8e7dd",
+        "field-line": "#bacccc",
+        "outline-line": "#b9cccc"
+      },
+      "note": "Valores de respaldo y estilos locales observados; no amplían la nueva paleta de marca ni prueban fallo visual por sí solos."
+    }
   },
   "components": [
     {
       "name": "Primary button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Main search action, with the existing deep petroleum fill and press response.",
+      "description": "Acción principal de 16px y 48px mínimos, con búsqueda de 52px en escritorio.",
       "html": "<button class=\"ds-button-primary\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg>Buscar oportunidades</button>",
-      "css": ".ds-button-primary{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--accent-strong,#10574f);color:var(--paper,#ffffff)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-primary:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-primary:disabled{opacity:.55;cursor:wait}.ds-button-primary:active:not(:focus-visible){transform:scale(.98)}@media(hover:hover) and (pointer:fine){.ds-button-primary:hover{background:#0c4942}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+      "css": ".ds-button-primary{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 20px;border:1px solid transparent;border-radius:8px;font-size:1rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--accent-strong,#155b4d);color:white}.ds-button-primary:focus-visible{outline:3px solid var(--focus,#26715d);outline-offset:3px}.ds-button-primary:disabled{opacity:.55;cursor:not-allowed}.ds-button-primary:active:not(:focus-visible):not(:disabled){transform:scale(.97)}@media(hover:hover) and (pointer:fine){.ds-button-primary:hover{background:var(--primary-hover,#10493e)}}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition-duration:.01ms!important}.ds-button-primary:active{transform:none!important}}"
     },
     {
       "name": "Outline button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "Secondary refresh, export and pagination controls.",
+      "description": "Actualizar, exportar y paginar con una acción secundaria de 16px.",
       "html": "<button class=\"ds-button-outline\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M6 7a7 7 0 0 1 12-2l2 2M4 17l2 2a7 7 0 0 0 12-2\"/></svg>Actualizar análisis</button>",
-      "css": ".ds-button-outline{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--paper,#ffffff);color:var(--ink,#163137);border-color:#b9cccc}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-outline:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-outline:disabled{opacity:.55;cursor:wait}.ds-button-outline:active:not(:focus-visible){transform:scale(.98)}@media(hover:hover) and (pointer:fine){.ds-button-outline:hover{background:#eef5f3}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+      "css": ".ds-button-outline{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 20px;border:1px solid transparent;border-radius:8px;font-size:1rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:var(--paper,#ffffff);color:var(--ink,#18342f);border-color:#b9cccc}.ds-button-outline:focus-visible{outline:3px solid var(--focus,#26715d);outline-offset:3px}.ds-button-outline:disabled{opacity:.55;cursor:not-allowed}.ds-button-outline:active:not(:focus-visible):not(:disabled){transform:scale(.97)}@media(hover:hover) and (pointer:fine){.ds-button-outline:hover{background:var(--selected,#e7eee8)}}@media(prefers-reduced-motion:reduce){.ds-button-outline{transition-duration:.01ms!important}.ds-button-outline:active{transform:none!important}}"
     },
     {
       "name": "Subtle button",
       "kind": "button",
       "refersTo": "button-subtle",
-      "description": "Low-emphasis saved-search action; the source has no special hover fill.",
+      "description": "Acción auxiliar con fondo transparente y etiqueta visible.",
       "html": "<button class=\"ds-button-subtle\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>Guardar búsqueda</button>",
-      "css": ".ds-button-subtle{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font-size:.875rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:transparent;color:var(--muted,#52666b)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-button-subtle:focus-visible{outline:3px solid #277d76;outline-offset:3px}.ds-button-subtle:disabled{opacity:.55;cursor:wait}.ds-button-subtle:active:not(:focus-visible){transform:scale(.98)}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+      "css": ".ds-button-subtle{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 20px;border:1px solid transparent;border-radius:8px;font-size:1rem;line-height:1.35;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color 160ms ease,color 160ms ease,transform 120ms cubic-bezier(.23,1,.32,1);background:transparent;color:var(--muted,#566b62)}.ds-button-subtle:focus-visible{outline:3px solid var(--focus,#26715d);outline-offset:3px}.ds-button-subtle:disabled{opacity:.55;cursor:not-allowed}.ds-button-subtle:active:not(:focus-visible):not(:disabled){transform:scale(.97)}@media(prefers-reduced-motion:reduce){.ds-button-subtle{transition-duration:.01ms!important}.ds-button-subtle:active{transform:none!important}}"
     },
     {
       "name": "Labeled search field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Filter search input with a visible label, inline SVG and shared focus treatment.",
-      "html": "<label class=\"ds-field-label\" for=\"ds-search\">Producto o palabra clave</label><div class=\"ds-search-field\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg><input id=\"ds-search\" type=\"search\" placeholder=\"Ej. tomógrafo, jeringa…\" autocomplete=\"off\"></div>",
-      "css": ".ds-field-label{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:block;font-size:.875rem;line-height:1.55;font-weight:550;color:var(--ink,#163137);margin:15px 0 7px}.ds-search-field{position:relative}.ds-search-field .ds-icon{position:absolute;left:11px;top:13px;width:17px;height:17px;color:var(--muted,#52666b);pointer-events:none}.ds-search-field input{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;width:100%;min-width:0;min-height:44px;padding:9px 11px 9px 35px;border:1px solid #bacccc;border-radius:7px;background:var(--paper,#ffffff);color:var(--ink,#163137);font-size:.875rem;line-height:1.55;caret-color:var(--accent,#176b63)}.ds-search-field input::placeholder{color:#64777b;opacity:1}.ds-search-field input:focus-visible{outline:3px solid #277d76;outline-offset:3px}"
+      "description": "Consulta principal con etiqueta visible y texto 16px; el resto de campos conserva sus etiquetas y estados.",
+      "html": "<label class=\"ds-field\" for=\"ds-search\"><span>Producto o palabra clave</span><input id=\"ds-search\" type=\"search\" placeholder=\"Busca por producto, equipo o insumo médico…\" autocomplete=\"off\"></label>",
+      "css": ".ds-field{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:grid;gap:8px;color:var(--ink,#18342f);font-size:1rem}.ds-field input{font:inherit;min-width:0;min-height:52px;padding:9px 11px;background:var(--field,#ffffff);color:var(--ink,#18342f);border:1px solid var(--control-line,#b4c5bb);border-radius:7px}.ds-field input:focus-visible{outline:3px solid var(--focus,#26715d);outline-offset:3px}"
     },
     {
       "name": "Main navigation",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "Three named routes with a pale green current destination, retained on compact screens.",
-      "html": "<nav class=\"ds-main-nav\" aria-label=\"Principal\"><a class=\"ds-route-link\" href=\"#/oportunidades\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"m16 16 4 4\"/></svg><span>Oportunidades</span></a><a class=\"ds-route-link\" aria-current=\"page\" href=\"#/dashboard\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4v16h16M8 16v-4m5 4V8m5 8v-6\"/></svg><span>Análisis comercial</span></a><a class=\"ds-route-link\" href=\"#/estado\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h4l3-8 4 16 3-8h4\"/></svg><span>Estado del sistema</span></a></nav>",
-      "css": ".ds-main-nav{display:flex;justify-content:center;gap:8px}.ds-route-link{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:flex;gap:9px;align-items:center;padding:11px 14px;min-height:46px;border-radius:8px;color:var(--muted,#52666b);text-decoration:none;font-size:.875rem;font-weight:600;line-height:1.55;transition:background-color 160ms ease,color 160ms ease}.ds-route-link[aria-current=\"page\"]{background:var(--selected,#e6f2ef);color:var(--accent-strong,#10574f)}.ds-icon{width:19px;height:19px;flex:0 0 auto;vertical-align:middle}.ds-route-link:focus-visible{outline:3px solid #277d76;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-route-link:hover{background:#eaf2f0;color:var(--accent-strong,#10574f)}}@media(max-width:1180px){.ds-route-link{padding-inline:10px;font-size:.8125rem}}@media(max-width:900px){.ds-main-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-block:8px}.ds-route-link{justify-content:center;text-align:center;padding:10px 6px;min-height:48px}}@media(max-width:600px){.ds-route-link{flex-direction:column;gap:5px;font-size:.8125rem;line-height:1.3;min-height:62px}}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-outline,.ds-button-subtle,.ds-route-link{transition-duration:.01ms!important}}"
+      "description": "Tres destinos globales: rail de escritorio, fila de tableta y barra inferior en teléfono. La muestra representa el rail.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a class=\"ds-route-link\" href=\"#/oportunidades\" aria-current=\"page\">Oportunidades</a><a class=\"ds-route-link\" href=\"#/dashboard\">Análisis comercial</a><a class=\"ds-route-link\" href=\"#/estado\">Estado del sistema</a></nav>",
+      "css": ".ds-nav{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:grid;gap:8px;padding:16px;background:var(--rail,#123c34)}.ds-route-link{display:flex;align-items:center;min-height:52px;padding:14px 12px;border-radius:8px;color:var(--rail-muted,#b6ccbf);font-size:1rem;text-decoration:none}.ds-route-link[aria-current=page]{background:var(--rail-selected,#2b5348);color:var(--rail-text,#e4eee8)}.ds-route-link:focus-visible{outline:3px solid var(--rail-text,#e4eee8);outline-offset:3px}"
     },
     {
       "name": "State badges",
       "kind": "chip",
       "refersTo": "badge-match",
-      "description": "Static medical-match, review and neutral labels; these badges do not act as filters.",
+      "description": "Etiquetas de estado con texto. Son estáticas; no se presentan como filtros ni como acreditación.",
       "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-match\">Coincidencia médica</span><span class=\"ds-badge ds-review\">Por revisar</span><span class=\"ds-badge ds-neutral\">Sin lectura registrada</span></div>",
-      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:8px}.ds-badge{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;width:fit-content;border-radius:5px;padding:4px 8px;font-size:.75rem;font-weight:550;line-height:1.45}.ds-match{background:var(--selected,#e6f2ef);color:#185b48}.ds-review{background:var(--warning-bg,#fff4df);color:var(--warning,#82581a)}.ds-neutral{background:#edf1f2;color:#4c6167}"
+      "css": ".ds-badge{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;width:fit-content;padding:4px 8px;border-radius:5px;font-size:.875rem;line-height:1.45;font-weight:550}.ds-badge-match{background:var(--selected,#e7eee8);color:#185b48}.ds-badge-review{background:var(--warning-bg,#fff4df);color:var(--warning,#82581a)}.ds-badge-neutral{background:#edf1f2;color:#4c6167}"
     },
     {
       "name": "Data panel",
       "kind": "card",
       "refersTo": "data-panel",
-      "description": "Flat dashboard container with the shared outline, radius and internal list divisions.",
+      "description": "Superficie de trabajo plana con 24px de padding, borde fino y sin sombra de tarjeta.",
       "html": "<section class=\"ds-data-panel\"><h2>Familias del análisis</h2><ul class=\"ds-family-list\"><li><strong>Equipos de infusión</strong></li><li><strong>Jeringas hipodérmicas</strong></li><li><strong>Resinas de fotocurado</strong></li></ul><p class=\"ds-quiet\">Una convocatoria nueva incorpora sus antecedentes al terminar la lectura del expediente.</p></section>",
-      "css": ".ds-data-panel{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;min-width:0;background:var(--paper,#ffffff);color:var(--ink,#163137);border:1px solid var(--line,#dce5e5);border-radius:var(--radius,14px);padding:24px;font-size:1rem;line-height:1.55}.ds-data-panel h2{margin:0 0 20px;font-size:1.25rem;line-height:1.35;font-weight:650;letter-spacing:-.015em}.ds-family-list{margin:0;padding:0;list-style:none}.ds-family-list li{padding:14px 0;border-bottom:1px solid var(--line,#dce5e5)}.ds-family-list li:first-child{padding-top:0}.ds-family-list li:last-child{border:0}.ds-family-list strong{display:block}.ds-quiet{max-width:75ch;margin:20px 0 0;color:var(--muted,#52666b);font-size:.875rem;line-height:1.65}@media(max-width:900px){.ds-family-list{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.ds-family-list li{padding:0;border:0}}@media(max-width:600px){.ds-family-list{grid-template-columns:1fr;gap:16px}.ds-data-panel{padding:20px 16px;font-size:.9375rem}}"
+      "css": ".ds-data-panel{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;padding:24px;border:1px solid var(--line,#dfe6e1);border-radius:14px;background:var(--paper,#ffffff);color:var(--ink,#18342f)}.ds-data-panel h3{margin:0 0 12px;font-size:1.125rem}.ds-data-panel p{margin:0;font-size:1rem;line-height:1.6}"
     },
     {
       "name": "Record-opening link",
       "kind": "button",
       "refersTo": "record-link",
-      "description": "The existing left-aligned button treatment for opening a procurement record.",
-      "html": "<button class=\"ds-record-link\" type=\"button\">LP-SM-6-2026-HRL-C-1</button>",
-      "css": ".ds-record-link{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:block;min-height:44px;padding:8px 0;border:0;background:none;color:var(--accent-strong,#10574f);font-size:.9375rem;font-weight:650;line-height:1.5;text-align:left;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere;cursor:pointer}.ds-record-link:focus-visible{outline:3px solid #277d76;outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-record-link:hover{color:#073f37}}.ds-record-link:disabled{opacity:.55;cursor:wait}"
+      "description": "Abre el expediente con un enlace de nomenclatura visible y envolvente; conserva la identidad de la convocatoria.",
+      "html": "<a class=\"ds-record-link\" href=\"#/convocatoria/ejemplo\">LP-SM-6-2026-HRL-C-1</a>",
+      "css": ".ds-record-link{font-family:\"Segoe UI Variable\",\"Segoe UI\",system-ui,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--accent-strong,#155b4d);font-size:1rem;font-weight:650;line-height:1.5;text-align:left;text-decoration:none;overflow-wrap:anywhere}.ds-record-link:focus-visible{outline:3px solid var(--focus,#26715d);outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-record-link:hover{text-decoration:underline}}"
     }
   ],
   "narrative": {
-    "northStar": "Kipu · Operate",
-    "overview": "Kipu is a working interface for reading procurement records in Spanish. Its established petroleum green identity, cool light canvas and white panels support repeated searching, comparison and source checking. Compact headings and visible labels keep the content ahead of decoration.\n\nThe implemented system uses one system sans family, tabular figures and restrained outlines. Desktop and mobile keep the same named destinations and controls; grids change to preserve useful reading width. This record describes the shipped implementation in `src/ui/theme.css`, with local detail conventions from `src/intelligence.css`, rather than proposing a new identity. `PRODUCT.md` supplies the Kipu name, Spanish interface and continuity of green; `docs/SUPERFICIES.md` records the confirmed Operate direction.",
+    "northStar": "Kipu · Operate · Mineral",
+    "overview": "Espacio de trabajo para investigar contratación médica peruana. Tema propio Mineral de Kipu: rail verde profundo, fondo mineral claro, superficies de lectura blancas y una búsqueda horizontal. Se conserva la verdad del producto, las rutas, las versiones y la evidencia. La implementación está en revisión; esta documentación no demuestra publicación.",
     "keyCharacteristics": [
-      "Petroleum green identifies actions, selected destinations and record links.",
-      "White working surfaces sit on a cool neutral canvas with thin boundaries.",
-      "A compact system sans hierarchy supports long record names and tabular data.",
-      "Responsive layouts retain visible navigation labels and explicit state text.",
-      "Supplier product evidence uses native disclosures inside the dossier, with 44px summaries, wrapped source rows and .875rem supporting text. Catalog identifiers, scoped technical excerpts and unknown compatibility stay beside the relevant item."
+      "Rail global de 224px desde 1000px, compacto 208px hasta 1199px.",
+      "Navegación inferior de tres destinos hasta 600px; expediente con selector nativo hasta 760px.",
+      "Texto principal y controles 16px; lectura documental 17px, metadatos secundarios con escala propia.",
+      "Filtros, estadísticas y evidencias secundarias se despliegan a demanda.",
+      "Archivos publicados separados de las capturas de actividad del portal.",
+      "Fuente y recolector integrados en cabecera; nota y métricas dentro del desglose. Versión compacta con fecha de comprobación en historial."
     ],
     "rules": [
       {
-        "name": "The Selection Rule",
-        "body": "Use the pale green fill with deep petroleum text to identify the current navigation destination; retain the visible destination label and `aria-current=\"page\"`.",
+        "name": "Contexto visible",
+        "body": "Conservar destino actual, fuente, fecha, cobertura y versión junto al contenido.",
+        "section": "layout"
+      },
+      {
+        "name": "Estado escrito",
+        "body": "El color acompaña un estado legible; no confirma cumplimiento ni ausencia.",
         "section": "colors"
       },
       {
-        "name": "The State Text Rule",
-        "body": "Keep a written state beside a colored badge or status dot; color alone does not explain a record's coverage or operational condition.",
-        "section": "colors"
-      },
-      {
-        "name": "The Comparable Numbers Rule",
-        "body": "Use `font-variant-numeric: tabular-nums` for metrics, amounts and service facts so changing values retain stable alignment.",
+        "name": "Cifras comparables",
+        "body": "Usar cifras tabulares y conservar moneda, unidad, fuente e incertidumbre.",
         "section": "typography"
       },
       {
-        "name": "The Overlay Depth Rule",
-        "body": "Preserve flat data panels; use the implemented shadows for dialogs and toasts that sit above the workspace.",
+        "name": "Superficie plana",
+        "body": "Reservar sombras para overlays; datos y lectura se separan mediante espacio y límites.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** preserve the Kipu name, Spanish interface and petroleum green identity.",
-      "**Do** use the existing shell, shared panel radius, thin boundaries and spacing steps for new workspace surfaces.",
-      "**Do** keep visible labels, written coverage states, keyboard focus and source context beside records and numbers.",
-      "**Do** use tabular figures for comparable amounts, counts and service facts.",
-      "**Do** follow the observed breakpoint behavior and retain useful table scrolling where the implementation preserves column relationships.",
-      "**Do** keep control motion brief and honor reduced-motion preference."
+      "Mantener nombre Kipu, idioma español y alcance médico.",
+      "Priorizar búsqueda, lectura y comprobación de fuentes.",
+      "Conservar las rutas y el regreso a resultados.",
+      "Verificar teclado, móvil, zoom, foco y movimiento reducido con contenido real."
     ],
     "donts": [
-      "**Don't** infer an interactive chip from the static status-badge styling.",
-      "**Don't** apply the overlay shadows to ordinary data panels.",
-      "**Don't** substitute green or amber alone for a written state.",
-      "**Don't** promote local legacy detail styles or decorative uppercase captions into reusable global type roles."
+      "No mostrar capturas del portal como archivos.",
+      "No presentar datos faltantes como ceros ni cobertura parcial como completa.",
+      "No atribuir decisiones al dataset de una skill que no se ejecutó.",
+      "No confundir compilación correcta con publicación verificada."
     ]
   }
 }

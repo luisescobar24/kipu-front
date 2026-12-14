@@ -16,8 +16,8 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
   const classification = record.medical_mask ? 'Coincidencia médica' : record.review_mask ? 'Por revisar' : 'Sin coincidencia médica';
   return `${recordReturnLink(origin)}
     <header class="record-header">
-      <div class="record-identity"><span class="badge ${record.medical_mask ? 'match' : record.review_mask ? 'review' : 'neutral'}">${classification}</span>
-        <h1 tabindex="-1">${e(record.nomenclature)}</h1><p class="record-entity">${e(record.entity)}</p>
+      <div class="record-identity"><h1 tabindex="-1">${e(record.nomenclature)}</h1><p class="record-entity">${e(record.entity)}</p>
+        <span class="badge ${record.medical_mask ? 'match' : record.review_mask ? 'review' : 'neutral'}">${classification}</span>
       </div>
       <div class="record-actions"><a class="record-official-link" href="${e(safeSource(record.source_url))}" target="_blank" rel="noopener noreferrer">Consultar en SEACE ${icon('external')}</a><details class="record-tools"><summary>Compartir</summary><button class="text-button" data-record-copy>Copiar enlace</button></details></div>
     </header>
@@ -25,7 +25,7 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
       <aside class="record-sidebar"><nav class="record-navigation" aria-label="Secciones de la convocatoria">
         ${recordSections.map(s => `<a href="${recordHref(record.id, s.id)}" data-record-section="${s.id}">${s.label}</a>`).join('')}
       </nav><label class="record-mobile-navigation" for="record-section">Sección de la convocatoria<select id="record-section">${recordSections.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}</select></label>
-      <p class="record-source-hint">Información de SEACE.<br>Comprueba las condiciones y el cronograma en la fuente oficial.</p></aside>
+      <p class="record-source-hint">Información de SEACE. Comprueba las condiciones y el cronograma en la fuente oficial.</p></aside>
       <div class="record-content">
         <div data-source-versions></div>
         <section class="record-panel" data-record-panel="general" aria-labelledby="record-general-title">
