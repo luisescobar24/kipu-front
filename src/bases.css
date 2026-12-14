@@ -59,3 +59,12 @@
 }
 .bases-chat-answer { white-space: pre-line; line-height: 1.8; overflow-wrap: anywhere; max-width: 74ch; margin-block: 1rem; }
 .bases-chat-sources > summary { cursor: pointer; color: var(--accent-strong); font-size: 1rem; min-height: 44px; padding-block: .75rem; }
+.source-file-list { margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+.source-file-list > summary,.activity-source > summary { cursor:pointer; min-height:44px; padding-block:.75rem; color:var(--accent-strong); font-size:1rem; }
+.source-file-list ul { list-style:none; padding:0; margin-block:.5rem 1rem; }
+.source-file-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem 1.5rem; padding-block:1rem; border-bottom:1px solid var(--line); }
+.source-file-list li > div { min-width:0; flex:1 1 22rem; }
+.source-file-list strong { display:block; font-size:1rem; overflow-wrap:anywhere; }
+.source-file-list li p { margin-top:.5rem; color:var(--muted); font-size:1rem; }
+.activity-source { margin-block:1.5rem; scroll-margin-top:8rem; }
+.activity-source pre { margin-block:1rem; font:inherit; font-size:1rem; line-height:1.8; max-width:74ch; white-space:pre-wrap; overflow-wrap:anywhere; }

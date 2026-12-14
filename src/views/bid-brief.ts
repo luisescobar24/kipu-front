@@ -12,7 +12,8 @@ const stageLabels: Record<string, string> = { offer: 'Documentos de la oferta', 
 const dayLabels = { business: 'Días hábiles', calendar: 'Días calendario', mixed: 'Tipos de día distintos: revisar el cómputo', unspecified: 'Tipo de día por verificar' };
 
 function source(citation: Citation, label = 'Ver página y referencia') {
-  return `<button type="button" class="text-button bases-citation" data-brief-document="${e(citation.document_id)}" data-brief-page="${citation.page}" aria-label="${e(label)}: ${citation.kind === 'pdf' ? 'página PDF' : 'fragmento Word'} ${citation.page} de ${e(citation.name)}">${e(label)} · ${citation.kind === 'pdf' ? 'PDF' : 'Word'} ${citation.page}</button>`;
+  const kind=citation.kind==='pdf'?'PDF':citation.kind==='text'?'Texto':'Word';
+  return `<button type="button" class="text-button bases-citation" data-brief-document="${e(citation.document_id)}" data-brief-page="${citation.page}" aria-label="${e(label)}: ${kind==='PDF'?'página PDF':'fragmento '+kind.toLowerCase()} ${citation.page} de ${e(citation.name)}">${e(label)} · ${kind} ${citation.page}</button>`;
 }
 function evidence(citations: Citation[]) {
   return citations.map(citation => `<div class="bid-evidence"><blockquote>${e(citation.quote)}</blockquote><p class="bases-source-name">${e(citation.name)}</p>${source(citation)}</div>`).join('');
@@ -37,8 +38,8 @@ export function renderBidBrief(report: BidBrief, checked: Set<string>, changed: 
   const reviewed = requirements.filter(item => checked.has(item.id)).length + finalChecks.filter(item => checked.has(item.id)).length;
   const regime = { '32069': 'Las bases citan la Ley N.° 32069', '30225': 'Las bases citan la Ley N.° 30225', mixed: 'Se citan distintos regímenes: confirmar cuál aplica', unknown: 'Régimen normativo por verificar' }[report.regulation.regime];
   return `<section class="bid-brief" aria-label="Resumen para preparar tu oferta">
-    <p class="bid-coverage">${number(report.coverage.pages_read)} de ${number(report.coverage.pages_expected)} páginas con texto · ${number(report.coverage.documents)} documento${report.coverage.documents === 1 ? '' : 's'} del conjunto de bases${report.coverage.unreadable_pages ? ` · ${number(report.coverage.unreadable_pages)} páginas por revisar` : ''}.</p>
-    ${report.coverage.other_documents ? `<p class="quiet">Hay ${number(report.coverage.other_documents)} documentos de otros conjuntos o versiones en esta convocatoria. Puedes elegirlos en el selector para revisar sus condiciones sin mezclar versiones.</p>` : ''}
+    <p class="bid-coverage">${number(report.coverage.pages_read)} de ${number(report.coverage.pages_expected)} páginas o fragmentos con texto · ${number(report.coverage.documents)} fuente${report.coverage.documents === 1 ? '' : 's'} con lectura${report.coverage.unreadable_pages ? ` · ${number(report.coverage.unreadable_pages)} páginas por revisar` : ''}.</p>
+    ${report.coverage.other_documents ? `<p class="quiet">Hay ${number(report.coverage.other_documents)} lecturas conservadas de otros conjuntos o versiones en esta convocatoria. Consulta la versión correspondiente para revisar sus condiciones sin mezclar versiones.</p>` : ''}
     ${report.coverage.limited || report.coverage.unreadable_pages ? '<p class="bases-draft">La lectura disponible es parcial. Revisa los originales y las páginas pendientes antes de preparar tu oferta.</p>' : ''}
     <section class="bid-section" aria-labelledby="bid-conditions"><h4 id="bid-conditions">Condiciones para cumplir</h4><p class="quiet">La experiencia de la empresa y la del personal se revisan por separado. Cada condición conserva su texto de respaldo.</p>
       <div class="bid-facts">${report.fields.filter(item => primary.includes(item.id)).map(field).join('')}</div>

@@ -219,7 +219,9 @@ function changeRecordSection(section: RecordSection, focus = true) {
       summary: root.querySelector<HTMLElement>('[data-bases-summary-pane]')!,
       reader: root.querySelector<HTMLElement>('[data-bases-reader-pane]')!,
       chat: root.querySelector<HTMLElement>('[data-bases-chat-pane]')!,
+      activity:root.querySelector<HTMLElement>('[data-procedure-text]')!,
       openReader: () => navigateRecordSection('documentos'),
+      openActivity:()=>navigateRecordSection('general'),
     }, detailRequest.signal);
   }
   if (section === 'analisis' && !intelligenceStarted) {

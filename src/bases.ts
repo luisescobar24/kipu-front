@@ -4,13 +4,14 @@ import type { ApiContract, Citation as ContractCitation } from './generated/api-
 import { escapeHtml as e, safeSource } from './format';
 import { icon } from './ui/icons';
 import { bidBrief } from './application/bid-brief';
+import { fileReadings,loadFileInventory,renderFileInventory } from './application/source-files';
 
 export type Citation = ContractCitation;
 type Overview = ApiContract['bases'];
 type BasesDocument = Overview['documents'][number];
 type Answer = NonNullable<BasesDocument['summary']>;
 type Processing = NonNullable<Overview['processing']>;
-export interface BasesPanes { summary: HTMLElement; reader: HTMLElement; chat: HTMLElement; openReader: () => void }
+export interface BasesPanes { summary: HTMLElement; reader: HTMLElement; chat: HTMLElement; activity?:HTMLElement; openReader: () => void; openActivity?:()=>void }
 const mounts = new WeakMap<HTMLElement, AbortController>();
 
 function renderQuote(quote: string): string {
@@ -23,7 +24,7 @@ function renderQuote(quote: string): string {
 
 export function renderClaims(answer: Answer, selectedDocument?: string, level: 3 | 4 = 3): string {
   if (!answer.claims.length) return `<p class="quiet">${e(answer.message || 'No se encontraron datos suficientes en los fragmentos analizados.')}</p>`;
-  return `<ul class="bases-findings">${answer.claims.map(c => `<li><h${level}>${e(c.text)}</h${level}>${renderQuote(c.quote)}<div class="bases-evidence-source">${c.document_id !== selectedDocument ? `<span class="bases-source-name">${e(c.name)}</span>` : ''}<button type="button" class="text-button bases-citation" data-bases-document="${e(c.document_id)}" data-bases-page="${c.page}" aria-label="Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'texto de SEACE' : 'fragmento Word'} ${c.page} de ${e(c.name)}">Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'texto de SEACE' : 'fragmento Word'} ${c.page} ${icon('arrow')}</button></div></li>`).join('')}</ul>`;
+  return `<ul class="bases-findings">${answer.claims.map(c => `<li><h${level}>${e(c.text)}</h${level}>${renderQuote(c.quote)}<div class="bases-evidence-source">${c.document_id !== selectedDocument ? `<span class="bases-source-name">${e(c.name)}</span>` : ''}<button type="button" class="text-button bases-citation" data-bases-document="${e(c.document_id)}" data-bases-page="${c.page}" aria-label="Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'fragmento de texto' : 'fragmento Word'} ${c.page} de ${e(c.name)}">Ver ${c.kind === 'pdf' ? 'página PDF' : c.kind==='text' ? 'fragmento de texto' : 'fragmento Word'} ${c.page} ${icon('arrow')}</button></div></li>`).join('')}</ul>`;
 }
 
 const headings = {
@@ -51,6 +52,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
   mounts.get(panes.summary)?.abort();
   const mount = new AbortController(); mounts.set(panes.summary, mount);
   const signal = AbortSignal.any([externalSignal, mount.signal]);
+  if(panes.activity){panes.activity.hidden=true;panes.activity.replaceChildren();}
   const base = `/api/v1/records/${encodeURIComponent(recordId)}/bases`;
   const session = basesSession(recordId);
   const kinds = ['summary', 'reader', 'chat'] as const;
@@ -70,24 +72,33 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
   try {
     await session.versionsReady;
     if(signal.aborted)return;
-    const overview = await api('bases', base+versionQuery(session), signal);
+    const [overview,files]=await Promise.all([api('bases',base+versionQuery(session),signal),loadFileInventory(recordId,session.versionId,signal)]);
     session.versionId=overview.selected_version_id||session.versionId;
     if (signal.aborted) return;
-    if (!overview.documents.length) { const [title, message] = processingNotice(overview.processing); empty(message, title); return; }
+    if(files.inventory?.version_id&&overview.selected_version_id&&files.inventory.version_id!==overview.selected_version_id){
+      files.inventory=null;files.notice='El inventario cambió durante la consulta. Actualiza la lectura para comprobar los archivos de esta versión.';
+    }
+    const documents=fileReadings(overview.documents,files.inventory);
+    if (!documents.length) {
+      const [title,message]=processingNotice(overview.processing);empty(message,title);
+      panes.reader.querySelector('[data-bases-body]')!.insertAdjacentHTML('afterbegin',renderFileInventory(files.inventory,files.notice));
+      return;
+    }
     const sourceNames:Record<string,string>={documents:'Documentos del procedimiento',clarifications:'Consultas y respuestas',supervision_letters:'Oficios de supervisión',supervision_actions:'Acciones de supervisión',supervision_notifications:'Notificaciones de supervisión',general_actions:'Acciones generales',committee:'Comité y encargado'};
-    const documentLabel=(d:BasesDocument,index:number)=>`${d.kind==='text' ? sourceNames[d.name.split(' —')[0]!]||'Texto de SEACE' : /integrad/i.test(d.name) ? 'Bases integradas' : /bases?/i.test(d.name) ? 'Bases del procedimiento' : /anex/i.test(d.name) ? 'Anexo' : 'Documento'} ${overview.documents.length>1 ? index+1+' · ' : '· '}${d.page_count} ${d.kind==='pdf' ? 'páginas PDF' : d.kind==='text' ? 'textos de SEACE' : 'fragmentos Word'}`;
-    const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento consultado<select id="bases-document-${kind}" data-bases-select>${overview.documents.map((d,index) => `<option value="${e(d.id)}" title="${e(d.name)}">${e(documentLabel(d,index))}</option>`).join('')}</select></label>`;
-    const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : d.kind==='text' ? 'textos públicos de SEACE' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
+    const documentLabel=(d:BasesDocument)=>`${d.name} · ${d.page_count} ${d.kind==='pdf'?'páginas PDF':d.kind==='docx'?'fragmentos Word':'fragmentos de texto'}`;
+    const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento consultado<select id="bases-document-${kind}" data-bases-select>${documents.map(d => `<option value="${e(d.id)}" title="${e(d.name)}">${e(documentLabel(d))}</option>`).join('')}</select></label>`;
+    const coverage = (d: BasesDocument) => `${d.page_count} ${d.kind === 'pdf' ? 'páginas PDF' : d.kind==='text' ? 'fragmentos de texto' : 'fragmentos de Word sin paginación física'}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
     setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts open><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
-    setBody('reader', `<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div><form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
+    setBody('reader', `${renderFileInventory(files.inventory,files.notice)}<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div><form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
     setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" aria-describedby="bases-chat-privacy" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p id="bases-chat-privacy" class="quiet">Al consultar, tu pregunta y fragmentos públicos de las bases se envían a Claude. Evita datos confidenciales.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
     const query = <T extends HTMLElement>(kind: keyof typeof headings, selector: string) => panes[kind].querySelector<T>(selector)!;
-    const findDocument = (id?: string) => overview.documents.find(document => document.id === id) || overview.documents[0]!;
+    const findDocument = (id?: string) => documents.find(document => document.id === id) || documents[0]!;
     let summaryDocument = findDocument(session.summaryDocument), readerDocument = findDocument(session.readerDocument);
     let chatDocument = findDocument(pendingExchange(session)?.documentId || session.chatDocument);
     session.chatDocument = chatDocument.id;
     let currentPage = Math.min(session.readerPage, readerDocument.page_count), readerOpened = false;
     let pageRequest: AbortController | null = null;
+    let activityRequest:AbortController|null=null;
     const number = query<HTMLInputElement>('reader', '[data-bases-number]');
     const messages = query<HTMLElement>('chat', '[data-bases-messages]');
     const input = query<HTMLTextAreaElement>('chat', '[data-bases-question]');
@@ -129,7 +140,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       original.href = `${API_BASE}${base}/${readerDocument.id}/original.pdf#page=${currentPage}`;
     };
     const showPage = async (documentId: string, page: number, moveToText = false) => {
-      const document = overview.documents.find(d => d.id === documentId);
+      const document = documents.find(d => d.id === documentId);
       if (!document || !Number.isInteger(page) || page < 1 || page > document.page_count) return;
       pageRequest?.abort(); pageRequest = new AbortController(); const active = pageRequest;
       readerDocument = document; currentPage = page; readerOpened = true;
@@ -137,7 +148,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       query<HTMLSelectElement>('reader', '[data-bases-select]').value = document.id;
       number.value = String(page); readerControls(true);
       query<HTMLElement>('reader', '#bases-page-error').hidden = true; number.removeAttribute('aria-invalid');
-      query<HTMLElement>('reader', '[data-bases-page-label]').textContent = `${document.kind === 'pdf' ? 'Página PDF' : document.kind==='text' ? 'Texto de SEACE' : 'Fragmento Word'} ${page} de ${document.page_count}`;
+      query<HTMLElement>('reader', '[data-bases-page-label]').textContent = `${document.kind === 'pdf' ? 'Página PDF' : document.kind==='text' ? 'Fragmento de texto' : 'Fragmento Word'} ${page} de ${document.page_count}`;
       const text = query<HTMLElement>('reader', '[data-bases-text]'); text.textContent = 'Cargando el texto de la página…'; text.setAttribute('aria-busy', 'true');
       try {
         const value = await api('page', `${base}/${documentId}/pages/${page}${versionQuery(session)}`, AbortSignal.any([signal, active.signal]));
@@ -150,7 +161,28 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
         }
       }
     };
-    query<HTMLSelectElement>('summary', '[data-bases-select]').onchange = event => { summaryDocument = overview.documents.find(d => d.id === (event.target as HTMLSelectElement).value)!; session.summaryDocument = summaryDocument.id; renderSummary(); };
+    const openCitation=(documentId:string,page:number)=>{
+      const source=overview.documents.find(document=>document.id===documentId);
+      if(!source||!Number.isInteger(page)||page<1||page>source.page_count)return;
+      if(documents.some(document=>document.id===documentId)){
+        readerOpened=true;panes.openReader();void showPage(documentId,page,true);return;
+      }
+      if(!panes.activity||!panes.openActivity)return;
+      activityRequest?.abort();activityRequest=new AbortController();const active=activityRequest;
+      const host=panes.activity;host.hidden=false;
+      host.innerHTML=`<details class="activity-source" open><summary>${e(sourceNames[source.name.split(' —')[0]!]||'Texto de SEACE')}</summary><p class="quiet">Lectura de actividad correspondiente a la versión seleccionada del expediente.</p><pre tabindex="0" aria-label="Texto de la actividad de SEACE" aria-busy="true">Consultando el texto conservado…</pre></details>`;
+      panes.openActivity();const content=host.querySelector<HTMLPreElement>('pre')!;
+      void api('page',`${base}/${documentId}/pages/${page}${versionQuery(session)}`,AbortSignal.any([signal,active.signal])).then(value=>{
+        if(!signal.aborted&&!active.signal.aborted)content.textContent=value.text||'No se conservó texto legible. Consulta la fuente en SEACE.';
+      }).catch(()=>{if(!signal.aborted&&!active.signal.aborted)content.textContent='No se pudo consultar este texto. Conservamos la referencia; vuelve a abrirla para reintentar.';}).finally(()=>{
+        if(!signal.aborted&&!active.signal.aborted){content.removeAttribute('aria-busy');content.focus({preventScroll:true});host.scrollIntoView({block:'start'});}
+      });
+    };
+    panes.reader.addEventListener('click',event=>{
+      const button=(event.target as Element).closest<HTMLButtonElement>('[data-file-reading]');
+      if(button)openCitation(button.dataset.fileReading!,1);
+    },{signal});
+    query<HTMLSelectElement>('summary', '[data-bases-select]').onchange = event => { summaryDocument = documents.find(d => d.id === (event.target as HTMLSelectElement).value)!; session.summaryDocument = summaryDocument.id; renderSummary(); };
     query<HTMLSelectElement>('reader', '[data-bases-select]').onchange = event => void showPage((event.target as HTMLSelectElement).value, 1, true);
     const memoryNote = document.createElement('p'); memoryNote.className = 'quiet';
     const newConversation = document.createElement('button'); newConversation.type = 'button'; newConversation.className = 'text-button';
@@ -177,7 +209,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     panes.reader.addEventListener('bases-reader-open', () => { if (!readerOpened) void showPage(readerDocument.id, currentPage); }, { signal });
     for (const root of [panes.summary, panes.chat]) root.addEventListener('click', event => {
       const citation = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-bases-document]');
-      if (citation) { readerOpened = true; panes.openReader(); void showPage(citation.dataset.basesDocument!, Number(citation.dataset.basesPage), true); }
+      if (citation)openCitation(citation.dataset.basesDocument!,Number(citation.dataset.basesPage));
     }, { signal });
     panes.chat.querySelectorAll<HTMLButtonElement>('[data-question]').forEach(button => { button.onclick = () => { session.draft = input.value = button.dataset.question!; input.focus(); }; });
     query<HTMLButtonElement>('chat', '[data-bases-availability]').onclick = async event => {
@@ -228,7 +260,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       await submitQuestion(session, base, chatDocument.id);
     };
     briefController = bidBrief(query<HTMLElement>('summary', '[data-bid-brief]'), recordId, signal,
-      (documentId, page) => { panes.openReader(); void showPage(documentId, page, true); },
+      openCitation,
       structured => { query<HTMLDetailsElement>('summary', '[data-bases-extracts]').open = !structured; });
     renderSummary(); renderChat(); readerControls(); restore();
     if (!panes.reader.closest('[hidden]')) void showPage(readerDocument.id, currentPage);
