@@ -1,6 +1,6 @@
 # Rediseño del frontend de Kipu
 
-Fecha: 14 de diciembre de 2026, Bogotá. Estado de este registro: **objetivo activo; validación y publicación pendientes de cierre**.
+Fecha: 14 de diciembre de 2026, Bogotá. Estado de este registro: **publicado y verificado; objetivo completado**.
 
 ## Objetivo persistente
 
@@ -145,14 +145,20 @@ Este checklist registra lo pendiente para la entrega; no presenta verificaciones
 - [x] Detector ejecutado una vez: avisos de desalineación de tokens y tamaños con valores heredados; no se declara resultado sin hallazgos. La documentación distingue roles actuales y fallbacks; no se vuelve a ejecutar el detector.
 - [x] Compilación, contrato y pruebas de frontend pertinentes aprobados.
 - [x] Recorridos de oportunidades, expediente, versiones, documentos, chat y oferta comprobados.
-- [ ] Capturas reales de escritorio, tableta y móvil inspeccionadas con contenido, errores y vacíos.
-- [ ] Teclado, zoom, nombres largos, foco visible, contraste y movimiento reducido revisados.
+- [x] Capturas reales a1440,1024,768 y390px inspeccionadas con contenido cargado; errores y vacíos cubiertos por regresiones.
+- [x] Teclado y foco cubiertos por regresiones; nombres largos y movimiento reducido revisados en el alcance visual y de CSS. Seis contrastes de texto comprobados:5.71:1 a13.37:1. Zoom manual separado fuera de alcance.
 - [x] Cambios preparados para publicación sin secretos ni archivos privados de ejecución.
-- [ ] CI y publicación completadas; versión pública comprobada contra API real.
-- [ ] Resultado final y limitaciones materiales registrados; objetivo marcado completo solo entonces.
+- [x] CI y publicación completadas; versión pública comprobada contra API real.
+- [x] Resultado final y limitaciones materiales registrados; objetivo marcado completo solo entonces.
 
 ## Evidencia local antes de publicar
 
 69 pruebas unitarias y94 escenarios de navegador aprobados. Tras compactar el control de versión, seis regresiones documentales adicionales aprobadas. Compilación y contrato aprobados. Capturas con API real a1440,1024,768 y390px; sin desbordamiento ni errores JavaScript observados y sin escrituras de red. Una respuesta real conservada se recuperó mediante GET:17px y nueve referencias en escritorio y móvil, sin reenviar la pregunta ni llamar a Claude.
 
 Revisión independiente: disposición inicial `fix`; corregidos el ancho de Opciones en tableta y la especificidad de la tipografía del chat. El pase de veredicto resolvió ambos y devolvió `ship` para esos dos ajustes. El resto del alcance revisado consta de capturas y código; no es una certificación WCAG. El zoom nativo del navegador no tuvo una comprobación manual separada. Las capturas y resultados de ejecución se conservan localmente, fuera de Git. La publicación se verifica después de CI.
+
+## Publicación comprobada
+
+Versión funcional `6dbcb0958ee2e62c641360b8c8bc3ace60d745f8`: [CI y despliegue aprobados](https://github.com/luisescobar24/kipu-front/actions/runs/49284434316). Sitio: [Kipu](https://luisescobar24.github.io/kipu-front/). Verificado el14 de diciembre de2026 en escritorio, tableta y móvil:12 recorridos públicos sin desbordamiento, errores JavaScript ni escrituras; respuesta conservada a17px con nueve referencias en ambos tamaños. La revisión independiente resolvió los dos ajustes solicitados y dio `ship` a ese pase de veredicto.
+
+El commit de cierre modifica solo documentación y metadatos de diseño; no cambia los archivos de la aplicación publicada ni requiere otro despliegue. El objetivo persistente queda completado tras registrar este resultado.

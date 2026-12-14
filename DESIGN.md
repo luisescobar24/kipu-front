@@ -263,7 +263,7 @@ Los datos se agrupan mediante alineación, espacio y límites. Dialog y toast co
 
 Cargar, vacío, error, pendiente, lectura parcial y desconexión se comunican por texto. Un fallo conserva la evidencia disponible y ofrece la recuperación correspondiente. Desconocido no se muestra como cero. El chat conserva su aviso de envío de preguntas y fragmentos públicos a Claude; los archivos privados de oferta siguen en el navegador.
 
-Las transiciones de color duran 160ms. La presión de botones habilitados usa escala `.97` con transición de 120ms; los iconos conservan la regla local `.98`. No se añade una secuencia de entrada repetida a las filas. `prefers-reduced-motion` elimina animaciones, reduce transiciones y desactiva la escala de botones y el desplazamiento suave. El expediente reduce sus propias transiciones a 0ms. En teléfono el toast se coloca sobre la navegación inferior, con la reserva de área segura correspondiente. La revisión visual pendiente debe comprobar que el foco no quede tapado por la barra inferior.
+Las transiciones de color duran 160ms. La presión de botones habilitados usa escala `.97` con transición de 120ms; los iconos conservan la regla local `.98`. No se añade una secuencia de entrada repetida a las filas. `prefers-reduced-motion` elimina animaciones, reduce transiciones y desactiva la escala de botones y el desplazamiento suave. El expediente reduce sus propias transiciones a 0ms. En teléfono el toast se coloca sobre la navegación inferior, con la reserva de área segura correspondiente. Las capturas de tarea revisadas muestran las acciones principales sobre la barra inferior. Al añadir controles debe comprobarse de nuevo que el foco y las acciones permanezcan visibles.
 
 ## Do's and Don'ts
 

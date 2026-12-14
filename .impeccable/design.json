@@ -231,12 +231,15 @@
       "note": "Las clases de componente consumen los alias semánticos. No existe una variable de ejecución por cada propiedad de cada componente."
     },
     "delivery": {
-      "status": "in_progress",
+      "status": "complete",
       "objective": "Remodelar, verificar y publicar el frontend de Kipu; continuar tras restauraciones de contexto o presupuesto.",
-      "validation": "69_unit_94_e2e_6_document_regressions_passed; reviewer_ship_for_two_fixes; public_check_pending",
-      "publication": "pending",
+      "validation": "69_unit_94_e2e_passed; 6_document_regressions_passed; two_review_fixes_resolved; 12_live_public_checks_passed; saved_answer_17px_9_references",
+      "publication": "verified_https://luisescobar24.github.io/kipu-front/",
       "record": "docs/REDISENO_FRONTEND_20261214.md",
-      "detector": "run_once_advisories_legacy_colors_and_type; not zero findings; no rerun"
+      "detector": "run_once_advisories_legacy_colors_and_type; not zero findings; no rerun",
+      "codeRevision": "6dbcb0958ee2e62c641360b8c8bc3ace60d745f8",
+      "ciRun": "49284434316",
+      "verifiedOn": "2026-12-14"
     },
     "legacyValues": {
       "typeSizes": [
