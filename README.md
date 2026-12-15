@@ -1,5 +1,7 @@
 # Kipu Front
 
+La revisión local contrasta declaraciones explícitas de plazo de entrega y monto de experiencia con una condición no ambigua de las bases; señala diferencias sin acreditar cumplimiento ni sumar facturas. La ficha distingue último intento y última observación exitosa de SEACE, y explica cuando la actualización está limitada por almacenamiento. Los campos nuevos del contrato son opcionales para mantener compatibilidad durante la publicación coordinada.
+
 El análisis comercial incorpora un perfil dental de ejemplo con datos reales del corpus: compras afines, compradores recurrentes, proveedores, precios e inventario mensual. El perfil se edita a demanda y permanece en el navegador, incluido el presupuesto. Solo se consulta al servidor la familia y la ventana temporal; los filtros locales no certifican equivalencia técnica ni vigencia. La región se conserva como referencia porque falta una ubicación de entrega verificable.
 
 Las probabilidades y la demanda futura permanecen condicionadas a evidencia suficiente. La página muestra los conteos y los motivos de no habilitar un modelo; los meses sin cargar no se interpretan como cero compras. La comparación de precios conserva unidad, moneda, etapa, corte de evidencia y fecha real de cálculo.

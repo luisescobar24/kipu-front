@@ -2544,6 +2544,18 @@
     },
     "ObjectState": {
       "properties": {
+        "codigo_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Codigo Error"
+        },
         "desde_revisado": {
           "anyOf": [
             {
@@ -2603,6 +2615,19 @@
           ],
           "default": null,
           "title": "Ultimo Error"
+        },
+        "ultimo_intento": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ultimo Intento"
         }
       },
       "title": "ObjectState",
@@ -4320,6 +4345,32 @@
           ],
           "default": null,
           "title": "Error Code"
+        },
+        "last_attempt_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Attempt At"
+        },
+        "last_success_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Success At"
         },
         "next_check_at": {
           "anyOf": [

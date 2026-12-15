@@ -135,12 +135,14 @@ export type Warnings = string[];
 export type IntervalSeconds = number;
 export type Mode = string;
 export type Note1 = string;
+export type CodigoError = string | null;
 export type DesdeRevisado = string | null;
 export type HastaRevisado = string | null;
 export type Desde = string;
 export type Hasta = string;
 export type UltimaExitosa = string | null;
 export type UltimoError = string | null;
+export type UltimoIntento = string | null;
 export type Enabled = boolean | null;
 export type Heartbeat = string | null;
 export type LastCycleOk = boolean | null;
@@ -527,6 +529,8 @@ export type Versions = SourceVersion[];
 export type CheckedAt2 = string | null;
 export type CurrentVersionId1 = string | null;
 export type ErrorCode3 = string | null;
+export type LastAttemptAt = string | null;
+export type LastSuccessAt = string | null;
 export type NextCheckAt = string | null;
 export type Status22 = string;
 export type Amount5 = string | number | null;
@@ -746,11 +750,13 @@ export interface Objects {
   [k: string]: ObjectState;
 }
 export interface ObjectState {
+  codigo_error?: CodigoError;
   desde_revisado?: DesdeRevisado;
   hasta_revisado?: HastaRevisado;
   periodo_sin_recuperar?: CoverageGap | null;
   ultima_exitosa?: UltimaExitosa;
   ultimo_error?: UltimoError;
+  ultimo_intento?: UltimoIntento;
   [k: string]: unknown;
 }
 export interface CoverageGap {
@@ -1329,6 +1335,8 @@ export interface SourceWatch {
   coverage?: Coverage3;
   current_version_id?: CurrentVersionId1;
   error_code?: ErrorCode3;
+  last_attempt_at?: LastAttemptAt;
+  last_success_at?: LastSuccessAt;
   next_check_at?: NextCheckAt;
   status: Status22;
   [k: string]: unknown;
