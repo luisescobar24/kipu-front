@@ -1,4 +1,4 @@
-/** Numeric EETT comparisons stay local and never establish technical equivalence. */
+/** Literal EETT comparisons stay local and never establish technical equivalence. */
 import type { ApiContract,Citation } from '../generated/api-contract';
 import type { OfferFile,OfferEvidence,OfferFinding } from './offer-audit';
 
@@ -10,6 +10,7 @@ interface Value {amount:number;unit:string;operator:'eq'|'min'|'max'|'gt'|'lt'}
 interface Row {label:string;key:string;raw:string;quote:string;value:Value|null}
 interface Requirement {row:Row;citation:Citation;ambiguousScope:boolean}
 const MAX_PARAMETERS=12;
+const qualitative=/^(?:material(?:es)?|composicion|acabado|superficie|esterilidad|compatibilidad|presentacion|envase|empaque|idioma|metodo(?:logia)?|principio de (?:medicion|funcionamiento))$/;
 
 function numericValue(raw:string):Value|null {
   if(raw.length>180)return null;
@@ -46,7 +47,7 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
   if(field?.status!=='observed')return [];
   const required=new Map<string,Requirement[]>();let limited=false;
   for(const source of field.evidence)for(const row of rows(source.quote)) {
-    if(!measurable.test(plain(row.raw)))continue;
+    if(!measurable.test(plain(row.raw))&&!(qualitative.test(row.key)&&/\p{L}/u.test(row.raw)))continue;
     if(!required.has(row.key)&&required.size>=MAX_PARAMETERS){limited=true;continue;}
     const entry=required.get(row.key)||[];
     const citation={...source,quote:row.quote};
@@ -85,7 +86,12 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
       finding.note='Hay más declaraciones de las que muestra este detalle. Revisa todos los archivos antes de contrastar esta característica.';
     } else {
       const expected=source.row.value,declared=found[0]!.row.value;
-      if(!expected||!declared||declared.operator!=='eq') {
+      if(qualitative.test(key)&&!measurable.test(plain(source.row.raw))&&!measurable.test(plain(found[0]!.row.raw))) {
+        const same=plain(source.row.raw).trim()===plain(found[0]!.row.raw).trim();
+        finding.note=`Bases: ${source.row.raw.trim()}. Texto leído: ${found[0]!.row.raw.trim()}. `
+          +(same?'El texto coincide literalmente al normalizar mayúsculas y tildes. ':'Los textos son distintos. ')
+          +'Confirma material, alcance, alternativas, registro sanitario y documentación. No se interpretan sinónimos ni se acredita equivalencia técnica o cumplimiento.';
+      } else if(!expected||!declared||declared.operator!=='eq') {
         finding.note='La condición o el texto leído contiene rangos, alternativas, unidades no reconocidas o condiciones adicionales. Revisa el alcance; no se eligió un valor automáticamente.';
       } else if(expected.unit!==declared.unit) {
         finding.note='Las unidades del requisito y del texto leído son distintas. No se convierten ni se asume equivalencia técnica; comprueba ambas referencias.';
@@ -103,6 +109,6 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
     findings.push(finding);
   }
   if(limited)findings.push({id:'technical:limit',label:'EETT · Comparación acotada',state:'review',evidence:[],
-    note:`Se muestran hasta ${MAX_PARAMETERS} características numéricas encontradas en los extractos. Revisa también las restantes y las condiciones cualitativas de las EETT completas.`});
+    note:`Se muestran hasta ${MAX_PARAMETERS} características numéricas o cualitativas encontradas en los extractos. Revisa también las restantes y las tablas de las EETT completas.`});
   return findings;
 }

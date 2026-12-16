@@ -100,3 +100,22 @@ it('never silently truncates findings into a supposedly complete review',()=>{
   expect(result).toHaveLength(100);expect(result.at(-1)!.id).toBe('manual:results_limit');
   expect(result.at(-1)!.state).toBe('unknown');
 });
+
+it('contrasts literal qualitative EETT without interpreting synonyms, alternatives or certifying equivalence',()=>{
+  const result=findings('Material: Polímero.\nAcabado: Libre de defectos, según registro sanitario.\nEsterilidad: Estéril (véase Nota 2).',
+    'Material: PVC.\nAcabado: Libre de defectos, según registro sanitario.\nEsterilidad: Estéril.');
+  expect(result).toHaveLength(3);expect(result.every(f=>f.state==='review')).toBe(true);
+  expect(result[0]!.note).toContain('Los textos son distintos');expect(result[0]!.note).toContain('No se interpretan sinónimos');
+  expect(result[1]!.note).toContain('coincide literalmente');expect(result[2]!.requirement!.quote).toContain('Nota 2');
+  expect(result[0]!.evidence[0]!.quote).toBe('Material: PVC.');
+});
+
+it('does not reconstruct OCR table cells or mistake arbitrary headings for qualitative conditions',()=>{
+  expect(findings('Material\nPolímero\nAcabado\nLibre de defectos','Material: PVC')).toEqual([]);
+  expect(findings('11 Matenal Polimero\np2 Acabado Libre de defectos','Material: PVC')).toEqual([]);
+  expect(findings('Responsable: Cualquier texto\nMarca: Equipo X','Responsable: Otro')).toEqual([]);
+  const missing=findings('Material: Polímero.','Composición: PVC.')[0]!;
+  expect(missing.state).toBe('not_located');expect(missing.note).toContain('otro modo');
+  const conflict=compareOfferSpecifications(report('Material: Polímero.'),[file('Material: PVC','a'),file('Material: Vidrio','b')])[0]!;
+  expect(conflict.state).toBe('attention');expect(conflict.evidence).toHaveLength(2);
+});

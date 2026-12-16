@@ -11,7 +11,8 @@ test('lee Word y PDF localmente, muestra omisiones con evidencia y elimina la se
   const brief=bidReport(record.id);
   brief.coverage.documents=2;
   const specification=brief.fields.find(f=>f.id==='specifications')!;
-  specification.evidence[0]!.quote='Capacidad de muestras: ≥ 40 posiciones.\nCapacidad de reactivos: 80 posiciones.\nVolumen de reacción mínimo: 100 uL.\nTensión: 230 V.';
+  specification.evidence[0]!.quote='Capacidad de muestras: ≥ 40 posiciones.\nCapacidad de reactivos: 80 posiciones.\nVolumen de reacción mínimo: 100 uL.\nTensión: 230 V.\nMaterial: Polímero.\nAcabado: Libre de defectos, según registro sanitario.';
+  brief.fields.push({...brief.fields.find(f=>f.id==='expert_profile')!,id:'maintenance_profile',label:'Perfil del servicio técnico y mantenimiento'});
   specification.evidence.push({...specification.evidence[0]!,document_id:'b'.repeat(64),name:'Anexo técnico.pdf',page:5,quote:'Capacidad de reactivos: 100 posiciones.'});
   await page.route('**/api/v1/**',route=>{
     const path=new URL(route.request().url()).pathname;
@@ -21,7 +22,7 @@ test('lee Word y PDF localmente, muestra omisiones con evidencia y elimina la se
   await page.goto('/#/convocatoria/offer-record/oferta');
   const xml='<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>ANEXO N° 1</w:t></w:r></w:p><w:p><w:r><w:t>Declaración jurada. RUC: 20123456789. [CONSIGNAR NOMBRE]. Presentamos nuestra propuesta para el equipo médico con los datos del postor.</w:t></w:r></w:p></w:body></w:document>';
   const pdf=Buffer.from('%PDF-1.4\n1 0 obj&lt;&lt;/Type /Catalog /Pages 2 0 R&gt;&gt;endobj\n2 0 obj&lt;&lt;/Type /Pages /Kids [3 0 R] /Count 1&gt;&gt;endobj\n3 0 obj&lt;&lt;/Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources &lt;&lt;/Font &lt;&lt;/F1 4 0 R&gt;&gt;&gt;&gt; /Contents 5 0 R&gt;&gt;endobj\n4 0 obj&lt;&lt;/Type /Font /Subtype /Type1 /BaseFont /Helvetica&gt;&gt;endobj\n5 0 obj&lt;&lt;/Length 140&gt;&gt;stream\nBT /F1 12 Tf 40 750 Td (Oferta de equipo medico. Datos del postor y certificados de experiencia para la propuesta comercial.) Tj ET\nendstream\nendobj\ntrailer&lt;&lt;/Root 1 0 R&gt;&gt;\n%%EOF'.replaceAll('&lt;','<').replaceAll('&gt;','>'));
-  await page.locator('#offer-files').setInputFiles([{name:'Oferta.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from(zipSync({'word/document.xml':strToU8(xml)}))},{name:'Experiencia.pdf',mimeType:'application/pdf',buffer:pdf},{name:'Condiciones.txt',mimeType:'text/plain',buffer:Buffer.from('Plazo de entrega ofertado: 45 días calendario.\nExperiencia del postor: monto facturado acumulado S/ 90,000.00.\nExperiencia general del personal propuesto: 2 años.\nExperiencia del personal de mantenimiento preventivo: un año.\nCapacidad de muestras: 30 posiciones.\nCapacidad de reactivos: 80 posiciones.\nVolumen de reacción mínimo: 0,10 mL.\nTensión: 230 V <img src="https://example.invalid/LOCAL_ONLY_SPEC_20261216">')}]);
+  await page.locator('#offer-files').setInputFiles([{name:'Oferta.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from(zipSync({'word/document.xml':strToU8(xml)}))},{name:'Experiencia.pdf',mimeType:'application/pdf',buffer:pdf},{name:'Condiciones.txt',mimeType:'text/plain',buffer:Buffer.from('Plazo de entrega ofertado: 45 días calendario.\nExperiencia del postor: monto facturado acumulado S/ 90,000.00.\nFormación académica: Ingeniero electrónico colegiado.\nPerfil del personal de mantenimiento: Técnico titulado en Electrónica.\nMaterial: PVC.\nAcabado: Libre de defectos, según registro sanitario.\nExperiencia general del personal propuesto: 2 años.\nExperiencia del personal de mantenimiento preventivo: un año.\nCapacidad de muestras: 30 posiciones.\nCapacidad de reactivos: 80 posiciones.\nVolumen de reacción mínimo: 0,10 mL.\nTensión: 230 V <img src="https://example.invalid/LOCAL_ONLY_SPEC_20261216">')}]);
   await expect(page.locator('[data-offer-status]')).toContainText('Archivos leídos',{timeout:60000});
   await page.locator('#offer-ruc').fill('20999999999');
   await page.getByRole('button',{name:'Revisar archivos',exact:true}).click();
@@ -37,6 +38,18 @@ test('lee Word y PDF localmente, muestra omisiones con evidencia y elimina la se
   await report.getByText('Anexos identificados en el texto (1)',{exact:true}).click();
   await expect(report).toContainText('Fragmento Word 1');expect(writes).toEqual([]);
   await report.getByText(/Controles que requieren criterio humano/).click();
+  const material=report.getByRole('heading',{name:'EETT · Material',exact:true}).locator('..');
+  await expect(material).toContainText('Los textos son distintos');
+  await expect(material).toContainText('No se interpretan sinónimos');
+  const finish=report.getByRole('heading',{name:'EETT · Acabado',exact:true}).locator('..');
+  await expect(finish).toContainText('coincide literalmente');
+  const profile=report.getByRole('heading',{name:'Perfil y formación del experto',exact:true}).locator('..');
+  await expect(profile).toContainText('no se asignan automáticamente');
+  await profile.getByText('Condiciones.txt · Fragmento de texto 1',{exact:true}).first().click();
+  await expect(profile).toContainText('Ingeniero electrónico colegiado');
+  await expect(report.getByRole('heading',{name:'Perfil del servicio técnico y mantenimiento',exact:true}).locator('..')).toContainText('Se localizaron declaraciones de formación');
+  await profile.scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('profile-and-qualitative-review.png')});
   const reactives=report.getByRole('heading',{name:'EETT · Capacidad de reactivos',exact:true}).locator('..');
   await reactives.getByText('Requisitos en las bases (2)',{exact:true}).click();
   await expect(reactives).toContainText('Anexo técnico.pdf');

@@ -1,6 +1,7 @@
 import type { ApiContract,Citation } from '../generated/api-contract';
 import { compareOfferDeclaration } from './offer-values';
 import { compareOfferSpecifications } from './offer-specifications';
+import { compareOfferProfile } from './offer-profiles';
 type Brief=ApiContract['bid_brief'];
 export interface OfferPage {position:number;text:string}
 export interface OfferFile {id:string;name:string;kind:'pdf'|'docx'|'text';pages:OfferPage[];complete:boolean;note:string}
@@ -41,8 +42,8 @@ export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFi
       }
     }
   }
-  for(const field of brief.fields.filter(f=>['experience_amount','expert_profile','expert_experience','maintenance_experience','delivery','specifications'].includes(f.id))) {
-    const comparison=disputed.has(field.id)?null:compareOfferDeclaration(field,files);
+  for(const field of brief.fields.filter(f=>['experience_amount','expert_profile','expert_experience','maintenance_profile','maintenance_experience','delivery','specifications'].includes(f.id))) {
+    const comparison=disputed.has(field.id)?null:compareOfferDeclaration(field,files)||compareOfferProfile(field,files);
     findings.push({id:`manual:${field.id}`,label:field.label,state:'review',note:field.status==='observed'?'Contrasta cantidades, moneda, acreditación y condiciones con el sustento de tu empresa. La lectura de texto no certifica suficiencia.':'La condición está pendiente de confirmar en el expediente; no se puede validar la oferta.',evidence:[],...(field.evidence[0]?{requirement:field.evidence[0]}:{})});
     if(comparison)Object.assign(findings[findings.length-1]!,comparison);
     if(disputed.has(field.id))findings[findings.length-1]!.note='El importe del expediente tiene una discrepancia entre cifras y letras. Revisa sus fuentes antes de compararlo con el sustento de tu empresa.';
@@ -51,7 +52,7 @@ export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFi
   const technical=compareOfferSpecifications(brief,files);
   if(technical.length){
     const scope=findings.find(f=>f.id==='manual:specifications')!;
-    scope.note='La comparación numérica usa características localizadas en los extractos citados; no representa todas las EETT. Revisa también compatibilidad, configuración, documentos y condiciones cualitativas.';
+    scope.note='El contraste usa características numéricas y cualitativas localizadas en los extractos citados; no representa todas las EETT. Revisa también compatibilidad, configuración, documentos y las tablas originales.';
     findings.push(...technical);
   }
   return findings.length<=100?findings:[...findings.slice(0,99),{id:'manual:results_limit',label:'Revisión acotada',state:'unknown',note:'Se alcanzó el límite de hallazgos visibles. Revisa los archivos y las EETT completas; esta selección puede omitir observaciones.',evidence:[]}];
