@@ -29,6 +29,26 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('mantiene la navegación accesible al volver de un estado sin actividad', async ({page},testInfo) => {
+  await page.goto('/#/dashboard');
+  await page.getByRole('navigation',{name:'Principal',exact:true}).getByRole('link',{name:'Estado del sistema',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Cola de enriquecimiento',exact:true})).toBeVisible();
+  await page.screenshot({path:testInfo.outputPath('operations-standard.png')});
+  // System text scaling must not make the fixed navigation untouchable.
+  if(testInfo.project.name==='mobile')await page.addStyleTag({content:'html { font-size:32px; }'});
+  await expect(page.getByRole('heading',{name:'Captura de publicaciones',exact:true}).locator('..').locator('.badge')).toHaveText('Sin actividad reciente');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  const link=page.getByRole('navigation',{name:'Principal',exact:true}).getByRole('link',{name:'Oportunidades',exact:true});
+  await expect.poll(()=>link.evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const target=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+    return !!target&&element.contains(target);
+  })).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('operations-accessible-navigation.png')});
+  await link.click();
+  await expect(page.getByRole('heading',{name:'Convocatorias médicas',exact:true})).toBeVisible();
+});
+
 test('perfil comercial muestra compradores y precios, conserva borradores y aplica presupuesto localmente', async ({ page }, testInfo) => {
   await page.clock.install();
   const requests: URL[] = [];

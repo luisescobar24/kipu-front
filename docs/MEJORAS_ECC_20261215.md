@@ -1,0 +1,15 @@
+# Confianza en las fuentes y revisión local · 15 de diciembre
+
+La revisión de ofertas compara declaraciones explícitas de plazo y monto de experiencia con una condición no ambigua de las bases. Muestra la declaración y su requisito de origen, señala diferencias entre archivos y conserva la revisión humana ante monedas, tipos de día, alternativas o fuentes múltiples. No acredita cumplimiento por el monto declarado ni suma facturas. Los archivos permanecen en el navegador.
+
+El historial distingue intento de comprobación y observación exitosa de SEACE. Los campos nuevos son opcionales: con una API anterior se conserva la lectura, sin inventar una fecha de éxito. La falta de capacidad tiene un mensaje específico y no sustituye las versiones guardadas.
+
+## Navegación móvil y CI
+
+El CI integrado detectó un bloqueo al volver de Estado del sistema a Oportunidades. La traza mostraba contenido de la página interceptando el toque del menú fijo inferior. Se reprodujo con texto al 200 %: el desbordamiento ampliaba el viewport móvil y la comparación anterior con `innerWidth` no lo detectaba.
+
+Los títulos y etiquetas de estado ahora pueden envolver. Las columnas de navegación y métricas admiten mínimo cero, y el texto largo no ensancha la página. La regresión compara el ancho desplazable con `documentElement.clientWidth`, comprueba el elemento bajo el punto de toque y navega sin forzar clics ni aumentar tiempos de espera.
+
+Validación local: contrato, 78 pruebas unitarias, compilación y 96 escenarios de Chromium en escritorio y móvil aprobados. El caso ampliado falló antes y pasó después. Capturas de estado normal y texto ampliado inspeccionadas; no se declara certificación de accesibilidad. El detector señaló tres avisos de tipografía heredados de DESIGN.md, sin cambios de tipografía en esta corrección; no se repara esa documentación como efecto secundario.
+
+La compilación conserva su aviso por un chunk mayor de 500 kB. Publicación y CI remotos se registran por separado; estas verificaciones locales no demuestran por sí solas que GitHub Pages o Render estén actualizados.
