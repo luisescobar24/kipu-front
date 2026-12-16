@@ -93,7 +93,7 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
         const difference=expected.operator==='min'?declared.amount<expected.amount:expected.operator==='max'?declared.amount>expected.amount
           :expected.operator==='gt'?declared.amount<=expected.amount:expected.operator==='lt'?declared.amount>=expected.amount:declared.amount!==expected.amount;
         finding.state=difference?'attention':'review';
-        finding.note=`Bases: ${source.row.raw}. Texto leído: ${found[0]!.row.raw}. `+(difference
+        finding.note=`Bases: ${source.row.raw.trim().replace(/\.$/,'')}. Texto leído: ${found[0]!.row.raw.trim().replace(/\.$/,'')}. `+(difference
           ? expected.operator==='eq'?'El valor difiere del observado. Confirma si corresponde al mismo parámetro y a la misma configuración. '
             :'El valor queda fuera del límite numérico expresado. Confirma ítem, condiciones y configuración. '
           :'Se localizaron valores para contrastar con la condición citada. ')
