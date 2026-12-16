@@ -5,10 +5,12 @@ export type Kind = "pdf" | "docx" | "text";
 export type Name = string;
 export type Page = number;
 export type Quote = string;
+export type Label = string;
+export type Value = string;
 export type Text = string;
 export type Claims = Citation[];
 export type Message = string | null;
-export type Label = string;
+export type Label1 = string;
 export type ObservedAt = string | null;
 export type Quote1 = string;
 export type Url = string;
@@ -60,7 +62,7 @@ export type PagesExpected = number;
 export type PagesRead = number;
 export type UnreadablePages = number;
 export type DayType = "business" | "calendar" | "mixed" | "unspecified";
-export type Label1 = string;
+export type Label2 = string;
 export type StartEvent = string | null;
 /**
  * @maxItems 12
@@ -74,7 +76,7 @@ export type Code = string;
  */
 export type Evidence = Citation[];
 export type Id3 = string;
-export type Label2 = string;
+export type Label3 = string;
 export type MaximumPoints = number | null;
 export type PointsConflict = boolean;
 /**
@@ -87,7 +89,7 @@ export type Factors = OfferFactor[];
 export type Evidence1 = Citation[];
 export type Group = "scope" | "qualification" | "delivery";
 export type Id4 = string;
-export type Label3 = string;
+export type Label4 = string;
 export type Status4 = "observed" | "review" | "not_found";
 /**
  * @maxItems 20
@@ -116,7 +118,7 @@ export type Annex = string | null;
  */
 export type Evidence3 = Citation[];
 export type Id5 = string;
-export type Label4 = string;
+export type Label5 = string;
 export type Required = boolean | null;
 export type Stage1 = "offer" | "qualification" | "contract" | "delivery" | "optional";
 /**
@@ -327,8 +329,8 @@ export type Unit1 = string | null;
 export type Items1 = Item[];
 export type CheckedAt = string | null;
 export type Complete = boolean;
-export type Label5 = string;
-export type Value = string;
+export type Label6 = string;
+export type Value1 = string;
 /**
  * @maxItems 8
  */
@@ -340,7 +342,7 @@ export type Title1 = string;
  */
 export type Entries = ProcedureEntry[];
 export type Kind6 = string;
-export type Label6 = string;
+export type Label7 = string;
 export type Note3 = string;
 export type ObservedAt4 = string | null;
 export type SourceUrl2 = string;
@@ -589,7 +591,7 @@ export type FirstPublication1 = string | null;
 export type LastPublication1 = string | null;
 export type Medical = number;
 export type Review = number;
-export type Label7 = string | null;
+export type Label8 = string | null;
 export type Total2 = number;
 export type Series = SeriesPoint[];
 export type Entity6 = string;
@@ -639,11 +641,17 @@ export interface Citation {
   name: Name;
   page: Page;
   quote: Quote;
+  table_pair?: TechnicalTablePair | null;
   text: Text;
   [k: string]: unknown;
 }
-export interface ProcedureReference {
+export interface TechnicalTablePair {
   label: Label;
+  value: Value;
+  [k: string]: unknown;
+}
+export interface ProcedureReference {
+  label: Label1;
   observed_at?: ObservedAt;
   quote: Quote1;
   url: Url;
@@ -732,7 +740,7 @@ export interface BriefCoverage {
 export interface OfferDeadline {
   day_type: DayType;
   evidence: Citation;
-  label: Label1;
+  label: Label2;
   start_event?: StartEvent;
   [k: string]: unknown;
 }
@@ -740,7 +748,7 @@ export interface OfferFactor {
   code: Code;
   evidence: Evidence;
   id: Id3;
-  label: Label2;
+  label: Label3;
   maximum_points: MaximumPoints;
   points_conflict: PointsConflict;
   [k: string]: unknown;
@@ -749,7 +757,7 @@ export interface BriefField {
   evidence: Evidence1;
   group: Group;
   id: Id4;
-  label: Label3;
+  label: Label4;
   status: Status4;
   [k: string]: unknown;
 }
@@ -771,7 +779,7 @@ export interface OfferRequirement {
   evidence: Evidence3;
   form: Citation | null;
   id: Id5;
-  label: Label4;
+  label: Label5;
   required: Required;
   stage: Stage1;
   [k: string]: unknown;
@@ -1099,7 +1107,7 @@ export interface ProcedureResource {
   complete?: Complete;
   entries?: Entries;
   kind: Kind6;
-  label: Label6;
+  label: Label7;
   note?: Note3;
   observed_at?: ObservedAt4;
   source_url?: SourceUrl2;
@@ -1113,8 +1121,8 @@ export interface ProcedureEntry {
   [k: string]: unknown;
 }
 export interface ProcedureCell {
-  label: Label5;
-  value: Value;
+  label: Label6;
+  value: Value1;
   [k: string]: unknown;
 }
 export interface Sections {
@@ -1449,7 +1457,7 @@ export interface CurrencyAmount {
   [k: string]: unknown;
 }
 export interface SeriesPoint {
-  label: Label7;
+  label: Label8;
   total: Total2;
   [k: string]: unknown;
 }

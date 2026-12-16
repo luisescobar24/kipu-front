@@ -1042,6 +1042,17 @@
           "title": "Quote",
           "type": "string"
         },
+        "table_pair": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TechnicalTablePair"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "text": {
           "title": "Text",
           "type": "string"
@@ -5000,6 +5011,28 @@
         "observed_at"
       ],
       "title": "TechnicalEvidence",
+      "type": "object"
+    },
+    "TechnicalTablePair": {
+      "properties": {
+        "label": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "TechnicalTablePair",
       "type": "object"
     },
     "TimelineEntry": {

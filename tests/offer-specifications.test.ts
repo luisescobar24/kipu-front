@@ -7,6 +7,19 @@ const file=(text:string,id='offer',complete=true):OfferFile=>({id,name:id+'.txt'
 function report(quote:string){const value=bidReport();value.fields.find(f=>f.id==='specifications')!.evidence[0]!.quote=quote;return value;}
 const findings=(source:string,offered:string)=>compareOfferSpecifications(report(source),[file(offered)]);
 
+it('contrasta celdas contiguas verificadas sin unir líneas libres o citas alteradas',()=>{
+  const quote='| Material |\n| Polimero';
+  const brief=report(quote),source=brief.fields.find(f=>f.id==='specifications')!.evidence[0]!;
+  const files=[file('Material: Polímero')];
+  expect(compareOfferSpecifications(brief,files)).toEqual([]);
+  source.table_pair={label:'| Material |',value:'| Polimero'};
+  const found=compareOfferSpecifications(brief,files)[0]!;
+  expect(found.state).toBe('review');expect(found.note).toContain('tabla OCR');
+  expect(found.requirement!.quote).toBe(quote);expect(found.evidence[0]?.quote).toBe('Material: Polímero');
+  source.table_pair.value='Acero';
+  expect(compareOfferSpecifications(brief,files)).toEqual([]);
+});
+
 it('binds each parameter to its own source and local file evidence',()=>{
   const result=findings('Capacidad de muestras: ≥ 40 posiciones.\nCapacidad de reactivos: 80 posiciones.',
     'Capacidad de muestras: 30 posiciones.\nCapacidad de reactivos: 80 posiciones.');

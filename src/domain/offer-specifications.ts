@@ -38,6 +38,17 @@ function rows(text:string):Row[] {
   return found;
 }
 
+function sourceRows(source:Citation):Row[] {
+  const pair=source.table_pair;
+  if(!pair)return rows(source.quote);
+  if(source.kind!=='pdf'||source.quote!==pair.label+'\n'+pair.value)return [];
+  const label=pair.label.replace(/^[|\s]+|[|\s:]+$/g,'');
+  const raw=pair.value.replace(/^[|\s]+|[|\s]+$/g,'');
+  const key=plain(label);
+  if(!qualitative.test(key)||!raw)return [];
+  return [{label,key,raw,quote:source.quote,value:null}];
+}
+
 function signature(row:Row):string {
   return row.value?`${row.value.operator}:${row.value.amount}:${row.value.unit}`:plain(row.raw);
 }
@@ -46,7 +57,7 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
   const field=brief.fields.find(f=>f.id==='specifications');
   if(field?.status!=='observed')return [];
   const required=new Map<string,Requirement[]>();let limited=false;
-  for(const source of field.evidence)for(const row of rows(source.quote)) {
+  for(const source of field.evidence)for(const row of sourceRows(source)) {
     if(!measurable.test(plain(row.raw))&&!(qualitative.test(row.key)&&/\p{L}/u.test(row.raw)))continue;
     if(!required.has(row.key)&&required.size>=MAX_PARAMETERS){limited=true;continue;}
     const entry=required.get(row.key)||[];
@@ -106,6 +117,7 @@ export function compareOfferSpecifications(brief:ApiContract['bid_brief'],files:
           +'Esta comparación no acredita cumplimiento ni equivalencia técnica.';
       }
     }
+    if(sources.some(s=>s.citation.table_pair))finding.note+=' La fuente es una tabla OCR. Verifica la fila, las notas y el ítem en el PDF.';
     findings.push(finding);
   }
   if(limited)findings.push({id:'technical:limit',label:'EETT · Comparación acotada',state:'review',evidence:[],
