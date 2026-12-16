@@ -8,27 +8,31 @@ import { recordHref } from './navigation';
 
 export function mountOfferReviewer(root:HTMLElement,recordId:string,signal:AbortSignal) {
   let files:OfferFile[]=[],brief:ApiContract['bid_brief']|null=null,busy=false,generation=0;
+  let reader:AbortController|null=null;
+  const cancelRead=()=>{reader?.abort();reader=null;};
   root.innerHTML=`<div class="record-panel-heading"><h2 tabindex="-1">Revisar mi oferta</h2><p>Contrasta tus archivos con los anexos y requisitos encontrados en el expediente seleccionado.</p></div><p class="offer-privacy">Los archivos se leen en este navegador. No se suben a Kipu ni se guardan para otra visita. Elimina la selección cuando termines.</p><form class="offer-input" data-offer-form><label for="offer-files">Archivos que presentarás<input id="offer-files" type="file" multiple accept=".pdf,.docx,.txt" aria-describedby="offer-file-help"></label><p id="offer-file-help" class="quiet">PDF con texto, DOCX o TXT. Hasta 10 archivos, 20 MB por archivo y 80 MB en total. Los PDF escaneados necesitan OCR.</p><label for="offer-ruc">RUC de la empresa <span class="quiet">(opcional, para contrastar datos)</span><input id="offer-ruc" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="11 dígitos" autocomplete="off"></label><div class="offer-actions"><button class="button primary" type="submit" data-offer-run disabled>Revisar archivos</button><button class="text-button" type="button" data-offer-clear disabled>Eliminar selección</button></div></form><p class="offer-status" role="status" aria-live="polite" data-offer-status>Selecciona todos los archivos de tu oferta para comenzar.</p><div data-offer-files></div><div data-offer-results></div>`;
   const input=root.querySelector<HTMLInputElement>('#offer-files')!,ruc=root.querySelector<HTMLInputElement>('#offer-ruc')!;
   const run=root.querySelector<HTMLButtonElement>('[data-offer-run]')!,clear=root.querySelector<HTMLButtonElement>('[data-offer-clear]')!;
   const status=root.querySelector<HTMLElement>('[data-offer-status]')!,results=root.querySelector<HTMLElement>('[data-offer-results]')!;
   const fileList=root.querySelector<HTMLElement>('[data-offer-files]')!;
   const fileView=()=>{fileList.innerHTML=files.length?`<details class="offer-files" open><summary>${files.length} archivos seleccionados</summary><ul>${files.map(file=>`<li><strong>${e(file.name)}</strong><span>${file.complete?'Texto leído':'Lectura pendiente o parcial'} · ${file.pages.length} ${file.kind==='pdf'?'páginas':'fragmentos'}</span><p>${e(file.note)}</p></li>`).join('')}</ul></details>`:'';};
-  const reset=()=>{generation++;files=[];brief=null;busy=false;input.value='';ruc.value='';results.innerHTML='';fileView();run.disabled=true;clear.disabled=true;input.disabled=false;status.textContent='Se eliminaron los archivos y resultados de esta visita.';};
+  const reset=()=>{generation++;cancelRead();files=[];brief=null;busy=false;input.value='';ruc.value='';results.innerHTML='';fileView();run.disabled=true;clear.disabled=true;input.disabled=false;status.textContent='Se eliminaron los archivos y resultados de esta visita.';};
   clear.onclick=reset;
   input.onchange=async()=>{
     const selected=[...(input.files||[])];if(!selected.length)return;
-    generation++;const current=generation;files=[];brief=null;results.innerHTML='';busy=true;run.disabled=true;input.disabled=true;clear.disabled=false;
+    generation++;cancelRead();const current=generation;files=[];brief=null;results.innerHTML='';busy=true;run.disabled=true;input.disabled=true;clear.disabled=false;
     if(selected.length>10||selected.reduce((n,file)=>n+file.size,0)>80*1024*1024){busy=false;input.disabled=false;input.value='';status.textContent='La selección supera el límite. Elige hasta 10 archivos y 80 MB en total.';return;}
     let chars=0;
+    reader=new AbortController();const reading=reader,readingSignal=AbortSignal.any([signal,reading.signal]);
     for(const [index,file] of selected.entries()){
       status.textContent=`Leyendo archivo ${index+1} de ${selected.length}: ${file.name}`;
-      const parsed=await readOfferFile(file);
+      const parsed=await readOfferFile(file,readingSignal);
       if(signal.aborted||current!==generation)return;
       chars+=parsed.pages.reduce((n,p)=>n+p.text.length,0);
       if(chars>2000000){parsed.pages=[];parsed.complete=false;parsed.note='Se alcanzó el límite de texto de la selección. Revisa este archivo por separado.';}
       files.push(parsed);fileView();
     }
+    if(reader===reading)reader=null;
     busy=false;input.disabled=false;run.disabled=false;
     status.textContent=files.some(file=>!file.complete)?'Hay archivos pendientes o parcialmente legibles. La revisión mostrará qué no se puede concluir.':'Archivos leídos. Puedes contrastarlos con la versión seleccionada del expediente.';
   };
@@ -47,12 +51,12 @@ export function mountOfferReviewer(root:HTMLElement,recordId:string,signal:Abort
     finally{if(!signal.aborted&&current===generation){busy=false;run.disabled=false;}}
   };
   const changed=()=>{
-    generation++;brief=null;busy=false;run.disabled=!files.length;input.disabled=false;
+    generation++;cancelRead();brief=null;busy=false;run.disabled=!files.length;input.disabled=false;
     results.innerHTML='';status.textContent=files.length?'Cambió la versión del expediente. Vuelve a revisar los archivos con las condiciones seleccionadas.':'Selecciona los archivos de tu oferta para comenzar.';
   };
   root.addEventListener('offer-source-changed',changed,{signal});
   ruc.oninput=()=>{if(results.innerHTML){results.innerHTML='';status.textContent='Cambiaste el RUC. Vuelve a revisar los archivos para actualizar el contraste.';}};
-  signal.addEventListener('abort',()=>{generation++;files=[];brief=null;input.value='';results.innerHTML='';fileList.innerHTML='';},{once:true});
+  signal.addEventListener('abort',()=>{generation++;cancelRead();files=[];brief=null;input.value='';results.innerHTML='';fileList.innerHTML='';},{once:true});
 }
 
 function renderFindings(findings:OfferFinding[],brief:ApiContract['bid_brief'],recordId:string) {

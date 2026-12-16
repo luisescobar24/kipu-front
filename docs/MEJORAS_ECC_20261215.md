@@ -44,3 +44,9 @@ La revisión local ahora localiza declaraciones con etiquetas de formación acad
 También contrasta líneas con denominaciones cualitativas acotadas, como material, acabado o esterilidad. Muestra ambos textos y distingue coincidencia literal normalizada de texto diferente, siempre para revisión. Conserva notas, alternativas, fuentes distintas y conflictos entre declaraciones. No traduce sinónimos ni reconstruye filas OCR por proximidad. Las tablas mezcladas siguen requiriendo inspección del original.
 
 Validación local: 113 pruebas unitarias, contratos, tipos y compilación aprobados. El recorrido de Word/PDF/TXT comprueba perfiles y EETT cualitativas en escritorio y móvil, ausencia de escritura/subida, texto externo escapado y eliminación de selección. Dos escenarios aprobados y capturas revisadas. No cambian proveedor, cuotas, descargas generales, Watch ni respaldos/alertas. Publicación, CI y verificación pública se registran en Kipu Vault.
+
+## Cancelación y límites de lectura · 16 de diciembre
+
+Eliminar selección, salir de la convocatoria o cambiar de versión cancela la lectura en curso. Word termina su trabajador; PDF conserva una referencia propia al trabajador nativo, incluso cuando el arranque de PDF.js no responde, y acota su limpieza. La recuperación permite seleccionar otro archivo. No cambia el almacenamiento local de ofertas ni se suben documentos.
+
+Word rechaza componentes reconocidos duplicados y comprueba su expansión real, aunque el ZIP declare otro tamaño; mantiene el límite total y la prohibición de declaraciones XML externas. Los archivos rechazados permanecen pendientes/parciales. Ocho recorridos de seguridad y archivos normales aprobados en escritorio/móvil, incluidos lectores demorados, selección nueva, XML externo y ausencia de envíos. Tipos aprobados tras el ajuste PDF. Estado de build/CI, comprobaciones públicas y límites de revisión: Kipu Vault y `Kipu Back/docs/REVISION_SEGURIDAD_ECC_20261216.md`.
