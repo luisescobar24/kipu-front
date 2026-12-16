@@ -13,6 +13,10 @@ function evidence(file:OfferFile,page:OfferPage,index:number):OfferEvidence {
 export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFinding[] {
   const findings:OfferFinding[]=[];
   const partial=!files.length||files.some(file=>!file.complete);
+  const sourceIssues=brief.source_issues||[],disputed=new Set<string>(sourceIssues.flatMap(issue=>issue.field_ids));
+  for(const issue of sourceIssues)findings.push({id:'source-issue:'+issue.id,label:'Importe del expediente por verificar',state:'attention',
+    note:`En cifras: ${issue.numeric_text}. En letras: ${issue.written_text}. Confirma la discrepancia en los originales y aclaraciones antes de contrastar este importe con tu oferta.`,
+    evidence:[],requirements:issue.evidence,requirement:issue.evidence[0]});
   for(const item of brief.requirements.filter(r=>['offer','qualification'].includes(r.stage)&&r.required!==false)) {
     const found:OfferEvidence[]=[];
     // A filename is a hint, never proof. Only literal annex headings in file text.
@@ -38,9 +42,10 @@ export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFi
     }
   }
   for(const field of brief.fields.filter(f=>['experience_amount','expert_profile','expert_experience','maintenance_experience','delivery','specifications'].includes(f.id))) {
-    const comparison=compareOfferDeclaration(field,files);
+    const comparison=disputed.has(field.id)?null:compareOfferDeclaration(field,files);
     findings.push({id:`manual:${field.id}`,label:field.label,state:'review',note:field.status==='observed'?'Contrasta cantidades, moneda, acreditación y condiciones con el sustento de tu empresa. La lectura de texto no certifica suficiencia.':'La condición está pendiente de confirmar en el expediente; no se puede validar la oferta.',evidence:[],...(field.evidence[0]?{requirement:field.evidence[0]}:{})});
     if(comparison)Object.assign(findings[findings.length-1]!,comparison);
+    if(disputed.has(field.id))findings[findings.length-1]!.note='El importe del expediente tiene una discrepancia entre cifras y letras. Revisa sus fuentes antes de compararlo con el sustento de tu empresa.';
   }
   findings.push({id:'manual:signatures',label:'Firmas, representación y envío completo',state:'review',note:'Verifica firmas válidas, poderes, folios, formatos y todos los archivos que efectivamente presentarás en SEACE. Esta revisión no realiza el envío.',evidence:[]});
   const technical=compareOfferSpecifications(brief,files);

@@ -29,6 +29,31 @@ async function fixtures(page: Page, report: (document: string) => ReturnType<typ
   });
 }
 
+test('advierte importes distintos con sus fuentes sin elegir un monto ni crear trabajos',async({page},testInfo)=>{
+  const writes:string[]=[];page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
+  const literal='Experiencia del postor: S/ 20,000.00 (Noventa mil con 00/100 soles).';
+  await fixtures(page,document=>{
+    const value=bidReport(record.id,document),field=value.fields.find(f=>f.id==='experience_amount')!;
+    field.status='review';field.evidence[0]!.quote=literal;
+    value.source_issues=[{id:'source-discrepancy',kind:'amount_words_disagree',field_ids:['experience_amount'],
+      numeric_text:'S/ 20,000.00',written_text:'Noventa mil con 00/100 soles',evidence:[field.evidence[0]!]}];
+    return value;
+  });
+  await page.route('**/api/v1/records/bid-record/bases/*/pages/*',route=>route.fulfill({json:{
+    text:literal,position:Number(new URL(route.request().url()).pathname.split('/').at(-1)),kind:'pdf',name:'Bases médicas.pdf'}}));
+  await page.goto('/#/convocatoria/bid-record/resumen');
+  const panel=page.getByRole('region',{name:'Importes por verificar',exact:true});
+  await expect(panel).toContainText('S/ 20,000.00');await expect(panel).toContainText('Noventa mil');
+  const fact=page.locator('.bid-fact').filter({has:page.locator('.bid-fact-label',{hasText:'Monto y acreditación de la experiencia'})});
+  await expect(fact).toContainText('Condición por revisar en las fuentes');
+  await panel.locator('summary').first().click();
+  await panel.scrollIntoViewIfNeeded();await page.screenshot({path:testInfo.outputPath('source-amount-issue.png'),fullPage:true});
+  await panel.locator('[data-brief-document]').first().click();
+  await expect(page.locator('[data-bases-text]')).toContainText(literal);
+  expect(writes).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+});
+
 test('resumen distingue mínimos, puntos y anexos, conserva la pregunta y abre el formato citado', async ({ page }, testInfo) => {
   const calls: URL[] = []; const writes: string[] = [];
   await fixtures(page, document => { calls.push(new URL(`https://test.invalid/?document_id=${document}`)); return bidReport(record.id, document); });

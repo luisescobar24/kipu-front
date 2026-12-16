@@ -717,6 +717,22 @@
             }
           ]
         },
+        "source_issues": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SourceIssue"
+              },
+              "maxItems": 12,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Issues"
+        },
         "source_version_id": {
           "anyOf": [
             {
@@ -4201,6 +4217,61 @@
         "source_url"
       ],
       "title": "SourceEvidence",
+      "type": "object"
+    },
+    "SourceIssue": {
+      "properties": {
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "field_ids": {
+          "items": {
+            "enum": [
+              "budget",
+              "experience_amount",
+              "bidder_experience"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Field Ids",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "amount_words_disagree",
+          "title": "Kind",
+          "type": "string"
+        },
+        "numeric_text": {
+          "maxLength": 80,
+          "title": "Numeric Text",
+          "type": "string"
+        },
+        "written_text": {
+          "maxLength": 420,
+          "title": "Written Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "field_ids",
+        "numeric_text",
+        "written_text",
+        "evidence"
+      ],
+      "title": "SourceIssue",
       "type": "object"
     },
     "SourceRevisions": {
