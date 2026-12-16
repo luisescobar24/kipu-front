@@ -60,6 +60,33 @@ test('muestra archivos añadidos después y conserva el inventario anterior sin 
   expect(writes).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('conserva celdas y vacíos de una tabla OCR y limpia la tabla al cambiar de página',async({page},testInfo)=>{
+  await fixtures(page);
+  const cell=(row:number,column:number,text:string,row_span=1)=>({row,column,text,row_span,column_span:1,bbox:[.1,.1,.5,.5],complete:true});
+  await page.route(/\/bases\/[a-f0-9]{64}\/pages\/\d+(?:\?.*)?$/,route=>{
+    const second=new URL(route.request().url()).pathname.endsWith('/2');
+    return route.fulfill({json:{position:second?2:1,text:second?'Segunda página sin tabla.':'Texto público de la tabla.',...(!second?{layout:{version:'grid-layout-1',limited:true,tables:[{
+      id:'a'.repeat(20),bbox:[.1,.1,.9,.9],rows:3,columns:3,partial:true,cells:[
+        cell(0,0,'CARGO'),cell(0,1,'PERFIL'),cell(0,2,'EXPERIENCIA'),cell(1,0,'Coordinador',2),
+        cell(1,1,'Ingeniería electrónica'),cell(1,2,'Cuatro años'),{...cell(2,1,'<img src=x onerror=alert(1)>'),complete:false}]}]}}:{})}});
+  });
+  const writes:string[]=[];page.on('request',request=>{if(request.method()!=='GET')writes.push(request.url());});
+  await page.goto('/#/convocatoria/'+record.id+'/documentos');
+  const tables=page.getByRole('region',{name:'Tablas recuperadas de esta página',exact:true});
+  await expect(tables).toBeVisible();await expect(tables).toContainText('Lectura parcial');
+  await expect(tables).toContainText('Celda no recuperada');await expect(tables).toContainText('Revisar en el original');
+  await expect(tables.getByRole('cell',{name:'Coordinador',exact:true})).toHaveAttribute('rowspan','2');
+  await expect(tables.locator('img')).toHaveCount(0);
+  const scroll=tables.getByRole('region',{name:'Tabla 1 de la página, desplazamiento horizontal',exact:true});
+  await scroll.focus();await expect(scroll).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  if((page.viewportSize()?.width||1000)<700)expect(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('table-layout.png'),fullPage:true});
+  await page.locator('[data-bases-number]').fill('2');await page.getByRole('button',{name:'Ver texto',exact:true}).click();
+  await expect(page.locator('[data-bases-text]')).toHaveText('Segunda página sin tabla.');
+  await expect(tables).toHaveCount(0);expect(writes).toEqual([]);
+});
+
 test('las referencias a texto del portal abren actividad y mantienen separado el lector de archivos',async({page})=>{
   await fixtures(page);await page.goto('/#/convocatoria/'+record.id+'/resumen');
   const fact=page.locator('.bid-fact').filter({has:page.locator('[data-brief-document="'+portal+'"]')});

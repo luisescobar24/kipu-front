@@ -461,6 +461,17 @@
           "default": null,
           "title": "Kind"
         },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableLayout"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "name": {
           "anyOf": [
             {
@@ -3869,6 +3880,69 @@
       "title": "RecordPage",
       "type": "object"
     },
+    "RecoveredTable": {
+      "properties": {
+        "bbox": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bbox",
+          "type": "array"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/TableCell"
+          },
+          "maxItems": 240,
+          "title": "Cells",
+          "type": "array"
+        },
+        "columns": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{20}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "partial": {
+          "title": "Partial",
+          "type": "boolean"
+        },
+        "rows": {
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "bbox",
+        "rows",
+        "columns",
+        "cells",
+        "partial"
+      ],
+      "title": "RecoveredTable",
+      "type": "object"
+    },
     "RegulationReference": {
       "properties": {
         "title": {
@@ -4781,6 +4855,127 @@
         "contract_number"
       ],
       "title": "SupplierProof",
+      "type": "object"
+    },
+    "TableCell": {
+      "properties": {
+        "bbox": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bbox",
+          "type": "array"
+        },
+        "blank": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Blank"
+        },
+        "column": {
+          "maximum": 11,
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "column_span": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Column Span",
+          "type": "integer"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "const": "cell_ocr",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "row": {
+          "maximum": 39,
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "row_span": {
+          "maximum": 40,
+          "minimum": 1,
+          "title": "Row Span",
+          "type": "integer"
+        },
+        "text": {
+          "maxLength": 2000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "row",
+        "column",
+        "row_span",
+        "column_span",
+        "bbox",
+        "text",
+        "complete"
+      ],
+      "title": "TableCell",
+      "type": "object"
+    },
+    "TableLayout": {
+      "properties": {
+        "limited": {
+          "title": "Limited",
+          "type": "boolean"
+        },
+        "tables": {
+          "items": {
+            "$ref": "#/$defs/RecoveredTable"
+          },
+          "maxItems": 4,
+          "title": "Tables",
+          "type": "array"
+        },
+        "version": {
+          "const": "grid-layout-1",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "tables",
+        "limited"
+      ],
+      "title": "TableLayout",
       "type": "object"
     },
     "TechnicalEvidence": {

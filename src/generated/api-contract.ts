@@ -470,15 +470,47 @@ export type Notes1 = string[];
 export type Objects1 = string[];
 export type Years = number[];
 export type Kind7 = ("pdf" | "docx" | "text") | null;
+export type Limited1 = boolean;
+/**
+ * @minItems 4
+ * @maxItems 4
+ */
+export type Bbox = unknown[];
+/**
+ * @minItems 4
+ * @maxItems 4
+ */
+export type Bbox1 = unknown[];
+export type Blank = boolean | null;
+export type Column = number;
+export type ColumnSpan = number;
+export type Complete2 = boolean;
+export type Method = "cell_ocr" | null;
+export type Row = number;
+export type RowSpan = number;
+export type Text1 = string;
+/**
+ * @maxItems 240
+ */
+export type Cells1 = TableCell[];
+export type Columns = number;
+export type Id14 = string;
+export type Partial = boolean;
+export type Rows1 = number;
+/**
+ * @maxItems 4
+ */
+export type Tables = RecoveredTable[];
+export type Version3 = "grid-layout-1";
 export type Name5 = string | null;
 export type Position = number | null;
-export type Text1 = string;
+export type Text2 = string;
 export type Note6 = string;
 export type ObservedAt8 = string | null;
 export type RecordId11 = string;
 export type Resources = ProcedureResource[];
 export type Status19 = "available" | "pending";
-export type Id14 = string;
+export type Id15 = string;
 export type Status20 = "pending";
 export type ConversationId = string | null;
 export type DocumentId3 = string;
@@ -516,7 +548,7 @@ export type Total1 = number;
 export type Unit2 = string;
 export type AfterValue = string | null;
 export type BeforeValue = string | null;
-export type Id15 = string;
+export type Id16 = string;
 export type Kind8 = string;
 export type ObservedAt10 = string;
 export type SourceDocumentId = string | null;
@@ -530,7 +562,7 @@ export type Note7 = string;
 export type RecordId12 = string;
 export type Status21 = "available" | "pending";
 export type Documents2 = number;
-export type Id16 = string;
+export type Id17 = string;
 export type InventoryComplete1 = boolean;
 export type IsCurrent = boolean;
 export type Legacy = boolean;
@@ -1275,8 +1307,36 @@ export interface Category {
 }
 export interface BasesPage {
   kind?: Kind7;
+  layout?: TableLayout | null;
   name?: Name5;
   position?: Position;
+  text: Text2;
+  [k: string]: unknown;
+}
+export interface TableLayout {
+  limited: Limited1;
+  tables: Tables;
+  version: Version3;
+  [k: string]: unknown;
+}
+export interface RecoveredTable {
+  bbox: Bbox;
+  cells: Cells1;
+  columns: Columns;
+  id: Id14;
+  partial: Partial;
+  rows: Rows1;
+  [k: string]: unknown;
+}
+export interface TableCell {
+  bbox: Bbox1;
+  blank?: Blank;
+  column: Column;
+  column_span: ColumnSpan;
+  complete: Complete2;
+  method?: Method;
+  row: Row;
+  row_span: RowSpan;
   text: Text1;
   [k: string]: unknown;
 }
@@ -1289,7 +1349,7 @@ export interface ProcedureOverview {
   [k: string]: unknown;
 }
 export interface QuestionAccepted {
-  id: Id14;
+  id: Id15;
   status: Status20;
   [k: string]: unknown;
 }
@@ -1336,7 +1396,7 @@ export interface SourceRevisions {
 export interface SourceChange {
   after_value?: AfterValue;
   before_value?: BeforeValue;
-  id: Id15;
+  id: Id16;
   kind: Kind8;
   observed_at: ObservedAt10;
   source_document_id?: SourceDocumentId;
@@ -1346,7 +1406,7 @@ export interface SourceChange {
 }
 export interface SourceVersion {
   documents: Documents2;
-  id: Id16;
+  id: Id17;
   inventory_complete: InventoryComplete1;
   is_current?: IsCurrent;
   legacy: Legacy;

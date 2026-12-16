@@ -5,6 +5,7 @@ import { escapeHtml as e, safeSource } from './format';
 import { icon } from './ui/icons';
 import { bidBrief } from './application/bid-brief';
 import { fileReadings,loadFileInventory,renderFileInventory } from './application/source-files';
+import { sourceTables } from './views/source-tables';
 
 export type Citation = ContractCitation;
 type Overview = ApiContract['bases'];
@@ -150,14 +151,23 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       query<HTMLElement>('reader', '#bases-page-error').hidden = true; number.removeAttribute('aria-invalid');
       query<HTMLElement>('reader', '[data-bases-page-label]').textContent = `${document.kind === 'pdf' ? 'Página PDF' : document.kind==='text' ? 'Fragmento de texto' : 'Fragmento Word'} ${page} de ${document.page_count}`;
       const text = query<HTMLElement>('reader', '[data-bases-text]'); text.textContent = 'Cargando el texto de la página…'; text.setAttribute('aria-busy', 'true');
+      let tables=panes.reader.querySelector<HTMLElement>('[data-source-tables]');
+      if(!tables){tables=globalThis.document.createElement('div');tables.dataset.sourceTables='';text.before(tables);}
+      tables.replaceChildren();
       try {
         const value = await api('page', `${base}/${documentId}/pages/${page}${versionQuery(session)}`, AbortSignal.any([signal, active.signal]));
-        if (!signal.aborted && !active.signal.aborted) text.textContent = value.text || 'No se pudo recuperar texto legible de esta página. Comprueba el original en SEACE.';
+        if (!signal.aborted && !active.signal.aborted) {
+          text.textContent = value.text || 'No se pudo recuperar texto legible de esta página. Comprueba el original en SEACE.';
+          tables.innerHTML=sourceTables(value.layout);
+        }
       } catch (error) { if (!signal.aborted && !active.signal.aborted) text.textContent = error instanceof Error ? error.message : 'No se pudo abrir la página. Intenta nuevamente.'; }
       finally {
         if (!signal.aborted && !active.signal.aborted) {
           text.removeAttribute('aria-busy'); readerControls();
-          if (moveToText && !panes.reader.closest('[hidden]')) { text.focus({ preventScroll: true }); text.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+          if (moveToText && !panes.reader.closest('[hidden]')) {
+            const target=tables.querySelector<HTMLElement>('[role="region"]')||text;
+            target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
         }
       }
     };
