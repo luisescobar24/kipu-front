@@ -103,6 +103,7 @@ footer p,.footer-brand span { font-size: .9375rem; }
 .dashboard-metrics dd { font-size: 1.75rem; }
 .data-panel { padding: var(--space-4); }
 .data-panel h2 { font-size: 1.25rem; }
+#operations-view .data-panel { min-width: 0; overflow-wrap: anywhere; }
 .service-panel .panel-title { flex-wrap: wrap; }
 .service-panel .panel-title > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .service-facts > *, .queue-counts > * { min-width: 0; overflow-wrap: anywhere; }

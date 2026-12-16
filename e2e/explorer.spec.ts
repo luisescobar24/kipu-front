@@ -37,7 +37,15 @@ test('mantiene la navegación accesible al volver de un estado sin actividad', a
   // System text scaling must not make the fixed navigation untouchable.
   if(testInfo.project.name==='mobile')await page.addStyleTag({content:'html { font-size:32px; }'});
   await expect(page.getByRole('heading',{name:'Captura de publicaciones',exact:true}).locator('..').locator('.badge')).toHaveText('Sin actividad reciente');
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+  const overflow=await page.evaluate(()=>({
+    viewport:document.documentElement.clientWidth,
+    width:document.documentElement.scrollWidth,
+    elements:[...document.querySelectorAll('body *')].flatMap(element=>{
+      const box=element.getBoundingClientRect();
+      return box.right>document.documentElement.clientWidth+1 ? [{tag:element.tagName,className:element.className,right:box.right}] : [];
+    }),
+  }));
+  expect(overflow.width,JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.viewport);
   const link=page.getByRole('navigation',{name:'Principal',exact:true}).getByRole('link',{name:'Oportunidades',exact:true});
   await expect.poll(()=>link.evaluate(element=>{
     const box=element.getBoundingClientRect();
