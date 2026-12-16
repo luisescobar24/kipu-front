@@ -13,13 +13,14 @@ test('lee Word y PDF localmente, muestra omisiones con evidencia y elimina la se
   await page.goto('/#/convocatoria/offer-record/oferta');
   const xml='<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>ANEXO N° 1</w:t></w:r></w:p><w:p><w:r><w:t>Declaración jurada. RUC: 20123456789. [CONSIGNAR NOMBRE]. Presentamos nuestra propuesta para el equipo médico con los datos del postor.</w:t></w:r></w:p></w:body></w:document>';
   const pdf=Buffer.from('%PDF-1.4\n1 0 obj&lt;&lt;/Type /Catalog /Pages 2 0 R&gt;&gt;endobj\n2 0 obj&lt;&lt;/Type /Pages /Kids [3 0 R] /Count 1&gt;&gt;endobj\n3 0 obj&lt;&lt;/Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources &lt;&lt;/Font &lt;&lt;/F1 4 0 R&gt;&gt;&gt;&gt; /Contents 5 0 R&gt;&gt;endobj\n4 0 obj&lt;&lt;/Type /Font /Subtype /Type1 /BaseFont /Helvetica&gt;&gt;endobj\n5 0 obj&lt;&lt;/Length 140&gt;&gt;stream\nBT /F1 12 Tf 40 750 Td (Oferta de equipo medico. Datos del postor y certificados de experiencia para la propuesta comercial.) Tj ET\nendstream\nendobj\ntrailer&lt;&lt;/Root 1 0 R&gt;&gt;\n%%EOF'.replaceAll('&lt;','<').replaceAll('&gt;','>'));
-  await page.locator('#offer-files').setInputFiles([{name:'Oferta.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from(zipSync({'word/document.xml':strToU8(xml)}))},{name:'Experiencia.pdf',mimeType:'application/pdf',buffer:pdf},{name:'Condiciones.txt',mimeType:'text/plain',buffer:Buffer.from('Plazo de entrega ofertado: 45 días calendario.\nExperiencia del postor: monto facturado acumulado S/ 90,000.00.')}]);
+  await page.locator('#offer-files').setInputFiles([{name:'Oferta.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from(zipSync({'word/document.xml':strToU8(xml)}))},{name:'Experiencia.pdf',mimeType:'application/pdf',buffer:pdf},{name:'Condiciones.txt',mimeType:'text/plain',buffer:Buffer.from('Plazo de entrega ofertado: 45 días calendario.\nExperiencia del postor: monto facturado acumulado S/ 90,000.00.\nExperiencia general del personal propuesto: 2 años.\nExperiencia del personal de mantenimiento preventivo: un año.')}]);
   await expect(page.locator('[data-offer-status]')).toContainText('Archivos leídos',{timeout:60000});
   await page.locator('#offer-ruc').fill('20999999999');
   await page.getByRole('button',{name:'Revisar archivos',exact:true}).click();
   const report=page.locator('[data-offer-results]');await expect(report).toContainText('Posible campo sin completar');await expect(report).toContainText('RUC diferente al declarado');
   await expect(report).toContainText('supera el plazo');
   await expect(report).toContainText('es menor que el monto');
+  await expect(report.getByText(/es menor que la experiencia observada/)).toHaveCount(2);
   await page.screenshot({path:testInfo.outputPath('offer-declarations.png'),fullPage:true});
   await report.getByText('Anexos identificados en el texto (1)',{exact:true}).click();
   await expect(report).toContainText('Fragmento Word 1');expect(writes).toEqual([]);

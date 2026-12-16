@@ -13,3 +13,11 @@ Los títulos y etiquetas de estado ahora pueden envolver. Las columnas de navega
 Validación local: contrato, 78 pruebas unitarias, compilación y 96 escenarios de Chromium en escritorio y móvil aprobados. El caso ampliado falló antes y pasó después. Capturas de estado normal y texto ampliado inspeccionadas; no se declara certificación de accesibilidad. El detector señaló tres avisos de tipografía heredados de DESIGN.md, sin cambios de tipografía en esta corrección; no se repara esa documentación como efecto secundario.
 
 La compilación conserva su aviso por un chunk mayor de 500 kB. Publicación y CI remotos se registran por separado; estas verificaciones locales no demuestran por sí solas que GitHub Pages o Render estén actualizados.
+
+## Experiencia declarada del personal
+
+La comparación local incorpora experiencia general del personal propuesto y experiencia del personal de mantenimiento preventivo o correctivo. Solo interpreta una duración explícita, expresada en años o meses, dentro de una línea identificada como declaración. Contrasta con una única evidencia del requisito y conserva ambos fragmentos. Los números del uno al diez escritos en palabras también pueden leerse; otros formatos quedan para revisión.
+
+Ejemplo: bases con tres años de experiencia general y declaración de dos años producen una observación para comprobar persona, actividad, fechas y acreditación. La declaración no demuestra experiencia. No se suman períodos de CV, no se convierten meses a años y no se equipara mantenimiento correctivo con preventivo. Rangos, alternativas, duraciones decimales, condiciones múltiples y fuentes ambiguas conservan el contraste humano; tampoco se decide equivalencia técnica de EETT.
+
+Verificación: 87 unitarias aprobadas, tipos y compilación correctos; dos recorridos de archivos locales en escritorio/móvil aprobados y capturas inspeccionadas. El recorrido comprueba que no se envían solicitudes de escritura ni se conserva el RUC de la oferta en almacenamiento local. CI y publicación de este incremento se registran en Kipu Vault.

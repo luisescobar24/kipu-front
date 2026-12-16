@@ -50,3 +50,43 @@ it('ignores unrelated numbers and never upgrades an unreadable requirement',()=>
   const report=bidReport();report.fields.find(f=>f.id==='delivery')!.status='not_found';
   expect(auditOffer(report,[file('Plazo de entrega: 45 días calendario')]).find(f=>f.id==='manual:delivery')!.evidence).toHaveLength(0);
 });
+
+it('compares explicit personnel durations with the same activity and preserves both sources',()=>{
+  const expert=finding('Experiencia general del personal propuesto: 2 años.','expert_experience');
+  expect(expert.state).toBe('attention');
+  expect(expert.note).toContain('tres años');
+  expect(expert.note).toContain('persona, actividad, fechas y acreditación');
+  expect(expert.evidence[0]!.quote).toContain('2 años');
+  expect(expert.requirement?.quote).toContain('tres años');
+  const maintenance=finding('Experiencia del personal de mantenimiento preventivo: un año.','maintenance_experience');
+  expect(maintenance.state).toBe('attention');
+  expect(maintenance.note).toContain('dos años');
+  expect(finding('Experiencia general del personal propuesto: 4 años.','expert_experience').note).toContain('no acredita cumplimiento');
+});
+
+it('leaves different duration units and maintenance activities to human review',()=>{
+  const months=finding('Experiencia general del personal propuesto: 36 meses.','expert_experience');
+  expect(months.state).toBe('review');expect(months.note).toContain('unidades de duración');
+  const corrective=finding('Experiencia del personal de mantenimiento correctivo: 1 año.','maintenance_experience');
+  expect(corrective.state).toBe('review');expect(corrective.note).toContain('actividades distintas');
+});
+
+it.each([
+  'CV: del 2020 al 2026 como ingeniero.',
+  'Experiencia de la empresa: 1 año en mantenimiento preventivo.',
+  'Experiencia general del personal propuesto: entre 1 y 3 años.',
+  'Experiencia general del personal propuesto: 1.5 años.',
+  'Experiencia general del personal propuesto: -3 años.',
+  'Experiencia general del personal propuesto: 1 año general y 2 años específica.',
+])('does not infer personnel experience from dates, company activity or ambiguous values: %s',text=>{
+  expect(finding(text,'expert_experience').evidence).toHaveLength(0);
+});
+
+it('does not choose among conflicting personnel declarations or multiple requirements',()=>{
+  const report=bidReport();
+  const result=auditOffer(report,[file('Experiencia general del personal propuesto: 2 años.','a'),file('Experiencia general del personal propuesto: 5 años.','b')]).find(f=>f.id==='manual:expert_experience')!;
+  expect(result.state).toBe('attention');expect(result.evidence).toHaveLength(2);
+  const field=report.fields.find(f=>f.id==='expert_experience')!;
+  field.evidence.push({...field.evidence[0]!,quote:'Experiencia general de cinco años.'});
+  expect(auditOffer(report,[file('Experiencia general del personal propuesto: 2 años.')]).find(f=>f.id==='manual:expert_experience')!.evidence).toHaveLength(0);
+});
