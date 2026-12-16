@@ -1,10 +1,11 @@
 import type { ApiContract,Citation } from '../generated/api-contract';
 import { compareOfferDeclaration } from './offer-values';
+import { compareOfferSpecifications } from './offer-specifications';
 type Brief=ApiContract['bid_brief'];
 export interface OfferPage {position:number;text:string}
 export interface OfferFile {id:string;name:string;kind:'pdf'|'docx'|'text';pages:OfferPage[];complete:boolean;note:string}
 export interface OfferEvidence {fileId:string;fileName:string;kind:OfferFile['kind'];position:number;quote:string}
-export interface OfferFinding {id:string;label:string;state:'located'|'not_located'|'unknown'|'review'|'attention';note:string;evidence:OfferEvidence[];requirement?:Citation}
+export interface OfferFinding {id:string;label:string;state:'located'|'not_located'|'unknown'|'review'|'attention';note:string;evidence:OfferEvidence[];requirement?:Citation;requirements?:Citation[]}
 const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function evidence(file:OfferFile,page:OfferPage,index:number):OfferEvidence {
   return {fileId:file.id,fileName:file.name,kind:file.kind,position:page.position,quote:page.text.slice(Math.max(0,index-60),Math.max(0,index-60)+420)};
@@ -42,5 +43,11 @@ export function auditOffer(brief:Brief,files:OfferFile[],declaredRuc=''):OfferFi
     if(comparison)Object.assign(findings[findings.length-1]!,comparison);
   }
   findings.push({id:'manual:signatures',label:'Firmas, representación y envío completo',state:'review',note:'Verifica firmas válidas, poderes, folios, formatos y todos los archivos que efectivamente presentarás en SEACE. Esta revisión no realiza el envío.',evidence:[]});
-  return findings.slice(0,100);
+  const technical=compareOfferSpecifications(brief,files);
+  if(technical.length){
+    const scope=findings.find(f=>f.id==='manual:specifications')!;
+    scope.note='La comparación numérica usa características localizadas en los extractos citados; no representa todas las EETT. Revisa también compatibilidad, configuración, documentos y condiciones cualitativas.';
+    findings.push(...technical);
+  }
+  return findings.length<=100?findings:[...findings.slice(0,99),{id:'manual:results_limit',label:'Revisión acotada',state:'unknown',note:'Se alcanzó el límite de hallazgos visibles. Revisa los archivos y las EETT completas; esta selección puede omitir observaciones.',evidence:[]}];
 }
