@@ -34,6 +34,7 @@ let currentPage: Page | null = null;
 let request: AbortController | null = null;
 let refreshInProgress = false;
 let statusInProgress = false;
+let nextStatusCheck = 0;
 let pollInProgress = false;
 let lastDataRead: string | null = null;
 let confirmedRevision: string | null = null;
@@ -363,6 +364,7 @@ let lastStatus: CollectorStatus | null = null;
 async function loadStatus() {
   if (statusInProgress) return;
   statusInProgress = true;
+  nextStatusCheck = Date.now() + 60000;
   try {
     lastStatus = await api('collector', '/api/v1/collector/status');
     const errors = lastStatus.runtime.last_cycle_ok===false || !!lastStatus.source_access || Object.values(lastStatus.objects).some(state => !!state.ultimo_error);
@@ -485,7 +487,10 @@ async function pollUpdates() {
   if (currentRoute !== 'opportunities' || document.hidden || configurationError() || pollInProgress || Date.now() < retryAt) return;
   pollInProgress = true;
   try {
-    await Promise.allSettled([loadStatus(), refresh(true)]);
+    // The collector targets a minute. A slow status request must never
+    // prevent subsequent 15-second listing revision checks.
+    if (Date.now() >= nextStatusCheck) void loadStatus();
+    await refresh(true);
   } finally { pollInProgress = false; }
 }
 setInterval(() => { void pollUpdates(); }, 15000);

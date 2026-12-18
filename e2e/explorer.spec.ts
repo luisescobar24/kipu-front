@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { intelligence } from './fixtures/intelligence';
 import { commercialOverview, intelligenceStatus } from './fixtures/dashboard';
 import { marketReport } from './fixtures/market';
@@ -526,8 +526,32 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
   expect(query).toBe('jeringas');
 });
 
-test('evita recargar un listado estable y detecta cambios de revisión', async ({ page }) => {
+async function setupPollingClock(page: Page) {
   await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+5000));
+  await page.addInitScript(()=>{
+    let active=0;
+    const original=window.fetch.bind(window);
+    window.fetch=async (...args)=>{
+      active++;
+      try {
+        const response=await original(...args);
+        await response.clone().arrayBuffer();
+        return response;
+      } finally { active--; }
+    };
+    Object.defineProperty(window,'pendingKipuRequests',{get:()=>active});
+  });
+  return async () => {
+    await page.clock.fastForward(15000);
+    // A routed request may already be counted while its response is in flight.
+    await expect.poll(()=>page.evaluate(()=>Reflect.get(window,'pendingKipuRequests')),
+      {intervals:[10,20,50],timeout:4000}).toBe(0);
+  };
+}
+
+test('evita recargar un listado estable y detecta cambios de revisión', async ({ page }) => {
+  const tick=await setupPollingClock(page);
   let revision = 'a'.repeat(32);
   let checks = 0;
   let reads = 0;
@@ -542,12 +566,14 @@ test('evita recargar un listado estable y detecta cambios de revisión', async (
   });
   await page.goto('/');
   await expect(page.locator('#search-results')).toBeVisible();
-  await page.clock.fastForward(15001);
-  await expect.poll(()=>reads).toBe(2);
-  await page.clock.fastForward(15001);
-  await expect.poll(()=>checks).toBe(2);
+  await tick();
+  expect(reads).toBe(2);
+  await tick();
+  expect(checks).toBe(2);
+  expect(reads).toBe(2);
   revision='b'.repeat(32);
-  await page.clock.fastForward(15001);
+  await tick();
+  expect(checks).toBe(3);
   await expect(page.locator('#records')).toContainText(revision);
   expect(reads).toBe(3);
 });
@@ -589,23 +615,11 @@ test('ante 503 y copia inválida ofrece SEACE sin presentar resultados vacíos',
 
 test('media hora sin cambios evita al menos el 90 % de lecturas completas',async({page})=>{
   test.setTimeout(90000);
-  await page.clock.install();
-  await page.clock.pauseAt(new Date(Date.now()+5000));
-  await page.addInitScript(()=>{
-    let active=0;
-    const original=window.fetch.bind(window);
-    window.fetch=async (...args)=>{
-      active++;
-      try {
-        const response=await original(...args);
-        await response.clone().arrayBuffer();
-        return response;
-      } finally { active--; }
-    };
-    Object.defineProperty(window,'pendingKipuRequests',{get:()=>active});
-  });
+  const tick=await setupPollingClock(page);
   let checks=0;
   let reads=0;
+  let statuses=0;
+  await page.route('**/api/v1/collector/status',route=>{statuses++;return route.fallback();});
   await page.route('**/api/v1/records',route=>{
     checks++;
     return route.fulfill({status:200,headers:{'X-Listing-Revision':'f'.repeat(32),
@@ -614,13 +628,13 @@ test('media hora sin cambios evita al menos el 90 % de lecturas completas',async
   await page.route('**/api/v1/records?**',route=>{reads++;return route.fallback();});
   await page.goto('/');
   await expect(page.locator('#search-results')).toBeVisible();
-  for(let i=0;i<120;i++){
-    await page.clock.fastForward(15000);
-    await page.waitForFunction(()=>Reflect.get(window,'pendingKipuRequests')===0,undefined,{polling:20,timeout:3000});
-  }
+  for(let i=0;i<120;i++) await tick();
   expect(checks).toBe(120);
+  expect(statuses).toBe(31);
   expect(reads).toBeGreaterThanOrEqual(6);
   expect(reads).toBeLessThanOrEqual(12);
+  await page.locator('#refresh').click();
+  await expect.poll(()=>statuses).toBe(32);
 });
 
 test('conserva los resultados cuando falla una actualización automática', async ({ page }) => {
@@ -652,9 +666,14 @@ test('una consulta lenta del estado no retrasa las nuevas oportunidades', async 
     items: [{ ...record, nomenclature: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO' }], total: 1, page: 1, page_size: 20, unit: 'publicaciones',
   } }));
   try {
-    await page.clock.fastForward(15001);
+    await page.clock.fastForward(60001);
     await expect.poll(() => statusRequested).toBe(true);
     await expect(page.getByRole('link', { name: 'LP-ACTUALIZADA-SIN-ESPERAR-ESTADO', exact: true })).toBeVisible();
+    await page.route('**/api/v1/records?**', route => route.fulfill({ json: {
+      items: [{ ...record, nomenclature: 'LP-SEGUNDA-ACTUALIZACION' }], total: 1, page: 1, page_size: 20, unit: 'publicaciones',
+    } }));
+    await page.clock.fastForward(15001);
+    await expect(page.locator('#records')).toContainText('LP-SEGUNDA-ACTUALIZACION');
   } finally { releaseStatus(); }
 });
 
