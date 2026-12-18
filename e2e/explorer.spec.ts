@@ -574,6 +574,42 @@ test('un visitante nuevo ve la copia médica ante 402 y recupera la búsqueda si
   await expect(copy).toBeHidden();
 });
 
+test('media hora sin cambios evita al menos el 90 % de lecturas completas',async({page})=>{
+  test.setTimeout(90000);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+5000));
+  await page.addInitScript(()=>{
+    let active=0;
+    const original=window.fetch.bind(window);
+    window.fetch=async (...args)=>{
+      active++;
+      try {
+        const response=await original(...args);
+        await response.clone().arrayBuffer();
+        return response;
+      } finally { active--; }
+    };
+    Object.defineProperty(window,'pendingKipuRequests',{get:()=>active});
+  });
+  let checks=0;
+  let reads=0;
+  await page.route('**/api/v1/records',route=>{
+    checks++;
+    return route.fulfill({status:200,headers:{'X-Listing-Revision':'f'.repeat(32),
+      'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'X-Listing-Revision'}});
+  });
+  await page.route('**/api/v1/records?**',route=>{reads++;return route.fallback();});
+  await page.goto('/');
+  await expect(page.locator('#search-results')).toBeVisible();
+  for(let i=0;i<120;i++){
+    await page.clock.fastForward(15000);
+    await page.waitForFunction(()=>Reflect.get(window,'pendingKipuRequests')===0,undefined,{polling:20,timeout:3000});
+  }
+  expect(checks).toBe(120);
+  expect(reads).toBeGreaterThanOrEqual(6);
+  expect(reads).toBeLessThanOrEqual(12);
+});
+
 test('conserva los resultados cuando falla una actualización automática', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');

@@ -39,6 +39,8 @@ let lastDataRead: string | null = null;
 let confirmedRevision: string | null = null;
 let retryAt = 0;
 let failures = 0;
+let lastExport: { query: string; at: number } | null = null;
+let exporting = false;
 let detailRequest: AbortController | null = null;
 let activeRecordId: string | null = null;
 let activeRecord: Procurement | null = null;
@@ -105,7 +107,7 @@ function renderPage(page: Page) {
   el('#page-info').textContent = page.total ? `${number((page.page - 1) * page.page_size + 1)}–${number(Math.min(page.page * page.page_size, page.total))} de ${number(page.total)}` : '0 resultados';
   el<HTMLButtonElement>('#previous').disabled = page.page <= 1;
   el<HTMLButtonElement>('#next').disabled = page.page >= totalPages || page.page >= 10000;
-  el<HTMLButtonElement>('#export').disabled = !page.total;
+  el<HTMLButtonElement>('#export').disabled = exporting || !page.total;
   el('#records').querySelectorAll<HTMLElement>('[data-record]').forEach(link => { link.onclick = event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); openRecord(link.dataset.record!, link.dataset.antecedents === 'true');
@@ -137,10 +139,10 @@ async function refresh(background = false) {
   try {
     const params = queryParams(filters);
     let revision: string | null = null;
-    if (background && !failures && lastDataRead && Date.now() - Date.parse(lastDataRead) < 300000) {
+    if (background && !failures && lastDataRead) {
       revision = await listingRevision(signal);
       if (signal.aborted || currentRoute !== 'opportunities' || document.hidden) return;
-      if (revision && confirmedRevision === revision) return;
+      if (revision && confirmedRevision === revision && Date.now() - Date.parse(lastDataRead) < 300000) return;
     }
     const [page, summary] = await Promise.all([api('records', `/api/v1/records?${params}`, signal), api('summary', `/api/v1/summary?${params}`, signal)]);
     if (signal.aborted) return;
@@ -157,6 +159,7 @@ async function refresh(background = false) {
     if (signal.aborted) return;
     const unavailable = !(error instanceof ApiError) || ['network','timeout'].includes(error.kind)
       || error.status >= 500 || [402,429].includes(error.status);
+    if (!unavailable) failures = retryAt = 0;
     if (unavailable) {
       failures = Math.min(6, failures + 1);
       retryAt = Date.now() + Math.max(30000 * 2 ** (failures - 1),
@@ -222,10 +225,17 @@ el('#previous').onclick = () => { filters.page--; void refresh(); };
 el('#next').onclick = () => { filters.page++; void refresh(); };
 el('#refresh').onclick = () => { void refresh(); void loadStatus(); };
 el('#export').onclick = async () => {
+  const query = queryParams(filters).toString();
+  if (exporting) return;
+  if (lastExport?.query === query && Date.now() - lastExport.at < 30000) {
+    toast('Ya descargaste esta selección. Espera 30 segundos para repetir la exportación.');
+    return;
+  }
+  exporting = true;
   const button = el<HTMLButtonElement>('#export'); button.disabled = true;
-  try { await downloadCsv(filters); toast('La descarga está lista.'); }
+  try { await downloadCsv(filters); lastExport = {query,at:Date.now()}; toast('La descarga está lista.'); }
   catch (error) { toast(error instanceof Error ? error.message : 'No se pudo exportar.'); }
-  finally { button.disabled = !currentPage?.total; }
+  finally { exporting = false; button.disabled = !currentPage?.total; }
 };
 
 function openRecord(ident: string, focusAntecedents = false) {
