@@ -1,3 +1,8 @@
+.continuity { padding: 1.25rem; overflow-wrap: anywhere; line-height: 1.55; }
+.continuity ul { padding: 0; list-style: none; }
+.continuity li { padding-block: 1rem; border-top: 1px solid currentColor; }
+.continuity li p { margin-block: .4rem; }
+.continuity li a { display: inline-block; padding: .5rem; text-decoration: underline; }
 /* Kipu workspace: navigation, search and reading share the semantic theme. */
 html { scroll-padding-bottom: 6rem; }
 body { font-size: 1rem; }

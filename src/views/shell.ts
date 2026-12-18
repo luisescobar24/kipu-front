@@ -34,6 +34,7 @@ export function renderShell(): string {
           <div class="content-heading"><div><h2 id="dataset-title">Convocatorias médicas</h2></div><button id="refresh" class="button outline small">${icon('refresh')} Actualizar</button></div>
           <p id="data-sync" class="context-note" role="status" hidden></p>
           <div id="error-state" class="error-state" role="alert" hidden></div>
+          <section id="continuity" class="card continuity" aria-label="Última lista guardada" hidden></section>
           <div id="loading" class="loading" role="status"><span class="spinner"></span><span>Consultando oportunidades…<br><span class="quiet">El primer acceso puede tardar cerca de un minuto.</span></span></div>
           <div id="search-results" hidden>
             <details class="selection-breakdown"><summary>Distribución de esta búsqueda</summary><p id="dataset-note" class="context-note">Una lista por proceso, con su procedencia. Confirma los plazos de participación en SEACE.</p><section class="metrics selection-metrics" aria-label="Resumen de la selección" id="metrics"></section><div class="insight-grid"><section class="card chart-card"><div class="card-title"><h3 id="chart-title">Actividad por mes</h3></div><div id="chart"></div></section><section class="card entities-card"><div class="card-title"><h3>Entidades de esta búsqueda</h3></div><ol id="top-entities"></ol></section></div></details>

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       publish_preview:
@@ -18,18 +20,31 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.snapshot.outputs.changed }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
           cache: npm
+      - name: Preparar lista médica de contingencia
+        id: snapshot
+        if: github.event_name != 'pull_request' && vars.API_BASE_URL != ''
+        run: node scripts/continuity.mjs
+        env:
+          API_URL: ${{ vars.API_BASE_URL }}
       - run: npm ci
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
       - run: npm run contracts:check
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
       - run: npm test
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
       - name: Navegador para pruebas
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
         run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
       - name: Guardar fallos del navegador
         if: failure()
         uses: actions/upload-artifact@v7.0.2
@@ -46,15 +61,18 @@ jobs:
         if: github.event_name != 'pull_request' && vars.API_BASE_URL == ''
         run: echo '::notice::API_BASE_URL pendiente. La interfaz solo se publica si se solicitó expresamente publish_preview; mostrará que los datos aún no están conectados.'
       - name: Compilar
+        if: github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true'
         env:
           VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: npm run build
+      - run: cp continuidad.json dist/continuidad.json
+        if: steps.snapshot.outcome == 'success' && (github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true')
       - uses: actions/upload-pages-artifact@v5.0.0
-        if: github.event_name != 'pull_request' && (vars.API_BASE_URL != '' || inputs.publish_preview == true)
+        if: github.event_name != 'pull_request' && (vars.API_BASE_URL != '' || inputs.publish_preview == true) && (github.event_name != 'schedule' || steps.snapshot.outputs.changed == 'true')
         with:
           path: dist
   deploy:
-    if: github.event_name != 'pull_request' && (vars.API_BASE_URL != '' || inputs.publish_preview == true)
+    if: github.event_name != 'pull_request' && (vars.API_BASE_URL != '' || inputs.publish_preview == true) && (github.event_name != 'schedule' || needs.build.outputs.publish == 'true')
     needs: build
     runs-on: ubuntu-latest
     permissions:

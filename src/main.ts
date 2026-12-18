@@ -22,7 +22,8 @@ import { recordReturnLink, renderRecordPage, selectRecordSection } from './views
 import { dashboardController } from './application/dashboard-controller';
 import { commercialWorkspace } from './application/commercial-workspace';
 import { renderCommercial, renderOperations } from './views/dashboards';
-import { API_BASE, api, configurationError, downloadCsv } from './api';
+import { API_BASE, api, ApiError, configurationError, downloadCsv, listingRevision } from './api';
+import { showContinuity } from './application/continuity';
 import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, validateDates } from './format';
 import type { CollectorStatus, Filters, Metadata, Page, Procurement, Summary } from './types';
 
@@ -35,6 +36,9 @@ let refreshInProgress = false;
 let statusInProgress = false;
 let pollInProgress = false;
 let lastDataRead: string | null = null;
+let confirmedRevision: string | null = null;
+let retryAt = 0;
+let failures = 0;
 let detailRequest: AbortController | null = null;
 let activeRecordId: string | null = null;
 let activeRecord: Procurement | null = null;
@@ -113,7 +117,8 @@ function renderPage(page: Page) {
   }
 }
 async function refresh(background = false) {
-  if (background && (refreshInProgress || !currentPage || filters.dataset === 'historico' || filters.page !== 1 || el<HTMLDialogElement>('#dialog').open)) return;
+  if (background && (refreshInProgress || el<HTMLDialogElement>('#dialog').open ||
+      (!failures && (!currentPage || filters.dataset === 'historico' || filters.page !== 1)))) return;
   el('#filter-error').hidden = true;
   const error = validateDates(filters);
   if (error) { el('#filter-error').textContent = error; el('#filter-error').hidden = false; return; }
@@ -123,22 +128,41 @@ async function refresh(background = false) {
   const signal = activeRequest.signal;
   refreshInProgress = true;
   if (!background) {
+    confirmedRevision = null;
+    el('#continuity').hidden = true;
+    el('#data-sync').hidden = true;
     el('#error-state').hidden = true; el('#loading').hidden = false; el('#search-results').hidden = true;
     el<HTMLButtonElement>('#refresh').disabled = true;
   }
   try {
     const params = queryParams(filters);
+    let revision: string | null = null;
+    if (background && !failures && lastDataRead && Date.now() - Date.parse(lastDataRead) < 300000) {
+      revision = await listingRevision(signal);
+      if (signal.aborted || currentRoute !== 'opportunities' || document.hidden) return;
+      if (revision && confirmedRevision === revision) return;
+    }
     const [page, summary] = await Promise.all([api('records', `/api/v1/records?${params}`, signal), api('summary', `/api/v1/summary?${params}`, signal)]);
     if (signal.aborted) return;
     if (page.items.some(record => record.medical_mask <= 0)) throw Error('La respuesta incluye registros fuera del filtro médico. Vuelve a actualizar.');
     renderSummary(summary); renderPage(page); el('#search-results').hidden = false;
+    confirmedRevision = revision;
+    failures = retryAt = 0;
+    el('#continuity').hidden = true;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
     el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset !== 'historico' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
     el('#data-sync').hidden = false;
   } catch (error) {
     if (signal.aborted) return;
-    if (background) {
+    const unavailable = !(error instanceof ApiError) || ['network','timeout'].includes(error.kind)
+      || error.status >= 500 || [402,429].includes(error.status);
+    if (unavailable) {
+      failures = Math.min(6, failures + 1);
+      retryAt = Date.now() + Math.max(30000 * 2 ** (failures - 1),
+        error instanceof ApiError ? (error.retryAfterSeconds ?? 0) * 1000 : 0);
+    }
+    if (background && currentPage && !el('#search-results').hidden) {
       el('#data-sync').textContent = `No pudimos actualizar ahora. Conservamos los resultados${lastDataRead ? ` de ${dateTime(lastDataRead)}` : ''}.`;
       el('#data-sync').hidden = false;
       return;
@@ -146,6 +170,7 @@ async function refresh(background = false) {
     el('#error-state').innerHTML = `<h3>${API_BASE ? 'No pudimos cargar la información' : 'Conexión con datos en preparación'}</h3><p>${e(error instanceof Error ? error.message : 'Error inesperado.')}</p>${API_BASE ? '<button class="button outline" id="retry">Volver a intentar</button>' : '<p>Puedes conocer la interfaz mientras se completa la puesta en marcha. No se muestran datos simulados.</p>'}`;
     el('#error-state').hidden = false;
     if (API_BASE) el('#retry').onclick = () => void refresh();
+    if (unavailable && API_BASE) void showContinuity(el('#continuity'),signal);
   } finally {
     if (request === activeRequest) {
       refreshInProgress = false;
@@ -447,7 +472,7 @@ document.addEventListener('click', event => {
   }
 });
 async function pollUpdates() {
-  if (currentRoute !== 'opportunities' || document.hidden || configurationError() || pollInProgress) return;
+  if (currentRoute !== 'opportunities' || document.hidden || configurationError() || pollInProgress || Date.now() < retryAt) return;
   pollInProgress = true;
   try {
     await Promise.allSettled([loadStatus(), refresh(true)]);

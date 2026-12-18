@@ -525,6 +525,55 @@ test('renueva los resultados con los filtros y retoma al volver a la pestaña', 
   expect(query).toBe('jeringas');
 });
 
+test('evita recargar un listado estable y detecta cambios de revisión', async ({ page }) => {
+  await page.clock.install();
+  let revision = 'a'.repeat(32);
+  let checks = 0;
+  let reads = 0;
+  await page.route('**/api/v1/records', route => {
+    checks++;
+    return route.fulfill({status:200,headers:{'X-Listing-Revision':revision,
+      'Access-Control-Expose-Headers':'X-Listing-Revision','Access-Control-Allow-Origin':'*'}});
+  });
+  await page.route('**/api/v1/records?**', route => {
+    reads++;
+    return route.fulfill({json:{items:[{...record,nomenclature:revision}],total:1,page:1,page_size:20,unit:'procesos'}});
+  });
+  await page.goto('/');
+  await expect(page.locator('#search-results')).toBeVisible();
+  await page.clock.fastForward(15001);
+  await expect.poll(()=>reads).toBe(2);
+  await page.clock.fastForward(15001);
+  await expect.poll(()=>checks).toBe(2);
+  revision='b'.repeat(32);
+  await page.clock.fastForward(15001);
+  await expect(page.locator('#records')).toContainText(revision);
+  expect(reads).toBe(3);
+});
+
+test('un visitante nuevo ve la copia médica ante 402 y recupera la búsqueda sin recargar la web', async ({page})=>{
+  await page.clock.install();
+  let calls=0;
+  await page.route('**/continuidad.json',route=>route.fulfill({json:{
+    captured_at:'2026-01-12T18:00:00Z',items:[{...record,medical:true}],
+  }}));
+  await page.route('**/api/v1/records?**',route=>{
+    calls++;
+    return calls===1?route.fulfill({status:402,json:{}}):route.fallback();
+  });
+  await page.goto('/');
+  const copy=page.locator('#continuity');
+  await expect(copy).toContainText('Confirma vigencia');
+  await expect(copy).toContainText(record.nomenclature);
+  await expect(copy.locator('img')).toHaveCount(0);
+  await expect(page.locator('#search-results')).toBeHidden();
+  await page.clock.fastForward(15000);
+  expect(calls).toBe(1);
+  await page.clock.fastForward(31000);
+  await expect(page.locator('#search-results')).toBeVisible();
+  await expect(copy).toBeHidden();
+});
+
 test('conserva los resultados cuando falla una actualización automática', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');

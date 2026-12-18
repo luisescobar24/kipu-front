@@ -73,6 +73,17 @@ export function api<K extends keyof ApiContract>(kind: K, path: string, signal?:
   return requestJson(kind, path, signal);
 }
 
+export async function listingRevision(signal: AbortSignal): Promise<string | null> {
+  const response = await fetch(`${API_BASE}/api/v1/records`, {
+    method: 'HEAD', cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+  });
+  if ([404, 405, 501].includes(response.status)) return null;
+  if (!response.ok) throw new ApiError('No pudimos comprobar las novedades.', response.status,
+    'http', retryAfter(response.headers.get('Retry-After')));
+  const token = response.headers.get('X-Listing-Revision');
+  return token && /^[a-f0-9]{32}$/.test(token) ? token : null;
+}
+
 export function postQuestion(path: string, body: ApiContract['question_request'], signal: AbortSignal): Promise<ApiContract['question']> {
   try { parseContract('question_request', body); }
   catch { return Promise.reject(new ApiError('Revisa la pregunta y los datos enviados.', 0, 'contract')); }
