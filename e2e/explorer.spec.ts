@@ -33,6 +33,7 @@ test('mantiene la navegación accesible al volver de un estado sin actividad', a
   await page.goto('/#/dashboard');
   await page.getByRole('navigation',{name:'Principal',exact:true}).getByRole('link',{name:'Estado del sistema',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Cola de enriquecimiento',exact:true})).toBeVisible();
+  await expect(page.locator('#operations-view')).toContainText('Sin señal reciente del recolector');
   await page.screenshot({path:testInfo.outputPath('operations-standard.png')});
   // System text scaling must not make the fixed navigation untouchable.
   if(testInfo.project.name==='mobile')await page.addStyleTag({content:'html { font-size:32px; }'});
@@ -572,6 +573,18 @@ test('un visitante nuevo ve la copia médica ante 402 y recupera la búsqueda si
   await page.clock.fastForward(31000);
   await expect(page.locator('#search-results')).toBeVisible();
   await expect(copy).toBeHidden();
+});
+
+test('ante 503 y copia inválida ofrece SEACE sin presentar resultados vacíos',async({page})=>{
+  await page.route('**/api/v1/records?**',route=>route.fulfill({status:503,json:{}}));
+  await page.route('**/continuidad.json',route=>route.fulfill({json:{
+    captured_at:'2026-01-12T18:00:00Z',items:[{...record,medical:false}],
+  }}));
+  await page.goto('/');
+  const copy=page.locator('#continuity');
+  await expect(copy.getByRole('link',{name:'Buscar directamente en SEACE'})).toHaveAttribute('href',/^https:\/\/([\w.-]+\.)?seace\.gob\.pe\//);
+  await expect(copy).not.toContainText(record.nomenclature);
+  await expect(page.locator('#search-results')).toBeHidden();
 });
 
 test('media hora sin cambios evita al menos el 90 % de lecturas completas',async({page})=>{
