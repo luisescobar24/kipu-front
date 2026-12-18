@@ -121,7 +121,28 @@ test('perfil comercial rechaza datos de otra familia y recupera el informe corre
   await expect(page.locator('.market-buyers')).toContainText('ENTIDAD EXCLUSIVA DE PRUEBA');
 });
 
-for (const action of ['open', 'analysis', 'detail']) {
+test('la búsqueda general conserva el filtro médico y presenta el cierre observado en Lima', async ({page})=>{
+  let query = '';
+  await page.route('**/api/v1/records?**',route=>{
+    const params=new URL(route.request().url()).searchParams;
+    query=params.get('q')||'';
+    expect(params.get('medical')).toBe('match');
+    const info={state:'pending',suppliers:0,suppliers_to_review:0,price_references:0,related_processes:0,
+      updating:false,observed_at:'2026-12-15T12:00:00Z',submission_deadline:'2026-12-24T20:00:00Z',
+      last_change:{kind:'deadline_changed',observed_at:'2026-12-15T12:00:00Z'}};
+    return route.fulfill({json:{items:[record],total:1,page:1,page_size:20,unit:'procesos',antecedents:{[record.id]:info}}});
+  });
+  await page.goto('/');
+  await page.locator('#q').fill('Hospital de prueba');
+  await page.locator('#q').press('Enter');
+  await expect.poll(()=>query).toBe('Hospital de prueba');
+  await expect(page.locator('#records time')).toHaveText(/24.*15:00/);
+  await expect(page.locator('.listing-change')).toContainText('Cambio de cierre');
+  await expect(page.locator('#records [data-record-action="open"]')).toHaveCount(1);
+  await expect(page.locator('#records [data-record-action="detail"]')).toHaveCount(0);
+});
+
+for (const action of ['open', 'analysis']) {
   test(`conserva el foco de ${action} al actualizar y reordenar los resultados`, async ({ page }) => {
     await page.clock.install();
     let reads = 0;

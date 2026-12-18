@@ -6,6 +6,7 @@ import './record.css';
 import './market.css';
 import './offer.css';
 import './ui/workspace.css';
+import './ui/opportunities.css';
 import { mountSourceVersions } from './application/source-versions';
 import { mountOfferReviewer } from './application/offer-reviewer';
 import { mountBases } from './bases';
@@ -31,6 +32,7 @@ let filters: Filters = { ...DEFAULT_FILTERS };
 let metadata: Metadata | null = null;
 let metadataInProgress = false;
 let currentPage: Page | null = null;
+let returnAction: {id:string; action:string} | null = null;
 let request: AbortController | null = null;
 let refreshInProgress = false;
 let statusInProgress = false;
@@ -96,7 +98,7 @@ function renderPage(page: Page) {
   const openedRows=new Set(Array.from(rows.querySelectorAll<HTMLDetailsElement>('[data-row-options][open]')).map(menu=>menu.dataset.rowOptions));
   const focusedMenu=(document.activeElement as HTMLElement)?.closest<HTMLDetailsElement>('[data-row-options]')?.dataset.rowOptions;
   currentPage = page;
-  el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Filtros seleccionados'}`;
+  el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Solo coincidencias médicas'}`;
   rows.innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
   rows.querySelectorAll<HTMLDetailsElement>('[data-row-options]').forEach(menu=>{
     menu.open=openedRows.has(menu.dataset.rowOptions);
@@ -111,7 +113,9 @@ function renderPage(page: Page) {
   el<HTMLButtonElement>('#export').disabled = exporting || !page.total;
   el('#records').querySelectorAll<HTMLElement>('[data-record]').forEach(link => { link.onclick = event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); openRecord(link.dataset.record!, link.dataset.antecedents === 'true');
+    event.preventDefault();
+    returnAction = {id:link.dataset.record!,action:link.dataset.recordAction!};
+    openRecord(link.dataset.record!, link.dataset.antecedents === 'true');
   }; });
   if (focusedRecord && focusedAction) {
     const replacement = Array.from(rows.querySelectorAll<HTMLAnchorElement>('a[data-record-action]'))
@@ -165,7 +169,13 @@ async function refresh(background = false) {
     copy.hidden = true;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
-    el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset !== 'historico' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
+    el('#data-sync').textContent = `Consulta del ${dateTime(lastDataRead)}`;
+    if (filters.dataset !== 'historico' && filters.page === 1) {
+      const interval = document.createElement('span');
+      interval.className = 'sr-only';
+      interval.textContent = ' · Actualización automática cada 15 segundos.';
+      el('#data-sync').append(interval);
+    }
     el('#data-sync').hidden = false;
   } catch (error) {
     if (signal.aborted) return;
@@ -204,11 +214,19 @@ function syncForm() {
   el<HTMLSelectElement>('#sort').value = filters.sort;
   el('#dataset-title').textContent = { all: 'Convocatorias médicas', recientes: 'Publicaciones médicas de SEACE', historico: 'Archivo histórico' }[filters.dataset];
   setDatasetNote();
-  el('#results-title').textContent = 'Convocatorias encontradas';
+  const tags = [filters.entity, filters.year, filters.object,
+    filters.category ? el<HTMLSelectElement>('#category').selectedOptions[0]?.text || 'Categoría seleccionada' : '',
+    filters.date_from && 'Desde '+filters.date_from, filters.date_to && 'Hasta '+filters.date_to].filter(Boolean);
+  el('#active-filters').textContent = tags.join(' · ');
+  el('#active-filters').hidden = tags.length === 0;
   if ([filters.dataset !== 'all', filters.entity, filters.year, filters.object, filters.category, filters.date_from, filters.date_to].some(Boolean)) {
     el('.filter-panel').classList.add('show-advanced');
     el('#filters-toggle').setAttribute('aria-expanded', 'true');
     el('#filters-toggle').innerHTML = `Menos filtros ${icon('chevron')}`;
+  } else {
+    el('.filter-panel').classList.remove('show-advanced');
+    el('#filters-toggle').setAttribute('aria-expanded','false');
+    el('#filters-toggle').innerHTML = `Más filtros ${icon('chevron')}`;
   }
 }
 function setDatasetNote() {
@@ -482,7 +500,20 @@ function activateRoute(route: AppRoute, focus = false) {
     el(views[route]).querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   document.title = `${route === 'opportunities' ? 'Oportunidades' : route === 'commercial' ? 'Análisis comercial' : 'Estado del sistema'} · Kipu`;
-  if (previous === 'record') requestAnimationFrame(() => window.scrollTo(0, browsePositions.get(route) || 0));
+  if (previous === 'record') {
+    const origin = returnAction;
+    returnAction = null;
+    if (route === 'opportunities' && origin) {
+      const links = Array.from(el('#records').querySelectorAll<HTMLElement>('[data-record-action]'));
+      const target = links.find(a=>a.dataset.record===origin.id && a.dataset.recordAction===origin.action);
+      const menu = target?.closest('details');
+      if (menu) menu.open = true;
+      (target ?? el('#results-title')).focus({preventScroll:true});
+    }
+    requestAnimationFrame(() => {
+      if (currentRoute===route) window.scrollTo(0, browsePositions.get(route) || 0);
+    });
+  }
 }
 activateRoute(currentRoute);
 window.addEventListener('hashchange', () => { const route = routeFromHash(location.hash); if (route) activateRoute(route, true); });

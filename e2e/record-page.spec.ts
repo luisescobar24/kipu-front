@@ -54,6 +54,7 @@ test('abre una página propia y vuelve a la búsqueda conservando filtros y orde
   await page.getByRole('link', { name: 'Volver a resultados', exact: true }).click();
   await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
   await expect(page.locator('#sort')).toHaveValue('oldest');
+  await expect(entry).toBeFocused();
   await entry.click(); await page.goBack();
   await expect(page.getByLabel('Producto o palabra clave')).toHaveValue('jeringas');
 });

@@ -523,7 +523,10 @@ export type History = string[];
 export type Question1 = string;
 export type RequestId = string | null;
 export type VersionId2 = string | null;
-export type ObservedAt9 = string | null;
+export type Kind8 =
+  "deadline_changed" | "deadline_unverified" | "schedule_changed" | "document_added" | "document_replaced";
+export type ObservedAt9 = string;
+export type ObservedAt10 = string | null;
 export type PriceReferences4 = number;
 export type RelatedProcesses2 = number;
 export type State =
@@ -539,6 +542,7 @@ export type State =
   | "related"
   | "insufficient"
   | "preliminary";
+export type SubmissionDeadline2 = string | null;
 export type Suppliers3 = number;
 export type SuppliersToReview2 = number;
 export type TextualReferences = number | null;
@@ -551,8 +555,8 @@ export type Unit2 = string;
 export type AfterValue = string | null;
 export type BeforeValue = string | null;
 export type Id16 = string;
-export type Kind8 = string;
-export type ObservedAt10 = string;
+export type Kind9 = string;
+export type ObservedAt11 = string;
 export type SourceDocumentId = string | null;
 export type Title2 = string;
 export type VersionId3 = string | null;
@@ -568,7 +572,7 @@ export type Id17 = string;
 export type InventoryComplete1 = boolean;
 export type IsCurrent = boolean;
 export type Legacy = boolean;
-export type ObservedAt11 = string;
+export type ObservedAt12 = string;
 export type ReadingComplete = boolean;
 /**
  * @maxItems 30
@@ -1382,14 +1386,21 @@ export interface Antecedents {
   [k: string]: AntecedentSummary;
 }
 export interface AntecedentSummary {
-  observed_at: ObservedAt9;
+  last_change?: ListingChange | null;
+  observed_at: ObservedAt10;
   price_references: PriceReferences4;
   related_processes: RelatedProcesses2;
   state: State;
+  submission_deadline?: SubmissionDeadline2;
   suppliers: Suppliers3;
   suppliers_to_review: SuppliersToReview2;
   textual_references?: TextualReferences;
   updating: Updating;
+  [k: string]: unknown;
+}
+export interface ListingChange {
+  kind: Kind8;
+  observed_at: ObservedAt9;
   [k: string]: unknown;
 }
 export interface SourceRevisions {
@@ -1405,8 +1416,8 @@ export interface SourceChange {
   after_value?: AfterValue;
   before_value?: BeforeValue;
   id: Id16;
-  kind: Kind8;
-  observed_at: ObservedAt10;
+  kind: Kind9;
+  observed_at: ObservedAt11;
   source_document_id?: SourceDocumentId;
   title: Title2;
   version_id?: VersionId3;
@@ -1418,7 +1429,7 @@ export interface SourceVersion {
   inventory_complete: InventoryComplete1;
   is_current?: IsCurrent;
   legacy: Legacy;
-  observed_at: ObservedAt11;
+  observed_at: ObservedAt12;
   reading_complete: ReadingComplete;
   [k: string]: unknown;
 }

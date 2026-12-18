@@ -167,6 +167,17 @@
     },
     "AntecedentSummary": {
       "properties": {
+        "last_change": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ListingChange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "observed_at": {
           "anyOf": [
             {
@@ -204,6 +215,19 @@
           ],
           "title": "State",
           "type": "string"
+        },
+        "submission_deadline": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Submission Deadline"
         },
         "suppliers": {
           "title": "Suppliers",
@@ -2220,6 +2244,32 @@
         "currency"
       ],
       "title": "Item",
+      "type": "object"
+    },
+    "ListingChange": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "deadline_changed",
+            "deadline_unverified",
+            "schedule_changed",
+            "document_added",
+            "document_replaced"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "observed_at"
+      ],
+      "title": "ListingChange",
       "type": "object"
     },
     "MarketBuyer": {

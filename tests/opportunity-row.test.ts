@@ -7,6 +7,20 @@ const record: Procurement={id:'one',dataset:'recientes',entity:'Hospital',nomenc
   year:2026,published_at:null,object:'Bien',amount:null,currency:'PEN',medical_mask:1,review_mask:0,evidence:[],source_url:'',source_id:null,version:'3',first_seen:null};
 
 describe('antecedentes visibles en las oportunidades',()=>{
+  it('no deduce un cierre de la publicación ni de una fecha sin zona',()=>{
+    const current={...record,published_at:'2026-10-12T01:30:00Z'};
+    for(const submission_deadline of [undefined,'2026-12-24','2026-12-24T15:00:00']){
+      expect(renderOpportunityRow(current,{...summary,submission_deadline})).toContain('Por confirmar');
+    }
+  });
+  it('distingue el fin de día inferido del cierre informado con precisión de minutos',()=>{
+    for(const submission_deadline of ['2026-12-24T23:59:59-05:00','2026-12-25T04:59:59Z']){
+      const html=renderOpportunityRow(record,{...summary,submission_deadline});
+      expect(html).toMatch(/24 .*2026.*Hora por confirmar/);
+      expect(html).not.toContain('23:59');
+    }
+    expect(renderOpportunityRow(record,{...summary,submission_deadline:'2026-12-25T04:59:00Z'})).toContain('23:59');
+  });
   it('distingue una lectura pendiente de un producto sin cobertura y de una búsqueda sin coincidencias',()=>{
     expect(antecedentLabel(summary)).toBe('Antecedentes en cola');
     expect(antecedentLabel({...summary,state:'outside_scope'})).toBe('Producto sin análisis comercial automático');

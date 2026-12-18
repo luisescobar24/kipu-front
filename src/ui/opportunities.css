@@ -1,0 +1,75 @@
+/* Listing hierarchy. The open link contains the purchase and the matching code. */
+#explorer-view .page-heading { align-items:center; gap:1rem; }
+#explorer-view .filter-panel { background:transparent; border:0; box-shadow:none; padding:0; }
+#explorer-view .workspace-grid { gap:.25rem; }
+#explorer-view .search-command { display:flex; align-items:center; gap:.625rem; }
+#explorer-view .search-field { margin:0; }
+#explorer-view .search-command .button { width:auto; min-height:52px; }
+#explorer-view .search-input input { font-size:1.0625rem; }
+#explorer-view .filter-secondary { width:auto; margin-left:auto; gap:1rem; }
+#explorer-view .filter-tools { margin:0; gap:.25rem .875rem; }
+#active-filters { color:var(--muted); overflow-wrap:anywhere; }
+.list-sync { display:flex; gap:1rem; justify-content:space-between; align-items:center; }
+#explorer-view .list-sync p { font-size:.9375rem; }
+.list-sync button { flex:none; margin-left:auto; }
+#explorer-view .results-toolbar { padding: .875rem 1.25rem; }
+#results-count { font-size:1rem; color:var(--ink); margin:0; }
+#results-title:focus { position:static; width:auto; height:auto; clip:auto; clip-path:none; }
+#explorer-view .results-card th:first-child { width:auto; }
+#explorer-view .results-card th:nth-child(2) { width:22%; }
+#explorer-view .results-card th:nth-child(3) { width:19%; }
+#explorer-view .results-card th:last-child { width:6rem; }
+#records td { padding-block:1.3rem; }
+#records .record-link { display:block; padding:0; line-height:1.4; text-decoration:none; }
+#records .description { font-size:1.0625rem; margin:0; font-weight:650; }
+#records .record-code, #records .entity-name, #records .object-label { display:block; margin-top:.25rem; font-size:.9375rem; font-weight:400; }
+#records .record-code, #records .object-label { color:var(--muted); }
+#records .entity-name { color:var(--ink); font-size:1rem; }
+#records .listing-change { display:block; color:#80450c; font-weight:600; margin-top:.5rem; font-size:.9375rem; }
+#records .cell-label { display:none; }
+#records .date-cell time { display:block; color:var(--ink); font-weight:600; }
+#records .date-cell time span { display:block; font-weight:500; }
+#explorer-view .search-input { margin:0; }
+#explorer-view .search-input input { margin:0; }
+#explorer-view .search-command { align-items:flex-start; }
+#explorer-view .search-field label.sr-only { margin:-1px; }
+#explorer-view .results-toolbar { flex-direction:row; flex-wrap:wrap; gap:.5rem; }
+#explorer-view .result-actions { width:auto; }
+#explorer-view .results-card .row-options-content { overflow-wrap:anywhere; }
+#explorer-view .results-card .row-options-content a { min-height:44px; }
+@media(min-width:1000px) {
+  .site-header .header-tools .nav-button span { display:inline; }
+}
+@media(min-width:601px) and (max-width:1150px) {
+  #explorer-view .results-card th:last-child { width:5rem; }
+  #explorer-view .results-card th, #records td { padding-inline:.625rem; }
+  #explorer-view .results-card th:first-child, #records td:first-child { padding-left:1rem; }
+}
+@media(max-width:720px) {
+  #explorer-view .result-actions { width:100%; }
+}
+
+#records .row-options summary { min-height:44px; }
+#records .row-options-content p { font-size:.9375rem; margin:0 0 .5rem; }
+@media(hover:hover) and (pointer:fine) {
+  #records .record-link:hover .description { text-decoration:underline; text-underline-offset:3px; }
+}
+@media(max-width:600px) {
+  #explorer-view .page-heading { padding-bottom:1rem; }
+  #explorer-view .page-heading h1 { font-size:1.625rem; }
+  #explorer-view .search-command .button { padding-inline:.8rem; }
+  #explorer-view .search-input input { font-size:1rem; padding-left:.75rem; }
+  #explorer-view .search-input .icon { display:none; }
+  #explorer-view .filter-tools button { font-size:.9375rem; }
+  #explorer-view .filter-secondary { gap:.75rem; }
+  #explorer-view .list-sync { gap:.25rem; }
+  #explorer-view .list-sync p { font-size:.875rem; }
+  #active-filters { order:3; width:100%; }
+  #explorer-view .results-toolbar { padding:1rem; gap:.625rem; }
+  #records td { padding:0; }
+  #records tr { gap:.8rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  #records td:nth-child(2) { grid-column:auto; }
+  #records .cell-label { display:block; font-size:.875rem; color:var(--muted); font-weight:400; margin:0 0 .25rem; }
+  #records .date-cell, #records .amount-cell { font-size:1rem; }
+  #records .row-options summary { min-height:44px; }
+}
