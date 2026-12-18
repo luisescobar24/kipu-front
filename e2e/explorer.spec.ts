@@ -578,6 +578,73 @@ test('evita recargar un listado estable y detecta cambios de revisión', async (
   expect(reads).toBe(3);
 });
 
+test('un arranque lento muestra la copia y recibe la lista vigente sin duplicar lecturas', async ({page})=>{
+  await page.clock.install();
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  let reads = 0, copies = 0;
+  await page.route('**/api/v1/records?**', async route => {
+    reads++;
+    await ready;
+    await route.fallback();
+  });
+  await page.route('**/continuidad.json', route => {
+    copies++;
+    return route.fulfill({json:{captured_at:'2026-01-12T18:00:00Z',
+      items:[{...record,medical:true,nomenclature:'LP-SOLO-COPIA'}]}});
+  });
+  await page.goto('/');
+  const copy = page.locator('#continuity');
+  try {
+    await expect.poll(()=>reads).toBe(1);
+    expect(copies).toBe(0);
+    await page.clock.fastForward(5100);
+    await expect(copy).toContainText('LP-SOLO-COPIA');
+    await expect(copy).toContainText('Confirma vigencia');
+    await expect(page.locator('#loading')).toBeVisible();
+    await expect(page.locator('#search-results')).toBeHidden();
+    await expect(page.locator('#error-state')).toBeHidden();
+    await page.clock.fastForward(16000);
+  } finally { release(); }
+  await expect(page.locator('#records')).toContainText(record.nomenclature);
+  await expect(copy).toBeHidden();
+  expect(reads).toBe(1);
+  expect(copies).toBe(1);
+});
+
+test('una copia tardía no puede tapar una respuesta válida', async ({page})=>{
+  await page.clock.install();
+  let release!: () => void;
+  const ready = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/v1/records?**', async route => {
+    await ready;
+    await route.fallback();
+  });
+  // Hold the copy until the live list wins. Capture cancellation in the browser.
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      if (!String(input).endsWith('continuidad.json')) return original(input,init);
+      return new Promise<Response>((_,reject)=>{
+        document.body.dataset.copyState='started';
+        init?.signal?.addEventListener('abort',()=>{
+          document.body.dataset.copyState='cancelled';
+          reject(init.signal?.reason);
+        },{once:true});
+      });
+    };
+  });
+  await page.goto('/');
+  try {
+    await expect(page.locator('#loading')).toBeVisible();
+    await page.clock.fastForward(5100);
+    await expect(page.locator('body')).toHaveAttribute('data-copy-state','started');
+  } finally { release(); }
+  await expect(page.locator('#search-results')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-copy-state','cancelled');
+  await expect(page.locator('#continuity')).toBeHidden();
+});
+
 test('un visitante nuevo ve la copia médica ante 402 y recupera la búsqueda sin recargar la web', async ({page})=>{
   await page.clock.install();
   let calls=0;

@@ -130,9 +130,19 @@ async function refresh(background = false) {
   request = activeRequest;
   const signal = activeRequest.signal;
   refreshInProgress = true;
+  const copy = el('#continuity');
+  const preview = new AbortController();
+  let previewStarted = false;
+  function showSavedList() {
+    if (!API_BASE || signal.aborted || preview.signal.aborted || previewStarted || !copy.hidden) return;
+    previewStarted = true;
+    void showContinuity(copy, AbortSignal.any([signal, preview.signal]));
+  }
+  // Keep the original API call alive during a cold start. Only Pages serves the preview.
+  const slowStart = background ? undefined : window.setTimeout(showSavedList, 5000);
   if (!background) {
     confirmedRevision = null;
-    el('#continuity').hidden = true;
+    copy.hidden = true;
     el('#data-sync').hidden = true;
     el('#error-state').hidden = true; el('#loading').hidden = false; el('#search-results').hidden = true;
     el<HTMLButtonElement>('#refresh').disabled = true;
@@ -151,14 +161,15 @@ async function refresh(background = false) {
     renderSummary(summary); renderPage(page); el('#search-results').hidden = false;
     confirmedRevision = revision;
     failures = retryAt = 0;
-    el('#continuity').hidden = true;
+    preview.abort();
+    copy.hidden = true;
     el('#error-state').hidden = true;
     lastDataRead = new Date().toISOString();
     el('#data-sync').textContent = `Datos consultados: ${dateTime(lastDataRead)}${filters.dataset !== 'historico' && filters.page === 1 ? ' · Actualización automática cada 15 segundos.' : ''}`;
     el('#data-sync').hidden = false;
   } catch (error) {
     if (signal.aborted) return;
-    const unavailable = !(error instanceof ApiError) || ['network','timeout'].includes(error.kind)
+    const unavailable = !(error instanceof ApiError) || ['network','timeout','contract'].includes(error.kind)
       || error.status >= 500 || [402,429].includes(error.status);
     if (!unavailable) failures = retryAt = 0;
     if (unavailable) {
@@ -174,8 +185,10 @@ async function refresh(background = false) {
     el('#error-state').innerHTML = `<h3>${API_BASE ? 'No pudimos cargar la información' : 'Conexión con datos en preparación'}</h3><p>${e(error instanceof Error ? error.message : 'Error inesperado.')}</p>${API_BASE ? '<button class="button outline" id="retry">Volver a intentar</button>' : '<p>Puedes conocer la interfaz mientras se completa la puesta en marcha. No se muestran datos simulados.</p>'}`;
     el('#error-state').hidden = false;
     if (API_BASE) el('#retry').onclick = () => void refresh();
-    if (unavailable && API_BASE) void showContinuity(el('#continuity'),signal);
+    if (unavailable) showSavedList();
+    else { preview.abort(); copy.hidden = true; }
   } finally {
+    window.clearTimeout(slowStart);
     if (request === activeRequest) {
       refreshInProgress = false;
       el('#loading').hidden = true;
