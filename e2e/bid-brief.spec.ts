@@ -6,11 +6,7 @@ const record = { id: 'bid-record', dataset: 'recientes', entity: 'HOSPITAL EXCLU
   source_url: 'https://prod2.seace.gob.pe/', source_id: null, version: '3', first_seen: null };
 const documentId = 'a'.repeat(64);
 
-async function section(page: Page, id: string, label: string) {
-  const selector = page.getByRole('combobox', { name: 'Sección de la convocatoria', exact: true });
-  if (await selector.isVisible()) await selector.selectOption(id);
-  else await page.getByRole('navigation', { name: 'Secciones de la convocatoria' }).getByRole('link', { name: label, exact: true }).click();
-}
+import { openRecordView as section } from './record-navigation';
 
 async function fixtures(page: Page, report: (document: string) => ReturnType<typeof bidReport>) {
   await page.route('**/api/v1/**', route => {
@@ -61,7 +57,7 @@ test('resumen distingue mínimos, puntos y anexos, conserva la pregunta y abre e
   await page.goto('/#/convocatoria/bid-record/asistente');
   await page.locator('[data-bases-question]').fill('Mi pregunta conservada sobre el mantenimiento');
   expect(calls).toHaveLength(0);
-  await section(page, 'resumen', 'Resumen ejecutivo');
+  await section(page, 'resumen');
   const root = page.locator('[data-bid-brief]');
   await expect(root.getByRole('region', { name: 'Resumen para preparar tu oferta', exact: true })).toBeVisible();
   await expect(root).toContainText('dos años en mantenimiento');
@@ -75,10 +71,10 @@ test('resumen distingue mínimos, puntos y anexos, conserva la pregunta y abre e
   await root.locator('.bid-requirement-source').first().locator('summary').click();
   await root.getByRole('button', { name: /Ver formato del anexo/ }).click();
   await expect(page.locator('[data-bases-text]')).toContainText('formato de declaración jurada');
-  await section(page, 'asistente', 'Consultar las bases');
+  await section(page, 'asistente');
   await expect(page.locator('[data-bases-question]')).toHaveValue('Mi pregunta conservada sobre el mantenimiento');
   expect(writes).toEqual([]);
-  await section(page, 'resumen', 'Resumen ejecutivo');
+  await section(page, 'resumen');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await root.locator('[data-brief-group="scoring"] > summary').click();
   await root.getByRole('heading', { name: 'Dónde se obtienen puntos', exact: true }).scrollIntoViewIfNeeded();

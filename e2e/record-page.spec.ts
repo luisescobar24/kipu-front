@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { intelligence } from './fixtures/intelligence';
-import { recordSections, type RecordSection } from '../src/application/navigation';
+import { type RecordSection } from '../src/application/navigation';
 
 const record = { id: 'test-record', dataset: 'recientes', entity: 'HOSPITAL DE PRUEBA',
   nomenclature: 'LP-1-2026-TEST', description: 'Adquisición de jeringas descartables para uso médico.',
@@ -17,12 +17,7 @@ const overview = { status: 'available', chat_online: true, documents: [
   { id: annex, name: 'Anexo de entrega.pdf', kind: 'pdf', page_count: 2, unreadable: [], summary: null, summary_error: null, original_available: false },
 ] };
 
-async function section(page: Page, id: RecordSection) {
-  await expect(page.locator('.record-layout')).toBeVisible();
-  const mobile = page.getByRole('combobox', { name: 'Sección de la convocatoria', exact: true });
-  if (await mobile.isVisible()) await mobile.selectOption(id);
-  else await page.getByRole('navigation', { name: 'Secciones de la convocatoria' }).getByRole('link', { name: recordSections.find(s => s.id === id)!.label, exact: true }).click();
-}
+import { openRecordView as section } from './record-navigation';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/**', route => {
@@ -38,6 +33,22 @@ test.beforeEach(async ({ page }) => {
     else body = { items: [record], total: 1, page: 1, page_size: 20, unit: 'publicaciones' };
     return route.fulfill({ json: body });
   });
+});
+
+test('el enlace directo conserva el cierre observado cuando no hay bases legibles', async ({page}) => {
+  await page.route('**/api/v1/records/test-record', route => route.fulfill({json:{...record,
+    schedule_observed_at:'2026-12-17T16:00:00Z', submission_deadline:'2026-12-25T03:45:00Z'}}));
+  await page.route('**/api/v1/records/test-record/bases', route => route.fulfill({json:{status:'pending', documents:[], chat_online:false}}));
+  await page.goto('/#/convocatoria/test-record/general');
+  await expect(page.locator('[data-bases-summary-pane] .bases-empty')).toBeVisible();
+  const deadline=page.locator('[data-decision-deadline]');
+  await expect(deadline).toContainText(/24.*22:45.*observado el 17/);
+  await expect(page.locator('.record-navigation [aria-current]')).toHaveText('Resumen');
+  await page.getByRole('link',{name:'Bases y chat',exact:true}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-record-panel=documentos]')).toBeVisible();
+  await page.getByRole('link',{name:'Mi oferta',exact:true}).click();
+  await expect(page.locator('#offer-files')).toBeVisible();
 });
 
 test('abre una página propia y vuelve a la búsqueda conservando filtros y orden', async ({ page }) => {
@@ -171,7 +182,14 @@ test('abrir y recorrer la convocatoria solo lee datos públicos', async ({ page 
   const writes: string[] = [];
   page.on('request', request => { if (request.method() === 'POST') writes.push(request.url()); });
   await page.goto('/#/convocatoria/test-record');
-  for (const id of ['resumen', 'documentos', 'asistente', 'analisis', 'general'] as RecordSection[]) await section(page, id);
+  const nav = page.getByRole('navigation',{name:'Secciones de la convocatoria'});
+  await expect(nav.getByRole('link')).toHaveText(['Resumen','Bases y chat','Mi oferta']);
+  await expect(page.locator('[data-bases-summary-pane]')).toBeVisible();
+  await expect(page.locator('[data-record-panel=analisis]')).toBeHidden();
+  for (const link of await nav.getByRole('link').all()) {
+    expect(await link.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  }
+  for (const id of ['resumen', 'documentos', 'asistente', 'oferta', 'analisis', 'general'] as RecordSection[]) await section(page, id);
   expect(writes).toEqual([]);
   await expect(page.getByRole('heading', { name: 'Información general', exact: true })).toBeVisible();
 });

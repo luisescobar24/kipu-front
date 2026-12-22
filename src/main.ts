@@ -7,6 +7,7 @@ import './market.css';
 import './offer.css';
 import './ui/workspace.css';
 import './ui/opportunities.css';
+import './ui/decision.css';
 import { mountSourceVersions } from './application/source-versions';
 import { mountOfferReviewer } from './application/offer-reviewer';
 import { mountBases } from './bases';
@@ -17,7 +18,7 @@ import { el } from './ui/dom';
 import { icon } from './ui/icons';
 import { watchIntelligence } from './application/intelligence-watch';
 import { updateIntelligenceView } from './views/intelligence-view';
-import { recordFromHash, recordHref, recordSections, routeFromHash } from './application/navigation';
+import { recordFromHash, recordHref, recordSections, recordView, routeFromHash } from './application/navigation';
 import type { AppRoute, BrowseRoute, RecordSection } from './application/navigation';
 import { recordReturnLink, renderRecordPage, selectRecordSection } from './views/record-page';
 import { dashboardController } from './application/dashboard-controller';
@@ -281,7 +282,7 @@ function changeRecordSection(section: RecordSection, focus = true) {
   const root = el('#record-view');
   selectRecordSection(root, section);
   document.dispatchEvent(new Event('kipu:visibility'));
-  if (['resumen', 'documentos', 'asistente'].includes(section) && !basesStarted) {
+  if (section !== 'oferta' && !basesStarted) {
     basesStarted = true;
     void mountBases(activeRecord.id, {
       summary: root.querySelector<HTMLElement>('[data-bases-summary-pane]')!,
@@ -297,10 +298,11 @@ function changeRecordSection(section: RecordSection, focus = true) {
     loadIntelligence(activeRecord.id, root.querySelector('[data-record-intelligence]')!, detailRequest.signal);
   }
   if (section === 'documentos') root.querySelector('[data-bases-reader-pane]')?.dispatchEvent(new Event('bases-reader-open'));
-  document.title = `${recordSections.find(s => s.id === section)!.label} · ${activeRecord.nomenclature} · Kipu`;
+  document.title = `${recordSections.find(s => s.id === recordView(section))!.label} · ${activeRecord.nomenclature} · Kipu`;
   if (focus) {
     root.querySelector<HTMLElement>(`[data-record-panel="${section}"] h2`)?.focus({ preventScroll: true });
-    root.querySelector('.record-layout')?.scrollIntoView({ block: 'start' });
+    const target = section === 'analisis' ? '[data-record-panel="analisis"]' : '.record-layout';
+    root.querySelector(target)?.scrollIntoView({ block: 'start' });
   }
 }
 
@@ -333,7 +335,6 @@ async function loadRecordPage(ident: string, section: RecordSection, force = fal
     root.querySelectorAll<HTMLAnchorElement>('[data-record-section]').forEach(link => {
       link.onclick = event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigateRecordSection(link.dataset.recordSection as RecordSection); };
     });
-    root.querySelector<HTMLSelectElement>('#record-section')!.onchange = event => navigateRecordSection((event.target as HTMLSelectElement).value as RecordSection);
     root.querySelector<HTMLButtonElement>('[data-record-copy]')!.onclick = () => void copy(new URL(recordHref(record.id, recordFromHash(location.hash)?.section), location.href).href);
     root.querySelector<HTMLButtonElement>('[data-record-name]')!.onclick = () => void copy(record.nomenclature);
     const destination = recordFromHash(location.hash)?.section || section;

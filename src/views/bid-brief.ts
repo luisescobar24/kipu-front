@@ -1,5 +1,6 @@
 import type { ApiContract, Citation } from '../generated/api-contract';
 import { dateTime, escapeHtml as e, number } from '../format';
+import { renderDeadline } from './deadline';
 import { icon } from '../ui/icons';
 
 export type BidBrief = ApiContract['bid_brief'];
@@ -60,7 +61,7 @@ export function renderBidBrief(report: BidBrief, checked: Set<string>, changed: 
       }).join('')}
       <fieldset class="bid-final-checks"><legend>Antes de enviar</legend>${finalChecks.map(item => `<label><input type="checkbox" data-brief-check="${item.id}" ${checked.has(item.id) ? 'checked' : ''}><span>${e(item.label)}</span></label>`).join('')}</fieldset><p class="quiet" data-brief-save role="status">Las marcas se conservan en este navegador para esta versión del documento.</p>
     </details>
-    <details class="bid-section bid-task" data-brief-group="deadlines"><summary><h4 id="bid-times">Plazos y cronograma</h4><span>Fechas e inicio del cómputo</span></summary><p>${report.submission_deadline ? `Cierre leído para presentar ofertas: <strong>${e(dateTime(report.submission_deadline))}</strong>.` : 'El cierre para presentar ofertas está por confirmar en el cronograma de SEACE.'}${report.schedule_observed_at ? ` Lectura del expediente: ${e(dateTime(report.schedule_observed_at))}.` : ''}</p><p class="quiet">Confirma la fecha vigente en SEACE. Para cada plazo, revisa el tipo de día y el evento desde el que se cuenta.</p>
+    <details class="bid-section bid-task" data-brief-group="deadlines"><summary><h4 id="bid-times">Plazos y cronograma</h4><span>Fechas e inicio del cómputo</span></summary><p>${report.submission_deadline ? `Cierre leído para presentar ofertas: <strong>${renderDeadline(report.submission_deadline)}</strong>.` : 'El cierre para presentar ofertas está por confirmar en el cronograma de SEACE.'}${report.schedule_observed_at ? ` Lectura del expediente: ${e(dateTime(report.schedule_observed_at))}.` : ''}</p><p class="quiet">Confirma la fecha vigente en SEACE. Para cada plazo, revisa el tipo de día y el evento desde el que se cuenta.</p>
       ${report.deadlines.map(deadline => `<details class="bid-deadline"><summary>${e(deadline.label)} <span>${dayLabels[deadline.day_type]} · ${deadline.start_event ? e(deadline.start_event) : 'Inicio del cómputo por verificar'}</span></summary>${evidence([deadline.evidence])}</details>`).join('')}
       <details class="bid-regulation"><summary>Régimen y referencias normativas</summary><p>${regime}.</p><p class="quiet">${e(report.regulation.note)}</p>${evidence(report.regulation.evidence)}<ul>${report.regulation.references.map(reference => `<li>${normativeLink(reference.title, reference.url)}</li>`).join('')}</ul><p class="quiet">Referencias consultadas: ${e(report.regulation.reviewed_on)}. Contrasta las modificaciones que correspondan al procedimiento.</p></details>
     </details>

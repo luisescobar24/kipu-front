@@ -42,6 +42,9 @@ export function mountOfferReviewer(root:HTMLElement,recordId:string,signal:Abort
     try {
       brief=await api('bid_brief',`/api/v1/records/${recordId}/bases/brief${versionQuery(basesSession(recordId))}`,signal);
       if(signal.aborted||current!==generation)return;
+      const version = basesSession(recordId).versionId;
+      if (brief.record_id !== recordId || (version && brief.source_version_id && version !== brief.source_version_id))
+        throw Error('No se pudo confirmar la versión de las bases. Actualiza el expediente antes de revisar la oferta.');
       if(brief.status!=='available')throw Error('La lectura de requisitos aún no está disponible. Consulta las bases o vuelve a intentarlo cuando termine.');
       const findings=auditOffer(brief,files,ruc.value);
       results.innerHTML=renderFindings(findings,brief,recordId);

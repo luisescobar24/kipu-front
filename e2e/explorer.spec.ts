@@ -819,9 +819,7 @@ test('bases: muestra citas por página y permite conversar sin perder el documen
   await page.getByRole('button', { name: 'Ver texto', exact: true }).click();
   await expect(page.locator('[data-bases-text]')).toContainText('Texto temporalmente no disponible.');
   await expect(page.getByRole('link', { name: 'Abrir PDF original' })).toHaveAttribute('href', new RegExp(annexId + '/original\\.pdf#page=23$'));
-  const mobileSection = page.getByRole('combobox', { name: 'Sección de la convocatoria', exact: true });
-  if (await mobileSection.isVisible()) await mobileSection.selectOption('asistente');
-  else await page.getByRole('navigation', { name: 'Secciones de la convocatoria' }).getByRole('link', { name: 'Consultar las bases', exact: true }).click();
+  await page.getByRole('navigation', {name:'Herramientas de las bases'}).getByRole('link', { name: 'Preguntar', exact:true }).click();
   await expect(page.locator('#bases-document-chat')).toHaveValue(documentId);
   await page.getByLabel('Tu pregunta').fill('¿Cuál es el plazo de entrega?');
   await page.getByRole('button', { name: 'Consultar las bases', exact: true }).click();

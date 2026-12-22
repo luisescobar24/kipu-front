@@ -22,6 +22,9 @@ export function bidBrief(root: HTMLElement, recordId: string, signal: AbortSigna
       const value = await api('bid_brief', `/api/v1/records/${encodeURIComponent(recordId)}/bases/brief?document_id=${encodeURIComponent(documentId)}${versionQuery(basesSession(recordId),true)}`, AbortSignal.any([signal, active.signal]));
       if (signal.aborted || active.signal.aborted || selected !== documentId) return;
       if (value.record_id !== recordId || value.document_id !== documentId) throw Error('El análisis no corresponde a la versión seleccionada. Vuelve a actualizar.');
+      const version = basesSession(recordId).versionId;
+      if (version && value.source_version_id && value.source_version_id !== version)
+        throw Error('La versión del análisis ha cambiado. Actualiza la lectura.');
       report = value; loaded = documentId;
       const ids = [...value.requirements.map(item => item.id), ...finalChecks.map(item => item.id)];
       let saved = { checked: new Set<string>(), changed: false };

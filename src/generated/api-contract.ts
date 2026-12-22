@@ -523,6 +523,25 @@ export type History = string[];
 export type Question1 = string;
 export type RequestId = string | null;
 export type VersionId2 = string | null;
+export type Amount5 = string | null;
+export type Currency7 = string;
+export type Dataset1 = "recientes" | "historico";
+export type Description8 = string;
+export type Entity6 = string;
+export type Evidence8 = string[];
+export type FirstSeen1 = string | null;
+export type Id16 = string;
+export type MedicalMask1 = number;
+export type Nomenclature7 = string;
+export type Object1 = string;
+export type PublishedAt4 = string | null;
+export type ReviewMask1 = number;
+export type ScheduleObservedAt1 = string | null;
+export type SourceId1 = string | null;
+export type SourceUrl6 = string;
+export type SubmissionDeadline2 = string | null;
+export type Version4 = string;
+export type Year2 = number | null;
 export type Kind8 =
   "deadline_changed" | "deadline_unverified" | "schedule_changed" | "document_added" | "document_replaced";
 export type ObservedAt9 = string;
@@ -542,7 +561,7 @@ export type State =
   | "related"
   | "insufficient"
   | "preliminary";
-export type SubmissionDeadline2 = string | null;
+export type SubmissionDeadline3 = string | null;
 export type Suppliers3 = number;
 export type SuppliersToReview2 = number;
 export type TextualReferences = number | null;
@@ -554,7 +573,7 @@ export type Total1 = number;
 export type Unit2 = string;
 export type AfterValue = string | null;
 export type BeforeValue = string | null;
-export type Id16 = string;
+export type Id17 = string;
 export type Kind9 = string;
 export type ObservedAt11 = string;
 export type SourceDocumentId = string | null;
@@ -568,7 +587,7 @@ export type Note7 = string;
 export type RecordId12 = string;
 export type Status21 = "available" | "pending";
 export type Documents2 = number;
-export type Id17 = string;
+export type Id18 = string;
 export type InventoryComplete1 = boolean;
 export type IsCurrent = boolean;
 export type Legacy = boolean;
@@ -585,11 +604,11 @@ export type LastAttemptAt = string | null;
 export type LastSuccessAt = string | null;
 export type NextCheckAt = string | null;
 export type Status22 = string;
-export type Amount5 = string | number | null;
-export type Currency7 = string;
+export type Amount6 = string | number | null;
+export type Currency8 = string;
 export type Informed = number;
 export type Amounts = CurrencyAmount[];
-export type Dataset1 = "all" | "recientes" | "historico";
+export type Dataset2 = "all" | "recientes" | "historico";
 export type Entities = number;
 export type FirstPublication1 = string | null;
 export type LastPublication1 = string | null;
@@ -598,7 +617,7 @@ export type Review = number;
 export type Label8 = string | null;
 export type Total2 = number;
 export type Series = SeriesPoint[];
-export type Entity6 = string;
+export type Entity7 = string;
 export type Total3 = number;
 export type TopEntities = EntityCount[];
 export type Total4 = number;
@@ -620,7 +639,7 @@ export interface ApiContract {
   procedure: ProcedureOverview;
   question: QuestionAccepted;
   question_request: QuestionRequest;
-  record: ProcurementRecord;
+  record: ProcurementDetail;
   records: RecordPage;
   revisions: SourceRevisions;
   summary: Summary;
@@ -1373,6 +1392,28 @@ export interface QuestionRequest {
   request_id?: RequestId;
   version_id?: VersionId2;
 }
+export interface ProcurementDetail {
+  amount: Amount5;
+  currency: Currency7;
+  dataset: Dataset1;
+  description: Description8;
+  entity: Entity6;
+  evidence: Evidence8;
+  first_seen: FirstSeen1;
+  id: Id16;
+  medical_mask: MedicalMask1;
+  nomenclature: Nomenclature7;
+  object: Object1;
+  published_at: PublishedAt4;
+  review_mask: ReviewMask1;
+  schedule_observed_at?: ScheduleObservedAt1;
+  source_id: SourceId1;
+  source_url: SourceUrl6;
+  submission_deadline?: SubmissionDeadline2;
+  version: Version4;
+  year: Year2;
+  [k: string]: unknown;
+}
 export interface RecordPage {
   antecedents?: Antecedents;
   items: Items3;
@@ -1391,7 +1432,7 @@ export interface AntecedentSummary {
   price_references: PriceReferences4;
   related_processes: RelatedProcesses2;
   state: State;
-  submission_deadline?: SubmissionDeadline2;
+  submission_deadline?: SubmissionDeadline3;
   suppliers: Suppliers3;
   suppliers_to_review: SuppliersToReview2;
   textual_references?: TextualReferences;
@@ -1415,7 +1456,7 @@ export interface SourceRevisions {
 export interface SourceChange {
   after_value?: AfterValue;
   before_value?: BeforeValue;
-  id: Id16;
+  id: Id17;
   kind: Kind9;
   observed_at: ObservedAt11;
   source_document_id?: SourceDocumentId;
@@ -1425,7 +1466,7 @@ export interface SourceChange {
 }
 export interface SourceVersion {
   documents: Documents2;
-  id: Id17;
+  id: Id18;
   inventory_complete: InventoryComplete1;
   is_current?: IsCurrent;
   legacy: Legacy;
@@ -1449,7 +1490,7 @@ export interface Coverage3 {
 }
 export interface Summary {
   amounts: Amounts;
-  dataset: Dataset1;
+  dataset: Dataset2;
   entities: Entities;
   first_publication: FirstPublication1;
   last_publication: LastPublication1;
@@ -1462,8 +1503,8 @@ export interface Summary {
   [k: string]: unknown;
 }
 export interface CurrencyAmount {
-  amount: Amount5;
-  currency: Currency7;
+  amount: Amount6;
+  currency: Currency8;
   informed: Informed;
   [k: string]: unknown;
 }
@@ -1473,7 +1514,7 @@ export interface SeriesPoint {
   [k: string]: unknown;
 }
 export interface EntityCount {
-  entity: Entity6;
+  entity: Entity7;
   total: Total3;
   [k: string]: unknown;
 }

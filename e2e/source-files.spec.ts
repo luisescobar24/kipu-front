@@ -5,11 +5,7 @@ const old='1'.repeat(64),latest='2'.repeat(64),base='a'.repeat(64),word='b'.repe
 const record={id:'file-record',dataset:'recientes',entity:'HOSPITAL DE PRUEBA',nomenclature:'ARCHIVOS DE PRUEBA',description:'Compra de equipo médico.',year:2026,published_at:'2026-12-13T10:00:00-05:00',object:'Bien',amount:null,currency:'PEN',medical_mask:1,review_mask:0,evidence:[],source_url:'https://prod2.seace.gob.pe/',source_id:null,version:'3',first_seen:null};
 const sourceText='ACTUACIÓN OBSERVADA EN SEACE. Texto público conservado con su fecha.';
 
-async function section(page:Page,id:string,label:string){
-  const select=page.getByRole('combobox',{name:'Sección de la convocatoria',exact:true});
-  if(await select.isVisible())await select.selectOption(id);
-  else await page.getByRole('navigation',{name:'Secciones de la convocatoria'}).getByRole('link',{name:label,exact:true}).click();
-}
+import { openRecordView as section } from './record-navigation';
 async function fixtures(page:Page){
   await page.route('**/api/v1/**',route=>{
     const url=new URL(route.request().url()),path=url.pathname,version=url.searchParams.get('version_id')||latest;
@@ -93,7 +89,7 @@ test('las referencias a texto del portal abren actividad y mantienen separado el
   await fact.locator('summary').click();await fact.locator('[data-brief-document]').click();
   await expect(page.locator('[data-procedure-text]')).toContainText(sourceText);
   await expect(page.locator('[data-record-panel="general"]')).toBeVisible();
-  await section(page,'documentos','Bases y documentos');
+  await section(page, 'documentos');
   await expect(page.locator('#bases-document-reader option')).toHaveCount(2);
   await expect(page.locator('#bases-document-reader')).toHaveValue(base);
   await expect(page.locator('[data-bases-text]')).toContainText('Contenido del archivo PDF');

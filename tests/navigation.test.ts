@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { recordFromHash, recordHref, routeFromHash, routePaths } from '../src/application/navigation';
+import { recordFromHash, recordHref, recordView, recordSections, routeFromHash, routePaths } from '../src/application/navigation';
 import { completionPercent, recentHeartbeat } from '../src/domain/coverage';
 
 describe('rutas estáticas y cobertura', () => {
@@ -9,6 +9,14 @@ describe('rutas estáticas y cobertura', () => {
     expect(routeFromHash(routePaths.commercial)).toBe('commercial');
     expect(routeFromHash(routePaths.operations)).toBe('operations');
     expect(routeFromHash('#main-content')).toBeNull();
+  });
+  it('mantiene los seis enlaces guardados dentro de las tres vistas de decisión', () => {
+    expect(recordSections.map(item=>item.label)).toEqual(['Resumen','Bases y chat','Mi oferta']);
+    for (const section of ['general','resumen','documentos','asistente','oferta','analisis'] as const) {
+      expect(recordFromHash('#/convocatoria/LP-42/'+section)).toEqual({id:'LP-42',section});
+      expect(recordView(section)).toBe(({general:'resumen',resumen:'resumen',analisis:'resumen',
+        documentos:'documentos',asistente:'documentos',oferta:'oferta'})[section]);
+    }
   });
   it('distingue un corpus vacío y un latido ausente de la actividad real', () => {
     expect(completionPercent(0, 0)).toBeNull();

@@ -3391,6 +3391,169 @@
       "title": "ProcedureResource",
       "type": "object"
     },
+    "ProcurementDetail": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "dataset": {
+          "enum": [
+            "recientes",
+            "historico"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "first_seen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Seen"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "medical_mask": {
+          "title": "Medical Mask",
+          "type": "integer"
+        },
+        "nomenclature": {
+          "title": "Nomenclature",
+          "type": "string"
+        },
+        "object": {
+          "title": "Object",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At"
+        },
+        "review_mask": {
+          "title": "Review Mask",
+          "type": "integer"
+        },
+        "schedule_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schedule Observed At"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Id"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "submission_deadline": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Submission Deadline"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Year"
+        }
+      },
+      "required": [
+        "id",
+        "dataset",
+        "entity",
+        "nomenclature",
+        "description",
+        "year",
+        "published_at",
+        "object",
+        "amount",
+        "currency",
+        "medical_mask",
+        "review_mask",
+        "evidence",
+        "source_url",
+        "source_id",
+        "version",
+        "first_seen"
+      ],
+      "title": "ProcurementDetail",
+      "type": "object"
+    },
     "ProcurementRecord": {
       "properties": {
         "amount": {
@@ -5280,7 +5443,7 @@
       "$ref": "#/$defs/QuestionRequest"
     },
     "record": {
-      "$ref": "#/$defs/ProcurementRecord"
+      "$ref": "#/$defs/ProcurementDetail"
     },
     "records": {
       "$ref": "#/$defs/RecordPage"

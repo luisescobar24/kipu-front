@@ -1,0 +1,30 @@
+.record-page .record-back { margin-bottom:.5rem; }
+.record-page .record-header { margin-bottom:.75rem; padding-bottom:1rem; gap:.5rem 1rem; }
+.record-page .record-identity h1 { font-size:clamp(1.25rem, 2vw, 1.625rem); margin-bottom:.25rem; }
+.record-page .record-identity > .badge { margin-top:.375rem; }
+.record-page .record-layout { gap:1rem; }
+.record-page .record-navigation { display:flex; flex-wrap:nowrap; gap:.25rem; }
+.record-page .record-navigation a { min-height:48px; padding:.625rem 1rem; }
+.record-page .record-description { margin:.25rem 0 1rem; font-weight:600; font-size:1.125rem; line-height:1.5; }
+.record-page .record-facts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; padding:1rem 0; margin:0; }
+.record-page .record-facts dt { margin-bottom:.25rem; }
+.record-page .record-facts dd span { margin:0; color:inherit; font-size:1rem; }
+.record-page .record-facts dd time { display:block; }
+.record-page .record-facts dd small { display:block; margin-top:.25rem; color:var(--muted); font-size:.875rem; font-weight:400; }
+.record-change { font-size:1rem; color:#80450c; overflow-wrap:anywhere; }
+.record-context,.bases-modes { display:flex; align-items:center; gap:.25rem 1rem; flex-wrap:wrap; }
+.record-context { justify-content:space-between; margin-bottom:.75rem; color:var(--muted); }
+.record-context a,.bases-modes a { display:inline-flex; align-items:center; gap:.375rem; min-height:44px; font-size:1rem; font-weight:600; text-underline-offset:.25rem; }
+.bases-modes { border-bottom:1px solid var(--line); margin-bottom:1rem; }
+.bases-modes a { border-bottom:3px solid transparent; text-decoration:none; }
+.bases-modes a[aria-current] { border-color:var(--accent-strong); }
+.record-page [data-record-panel="analisis"] { margin-bottom:1rem; scroll-margin-top:1rem; }
+.record-page .record-content > [data-source-versions] { padding-bottom:.875rem; }
+.record-page .record-panel { padding:clamp(1rem,3vw,2rem); }
+@media(max-width:620px) {
+  .record-page .record-navigation a { flex:1 1 auto; padding:.5rem .25rem; font-size:1rem; text-align:center; }
+  .record-page .record-facts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+  .record-page .record-facts > div:last-child { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.25rem .625rem; }
+  .record-page .record-facts dd time span { display:block; }
+  .record-page .record-actions { justify-content:flex-start; }
+}

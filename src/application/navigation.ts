@@ -2,14 +2,17 @@ export type BrowseRoute = 'opportunities' | 'commercial' | 'operations';
 export type AppRoute = BrowseRoute | 'record';
 export type RecordSection = 'general' | 'resumen' | 'documentos' | 'asistente' | 'oferta' | 'analisis';
 
-export const recordSections: { id: RecordSection; label: string }[] = [
-  { id: 'general', label: 'Información general' },
-  { id: 'resumen', label: 'Resumen ejecutivo' },
-  { id: 'documentos', label: 'Bases y documentos' },
-  { id: 'asistente', label: 'Consultar las bases' },
-  { id: 'oferta', label: 'Revisar mi oferta' },
-  { id: 'analisis', label: 'Análisis comercial' },
-];
+export const recordSections = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'documentos', label: 'Bases y chat' },
+  { id: 'oferta', label: 'Mi oferta' },
+] as const;
+
+export function recordView(section: RecordSection) {
+  if (section === 'asistente') return 'documentos';
+  if (section === 'general' || section === 'analisis') return 'resumen';
+  return section;
+}
 
 export const routePaths: Record<BrowseRoute, string> = {
   opportunities: '#/oportunidades', commercial: '#/dashboard', operations: '#/estado',
@@ -25,7 +28,7 @@ export function recordFromHash(hash: string): { id: string; section: RecordSecti
   try {
     const id = decodeURIComponent(match[1]!);
     const section = match[2] || 'general';
-    if (!/^[a-zA-Z0-9_:-]{1,100}$/.test(id) || !recordSections.some(s => s.id === section)) return null;
+    if (!/^[a-zA-Z0-9_:-]{1,100}$/.test(id) || !['general', 'analisis', 'asistente'].includes(section) && !recordSections.some(s => s.id === section)) return null;
     return { id, section: section as RecordSection };
   } catch { return null; }
 }

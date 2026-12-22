@@ -74,6 +74,8 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     await session.versionsReady;
     if(signal.aborted)return;
     const [overview,files]=await Promise.all([api('bases',base+versionQuery(session),signal),loadFileInventory(recordId,session.versionId,signal)]);
+    if (session.versionId && overview.selected_version_id && session.versionId !== overview.selected_version_id)
+      throw Error('Las bases recibidas corresponden a otra versión. Actualiza el expediente para volver a consultar.');
     session.versionId=overview.selected_version_id||session.versionId;
     if (signal.aborted) return;
     if(files.inventory?.version_id&&overview.selected_version_id&&files.inventory.version_id!==overview.selected_version_id){
