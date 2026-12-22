@@ -31,7 +31,9 @@ test.beforeEach(async ({ page }) => {
 
 test('mantiene la navegación accesible al volver de un estado sin actividad', async ({page},testInfo) => {
   await page.goto('/#/dashboard');
-  await page.getByRole('navigation',{name:'Principal',exact:true}).getByRole('link',{name:'Estado del sistema',exact:true}).click();
+  await page.getByRole('button',{name:'Cómo funciona',exact:true}).click();
+  await page.getByRole('dialog').getByRole('link',{name:'Estado del sistema',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('heading',{name:'Cola de enriquecimiento',exact:true})).toBeVisible();
   await expect(page.locator('#operations-view')).toContainText('Sin señal reciente del recolector');
   await page.screenshot({path:testInfo.outputPath('operations-standard.png')});
@@ -119,6 +121,27 @@ test('perfil comercial rechaza datos de otra familia y recupera el informe corre
   await expect(page.locator('.market-buyers')).toHaveCount(0);
   await page.getByRole('button', { name: 'Actualizar análisis', exact: true }).click();
   await expect(page.locator('.market-buyers')).toContainText('ENTIDAD EXCLUSIVA DE PRUEBA');
+});
+
+test('Mis búsquedas desde la ficha vuelve a consultar la selección una sola vez', async ({page})=>{
+  const queries:string[]=[];
+  page.on('request', request=>{
+    const url = new URL(request.url());
+    if (url.pathname.endsWith('/records') && url.searchParams.get('q') === 'jeringas')
+      queries.push(url.searchParams.get('medical') || '');
+  });
+  await page.goto('/');
+  await page.locator('#q').fill('jeringas');
+  await page.getByRole('button',{name:'Guardar búsqueda', exact:true}).click();
+  await page.locator('#records .record-link').first().click();
+  await expect(page.locator('#record-view')).toBeVisible();
+  await page.getByRole('navigation',{name:'Principal'}).getByRole('button',{name:'Mis búsquedas'}).click();
+  await page.locator('.saved-search').first().click();
+  await expect(page.locator('#q')).toHaveValue('jeringas');
+  await expect.poll(()=>queries).toEqual(['match']);
+  await expect(page.locator('#records .record-link').first()).toBeVisible();
+  expect(queries).toEqual(['match']);
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
 });
 
 test('la búsqueda general conserva el filtro médico y presenta el cierre observado en Lima', async ({page})=>{
@@ -296,7 +319,9 @@ test('separa las tres vistas, permite recargar su ruta y conserva los filtros', 
   await expect(page.getByRole('heading', { name: 'Análisis comercial', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Expedientes con antecedentes', exact: true })).toBeVisible();
   await expect(page.getByText('IMPORT MEDICA M&T S.A.C.', { exact: true })).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Estado del sistema', exact: true }).click();
+  await page.getByRole('button',{name:'Cómo funciona',exact:true}).click();
+  await page.getByRole('dialog').getByRole('link',{name:'Estado del sistema',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Cola de enriquecimiento', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Estado del sistema', exact: true })).toBeVisible();

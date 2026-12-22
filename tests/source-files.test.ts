@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { fileReadings,renderFileInventory,type FileInventory } from '../src/application/source-files';
+import { fileReadings,readingLength,readingLabel,renderFileInventory,type FileInventory } from '../src/application/source-files';
 import type { ApiContract } from '../src/contracts';
 
 const readings:ApiContract['bases']['documents']=[
@@ -16,6 +16,24 @@ function inventory():FileInventory {return {record_id:'record',status:'available
 ]};}
 
 describe('archivos del expediente',()=>{
+  it('muestra etapa y fecha para nombres largos de SEACE y conserva el original',()=>{
+    const info=inventory(), file=info.files![0]!, reading=readings[0]!;
+    const name='25.+76142862basesINTEGRADASlicitacionpublicaabreviadaparabienes++copia_20261215.pdf';
+    file.name=name;file.published_text='15/12/2026 10:20';file.stage='Integración de las Bases';
+    const doc={...reading,name};
+    expect(readingLabel(doc,info)).toBe('Bases integradas · 15/12/2026');
+    expect(renderFileInventory(info)).toContain(name);
+    expect(readingLabel(doc,null)).toBe(name);
+    file.stage='Convocatoria';
+    expect(readingLabel(doc,info)).toBe(name);
+    file.name='23.+76142862basesestandarlicitacionpublicaabreviadaparabienes_20261203.pdf';
+    expect(readingLabel({...doc,name:file.name},info)).toBe('Bases iniciales · 15/12/2026');
+    file.stage='Absolución de consultas y observaciones';
+    file.name='11122026_093156_Acta_No_Formulacion_Convocatoria_1060522.pdf';
+    expect(readingLabel({...doc,name:file.name},info)).toContain('Acta de no formulación');
+    expect(readingLength({...doc,page_count:1})).toBe('1 página PDF');
+  });
+
   it('separa vistas del portal y admite archivos reales de texto y Word',()=>{
     expect(fileReadings(readings,inventory()).map(d=>d.id)).toEqual(['a'.repeat(64),'c'.repeat(64),'d'.repeat(64)]);
     expect(fileReadings(readings,null).map(d=>d.id)).toEqual(['a'.repeat(64),'c'.repeat(64),'d'.repeat(64)]);

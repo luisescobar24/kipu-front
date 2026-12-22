@@ -7,8 +7,8 @@ export function renderShell(): string {
     <nav class="main-nav" aria-label="Principal">
       <a class="route-link" data-route="opportunities" href="#/oportunidades">${icon('search')}<span>Oportunidades</span></a>
       <a class="route-link" data-route="commercial" href="#/dashboard">${icon('chart')}<span>Análisis comercial</span></a>
-      <a class="route-link" data-route="operations" href="#/estado">${icon('activity')}<span>Estado del sistema</span></a>
-    </nav><div class="header-tools"><button id="saved-open" class="nav-button" aria-label="Mis búsquedas">${icon('bookmark')}<span>Mis búsquedas</span></button><button id="help-open" class="nav-button" aria-label="Cómo funciona">${icon('help')}<span>Cómo funciona</span></button></div>
+      <button type="button" id="saved-open" class="route-link" aria-haspopup="dialog">${icon('bookmark')}<span>Mis búsquedas</span></button>
+    </nav><div class="header-tools"><button id="help-open" class="nav-button" aria-label="Cómo funciona" aria-haspopup="dialog" title="Ayuda y estado del sistema">${icon('help')}<span>Cómo funciona</span></button></div>
     <div class="workspace-signature"><p>Contratación médica en Perú<span>Fuentes públicas · SEACE / OECE</span></p></div>
   </div></header>
   <main id="main-content" tabindex="-1">

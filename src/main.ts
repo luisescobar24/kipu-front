@@ -390,12 +390,36 @@ el('#save-search').onclick = () => {
 el('#saved-open').onclick = () => {
   const saved = readSaved();
   showDialog(`<h2 id="dialog-title">Mis búsquedas</h2><p class="quiet">Hasta cinco búsquedas guardadas en este navegador. Los avisos por correo se configuran por separado.</p><div class="saved-list">${saved.length ? saved.map((item, index) => `<div><button class="saved-search" data-saved="${index}"><strong>${e(item.q || item.entity || 'Todas las oportunidades')}</strong><span>${{ all: 'Todas las fuentes', recientes: 'Publicaciones de SEACE', historico: 'Archivo histórico' }[item.dataset]} · ${e(item.year || 'Todos los años')} · ${item.medical === 'match' ? 'Coincidencia médica' : item.medical === 'review' ? 'Por revisar' : 'Todas'}</span></button><button class="text-button" data-delete="${index}" aria-label="Eliminar búsqueda ${index + 1}">Eliminar</button></div>`).join('') : '<div class="empty-state"><h3>Aquí aparecerán tus búsquedas</h3><p>Elige tus filtros y pulsa «Guardar búsqueda».</p></div>'}</div>`);
-  document.querySelectorAll<HTMLButtonElement>('[data-saved]').forEach(button => { button.onclick = () => { filters = { ...DEFAULT_FILTERS, ...saved[Number(button.dataset.saved)] }; syncForm(); el<HTMLDialogElement>('#dialog').close(); if (currentRoute !== 'opportunities') location.hash = '#/oportunidades'; else void refresh(); }; });
+  document.querySelectorAll<HTMLButtonElement>('[data-saved]').forEach(button => {
+    button.onclick = () => {
+      filters = { ...DEFAULT_FILTERS, ...saved[Number(button.dataset.saved)], medical: 'match', page: 1 };
+      syncForm();
+      el<HTMLDialogElement>('#dialog').close();
+      if (currentRoute === 'opportunities') {
+        window.scrollTo(0, 0);
+        void refresh();
+      } else {
+        returnAction = null;
+        browsePositions.set('opportunities', 0);
+        applySavedSearch = true;
+        location.hash = '#/oportunidades';
+      }
+    };
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach(button => { button.onclick = () => { try { localStorage.setItem('kipu.saved.v1', JSON.stringify(saved.filter((_, i) => i !== Number(button.dataset.delete)))); el('#saved-open').click(); } catch { toast('No se pudo eliminar.'); } }; });
 };
 const alertsInfo = () => showDialog(`<h2 id="dialog-title">Alertas de nuevas convocatorias</h2><p>Kipu avisa a los destinatarios registrados cuando detecta una nueva convocatoria con «Coincidencia médica», aunque la publicación se haya recuperado con demora.</p><ol class="steps"><li><strong>Coincidencia médica.</strong><span>Se utiliza el diccionario y el criterio de la lista principal. Las publicaciones que quedan únicamente «por revisar» no generan correos.</span></li><li><strong>Recibe el aviso.</strong><span>El correo incluye la entidad, la descripción, las coincidencias del diccionario, las horas de publicación y detección, y un enlace al detalle.</span></li><li><strong>Revisa la oportunidad.</strong><span>Confirma las especificaciones y los plazos en SEACE antes de participar.</span></li></ol><div class="detail-note">Todos los destinatarios reciben las mismas alertas. No se aplican filtros por empresa ni palabras clave individuales. TI administra las altas y bajas. Los avisos no caducan por antigüedad y no se duplican por volver a revisar la misma publicación. Se intenta revisar cada minuto; las respuestas o restricciones de SEACE y la entrega de correo pueden causar demoras. El histórico y la base inicial no generan avisos.</div>`);
 el('#alerts-info').onclick = alertsInfo;
-el('#help-open').onclick = () => showDialog(`<h2 id="dialog-title">Encuentra. Revisa. Decide.</h2><ol class="steps"><li><strong>Busca por producto o entidad.</strong><span>Combina palabras, categoría y fechas para afinar los resultados.</span></li><li><strong>Abre el detalle de una convocatoria.</strong><span>Verás el monto informado y las coincidencias del diccionario médico.</span></li><li><strong>Confirma la oportunidad en SEACE.</strong><span>La empresa valida que vende el producto y que el proceso permite participar.</span></li></ol><p class="quiet">«Recientes» muestra publicaciones detectadas por el seguimiento. «Histórico» muestra procesos consolidados del archivo importado. Los conteos tienen unidades distintas.</p>`);
+el('#help-open').onclick = () => {
+  showDialog(`<h2 id="dialog-title">Cómo usar Kipu</h2>
+    <ol class="steps">
+      <li><strong>Encuentra una convocatoria médica</strong><span>Busca un producto, una entidad o un código. El listado reúne publicaciones de SEACE e históricos. Guarda tus filtros en Mis búsquedas.</span></li>
+      <li><strong>Decide si te conviene postular</strong><span>En Resumen, revisa el cierre de ofertas, los requisitos y los factores que dan puntos. Confirma el cronograma en SEACE.</span></li>
+      <li><strong>Comprueba las fuentes</strong><span>En Bases y chat, elige la versión y el documento. Puedes abrir las páginas citadas y consultar los adjuntos disponibles.</span></li>
+      <li><strong>Revisa tus archivos</strong><span>Mi oferta compara los documentos en este navegador. Comprueba personalmente las alertas antes de presentar la oferta.</span></li>
+    </ol><div class="dialog-actions"><a class="button outline" data-system-status href="#/estado">${icon('activity')} Estado del sistema</a></div>`);
+  el('[data-system-status]').onclick = () => el<HTMLDialogElement>('#dialog').close();
+};
 
 let lastStatus: CollectorStatus | null = null;
 async function loadStatus() {
@@ -466,6 +490,7 @@ if (legacyRecord && /^[a-zA-Z0-9_:-]{1,100}$/.test(legacyRecord) && !recordFromH
 }
 let currentRoute: AppRoute = routeFromHash(location.hash) ?? 'opportunities';
 let searchStarted = false;
+let applySavedSearch = false;
 const commercialOverview = dashboardController({ root: el('#commercial-view'),
   load: signal => api('commercial', '/api/v1/intelligence/overview', signal),
   render: renderCommercial, onOpen: ident => { openRecord(ident, true); } });
@@ -495,7 +520,12 @@ function activateRoute(route: AppRoute, focus = false) {
   commercial.stop(); operations.stop();
   if (route === 'commercial') commercial.start();
   if (route === 'operations') operations.start();
-  if (route === 'opportunities' && !searchStarted) { searchStarted = true; void init(); }
+  if (route === 'opportunities') {
+    if (!searchStarted) { searchStarted = true; void init(); }
+    else if (applySavedSearch) void refresh();
+    if (applySavedSearch) window.scrollTo(0, 0);
+    applySavedSearch = false;
+  }
   if (route === 'record') {
     const record = recordFromHash(location.hash);
     if (record) void loadRecordPage(record.id, record.section);
