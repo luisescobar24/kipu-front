@@ -3940,6 +3940,48 @@
       "title": "QuestionResult",
       "type": "object"
     },
+    "ReadingMatch": {
+      "properties": {
+        "excerpt": {
+          "maxLength": 220,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "position": {
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "position",
+        "excerpt"
+      ],
+      "title": "ReadingMatch",
+      "type": "object"
+    },
+    "ReadingSearch": {
+      "properties": {
+        "has_more": {
+          "title": "Has More",
+          "type": "boolean"
+        },
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/ReadingMatch"
+          },
+          "maxItems": 10,
+          "title": "Matches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "matches",
+        "has_more"
+      ],
+      "title": "ReadingSearch",
+      "type": "object"
+    },
     "RecentProcess": {
       "properties": {
         "analysis_ready": {
@@ -5442,6 +5484,9 @@
     "question_request": {
       "$ref": "#/$defs/QuestionRequest"
     },
+    "reading_search": {
+      "$ref": "#/$defs/ReadingSearch"
+    },
     "record": {
       "$ref": "#/$defs/ProcurementDetail"
     },
@@ -5472,6 +5517,7 @@
     "bid_brief",
     "conversation",
     "page",
+    "reading_search",
     "question",
     "answer",
     "question_request"

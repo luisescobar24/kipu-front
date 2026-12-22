@@ -60,7 +60,12 @@ test('lee Word y PDF localmente, muestra omisiones con evidencia y elimina la se
   await voltage.getByText('Condiciones.txt · Fragmento de texto 1',{exact:true}).click();
   await expect(voltage).toContainText('<img src=');
   await expect(page.locator('img')).toHaveCount(0);
-  expect(leaks).toEqual([]);expect(network.join(' ')).not.toContain('LOCAL_ONLY_SPEC_20261216');
+  expect(leaks).toEqual([]);
+  const storage = await page.evaluate(() => [localStorage, sessionStorage].map(s => JSON.stringify(s)).join(' '));
+  for (const marker of ['LOCAL_ONLY_SPEC_20261216', '20123456789']) {
+    expect(network.join(' ')).not.toContain(marker);
+    expect(storage).not.toContain(marker);
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
   await page.getByRole('button',{name:'Eliminar selección',exact:true}).click();await expect(report).toBeEmpty();await expect(page.locator('[data-offer-files]')).toBeEmpty();
   expect(await page.evaluate(()=>Object.values(localStorage).join(' '))).not.toContain('20123456789');

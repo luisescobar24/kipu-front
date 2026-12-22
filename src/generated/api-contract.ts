@@ -523,6 +523,13 @@ export type History = string[];
 export type Question1 = string;
 export type RequestId = string | null;
 export type VersionId2 = string | null;
+export type HasMore = boolean;
+export type Excerpt1 = string;
+export type Position1 = number;
+/**
+ * @maxItems 10
+ */
+export type Matches = ReadingMatch[];
 export type Amount5 = string | null;
 export type Currency7 = string;
 export type Dataset1 = "recientes" | "historico";
@@ -639,6 +646,7 @@ export interface ApiContract {
   procedure: ProcedureOverview;
   question: QuestionAccepted;
   question_request: QuestionRequest;
+  reading_search: ReadingSearch;
   record: ProcurementDetail;
   records: RecordPage;
   revisions: SourceRevisions;
@@ -1391,6 +1399,16 @@ export interface QuestionRequest {
   question: Question1;
   request_id?: RequestId;
   version_id?: VersionId2;
+}
+export interface ReadingSearch {
+  has_more: HasMore;
+  matches: Matches;
+  [k: string]: unknown;
+}
+export interface ReadingMatch {
+  excerpt: Excerpt1;
+  position: Position1;
+  [k: string]: unknown;
 }
 export interface ProcurementDetail {
   amount: Amount5;

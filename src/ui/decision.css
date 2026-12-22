@@ -34,3 +34,13 @@
   .record-page .record-facts dd time span { display:block; }
   .record-page .record-actions { justify-content:flex-start; }
 }
+.reading-search { border-block:1px solid var(--line); margin:1rem 0; padding-block:.25rem; }
+.reading-search summary { color:var(--accent-strong); cursor:pointer; min-height:44px; padding-block:.65rem; font-weight:600; }
+.reading-search form { display:grid; gap:.375rem; margin-block:.5rem; }
+.reading-search form > div { display:flex; gap:.5rem; flex-wrap:wrap; }
+.reading-search input { min-width:0; flex:1 1 10rem; font-size:1rem; min-height:44px; }
+.reading-search [role=status]:empty { margin:0; }
+.reading-search [data-reading-list] button { display:grid; text-align:left; width:100%; border:0; border-top:1px solid var(--line); padding:.75rem .5rem; background:transparent; cursor:pointer; font:inherit; color:var(--ink); overflow-wrap:anywhere; }
+.reading-search strong { color:var(--accent-strong); }
+.reading-search [data-reading-list] button:is(:hover,:focus-visible) { background:var(--selected); }
+.reading-search button { min-height:44px; }
