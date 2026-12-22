@@ -105,7 +105,7 @@ test('busca solo al pedirlo, pagina resultados y descarta coincidencias de otro 
     const after = url.searchParams.get('after');
     if (url.searchParams.get('q') === 'falla') return route.fulfill({status:503,json:{}});
     return route.fulfill({json: {
-      matches: url.pathname.includes(word) ? [] : [{position: after ? 15 : 4, excerpt:'Plazo de <entrega> según anexo'}],
+      matches: url.pathname.includes(word) ? [] : [{position: after ? 15 : 4, excerpt:'PLAZO DE ENTREGA <entrega> según anexo'}],
       has_more: !after
     }});
   });
@@ -118,6 +118,7 @@ test('busca solo al pedirlo, pagina resultados y descarta coincidencias de otro 
   await input.press('Enter');
   const match = search.getByRole('button',{name:/Página 4/});
   await expect(match).toContainText('<entrega>');
+  await expect(match.locator('mark')).toHaveText('PLAZO DE ENTREGA');
   expect(queries[0]!.pathname).toContain('/'+base+'/search');
   expect(queries[0]!.searchParams.get('version_id')).toBe(latest);
   await search.getByText('Ver más resultados').click();

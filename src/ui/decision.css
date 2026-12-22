@@ -42,5 +42,7 @@
 .reading-search [role=status]:empty { margin:0; }
 .reading-search [data-reading-list] button { display:grid; text-align:left; width:100%; border:0; border-top:1px solid var(--line); padding:.75rem .5rem; background:transparent; cursor:pointer; font:inherit; color:var(--ink); overflow-wrap:anywhere; }
 .reading-search strong { color:var(--accent-strong); }
+.reading-search mark { color:var(--forest-950); background:#faedb8; font-weight:600; }
+.reading-search [data-reading-list] span { max-width:78ch; }
 .reading-search [data-reading-list] button:is(:hover,:focus-visible) { background:var(--selected); }
 .reading-search button { min-height:44px; }

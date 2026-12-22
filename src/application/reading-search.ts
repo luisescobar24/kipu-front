@@ -1,6 +1,20 @@
 import { api, ApiError } from '../api';
 import { escapeHtml as e } from '../format';
 
+// The reader returns at most 56 characters before the match and 200 in total.
+// Keep the original spelling for display, including any amounts in the source.
+export function searchExcerpt(raw: string, term: string): string {
+  const fold = (value: string) => value.replace(/[A-ZÁÉÍÓÚÜÑáéíóúü]/g, letter =>
+    letter.toLowerCase().normalize('NFD').replace(/[\u0301\u0308]/g, '').normalize('NFC'));
+  const start = fold(raw).indexOf(fold(term));
+  if (!term || start < 0) return e(raw);
+  let before = raw.slice(0, start);
+  let after = raw.slice(start + term.length);
+  if (Array.from(before).length >= 56) before = '…' + before.replace(/^\S*/, '');
+  if (Array.from(raw).length >= 200) after = after.replace(/\S*$/, '').trimEnd() + '…';
+  return e(before) + '<mark>' + e(raw.slice(start, start + term.length)) + '</mark>' + e(after);
+}
+
 export const readingSearchMarkup = `<details class="reading-search">
   <summary>Buscar en este documento</summary>
   <form role="search" aria-label="Texto del documento">
@@ -63,7 +77,7 @@ export function readingSearch(root: HTMLElement, base: string, version: string |
         last = hit.position;
         const item = document.createElement('button');
         item.type = 'button';
-        item.innerHTML = `<strong>${label} ${last}</strong><span>${e(hit.excerpt)}</span>`;
+        item.innerHTML = `<strong>${label} ${last}</strong><span>${searchExcerpt(hit.excerpt, term)}</span>`;
         item.onclick = () => open(doc.id, hit.position);
         group.append(item);
       }
