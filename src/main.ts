@@ -328,8 +328,13 @@ async function loadRecordPage(ident: string, section: RecordSection, force = fal
   try {
     const record = await api('record', `/api/v1/records/${encodeURIComponent(ident)}`, active.signal);
     if (active.signal.aborted) return;
-    activeRecord = record;
-    root.innerHTML = renderRecordPage(record, lastBrowseRoute);
+    // During a rolling deployment the detail endpoint can still lack the schedule fields.
+    // A null supplied by the detail is authoritative, including a withdrawn deadline.
+    const listed = currentPage?.antecedents?.[record.id];
+    activeRecord = !('submission_deadline' in record) && listed?.submission_deadline && listed.observed_at
+      ? {...record, submission_deadline: listed.submission_deadline, schedule_observed_at: listed.observed_at}
+      : record;
+    root.innerHTML = renderRecordPage(activeRecord, lastBrowseRoute);
     mountProcedure(root,record.id,active.signal);
     mountDocumentFeatures(root,record.id,active.signal);
     root.querySelectorAll<HTMLAnchorElement>('[data-record-section]').forEach(link => {

@@ -140,6 +140,14 @@ test('la búsqueda general conserva el filtro médico y presenta el cierre obser
   await expect(page.locator('.listing-change')).toContainText('Cambio de cierre');
   await expect(page.locator('#records [data-record-action="open"]')).toHaveCount(1);
   await expect(page.locator('#records [data-record-action="detail"]')).toHaveCount(0);
+  await page.route('**/api/v1/records/test-record', route=>route.fulfill({json:record}));
+  await page.locator('#records .record-link').first().click();
+  await expect(page.locator('[data-decision-deadline]')).toContainText(/24.*15:00.*observado el 15/);
+  await page.route('**/api/v1/records/test-record', route=>route.fulfill({json:{...record,submission_deadline:null,schedule_observed_at:null}}));
+  await page.getByRole('link',{name:'Volver a resultados'}).click();
+  await page.reload();
+  await page.locator('#records .record-link').first().click();
+  await expect(page.locator('[data-decision-deadline]')).toHaveText('Por confirmar');
 });
 
 for (const action of ['open', 'analysis']) {
