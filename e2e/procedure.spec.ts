@@ -31,6 +31,12 @@ test('agrupa la actividad, conserva la fecha del dato y distingue una lectura pa
   page.on('request',request=>{if(request.method()!=='GET')writes.push(request.url());});
   await page.goto('/#/convocatoria/'+record.id);
   const slot=page.locator('[data-procedure-scope="all"]');
+  const activity=page.locator('[data-procedure-disclosure] > summary');
+  await expect(activity).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(reads).toBe(0);
+  await activity.focus();
+  await page.keyboard.press('Enter');
   await expect(slot.getByRole('heading',{name:'Actividad de la convocatoria'})).toBeVisible();
   await expect(slot.getByText('Bases integradas <script>dato</script>',{exact:true})).toBeHidden();
   await slot.getByText('Documentos y aclaraciones',{exact:true}).click();
@@ -44,6 +50,10 @@ test('agrupa la actividad, conserva la fecha del dato y distingue una lectura pa
   await slot.getByText('Consulta sobre mantenimiento',{exact:true}).focus();
   await page.keyboard.press('Enter');
   await expect(slot.getByText('Mantenimiento del equipo',{exact:true})).toBeVisible();
+  await activity.click();
+  await expect(slot).toBeHidden();
+  await activity.click();
+  await expect(slot.getByText('Mantenimiento del equipo',{exact:true})).toBeVisible();
   expect(reads).toBe(1);expect(writes).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -52,6 +62,7 @@ test('recupera un fallo de actividad sin escribir trabajos ni presentar la ausen
   let reads=0;
   await fixtures(page,()=>++reads===1?null:{record_id:record.id,status:'pending',resources:[],note:'Lectura de actividad pendiente.'});
   await page.goto('/#/convocatoria/'+record.id);
+  await page.locator('[data-procedure-disclosure] > summary').click();
   const retry=page.getByRole('button',{name:'Reintentar actividad',exact:true});
   await expect(retry).toBeVisible();await retry.click();
   await expect(page.locator('[data-procedure-scope="all"]')).toContainText('Lectura de actividad pendiente.');

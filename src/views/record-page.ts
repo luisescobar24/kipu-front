@@ -46,9 +46,13 @@ export function renderRecordPage(record: Procurement, origin: BrowseRoute): stri
         <div data-source-versions></div>
         <section class="record-panel" data-record-panel="resumen" aria-label="Resumen ejecutivo" hidden>
           <div data-bases-summary-pane></div>
+          <details class="record-activity" data-procedure-disclosure>
+            <summary>Consultas, supervisión e historial de SEACE</summary>
+            <section class="procedure-overview" data-procedure-scope="all"></section>
+          </details>
           <details class="record-classification"><summary>Palabras y categorías identificadas</summary><div class="keywords">${record.evidence.length ? record.evidence.map(item => `<span>${e(item)}</span>`).join('') : '<p class="quiet">Sin coincidencias en el diccionario.</p>'}</div><p class="quiet">Las coincidencias del diccionario ayudan a encontrar publicaciones; no confirman su adecuación a tu empresa.</p></details>
           <details class="record-source-help"><summary>Cómo ubicar esta convocatoria en SEACE</summary><p>Si el enlace abre el buscador, utiliza la nomenclatura <strong>${e(record.nomenclature)}</strong>.</p><button type="button" class="text-button" data-record-name>Copiar nomenclatura</button></details>
-          <section class="procedure-text" data-procedure-text hidden></section><section class="procedure-overview" data-procedure-scope="all"></section>
+          <section class="procedure-text" data-procedure-text hidden></section>
         </section>
         <div class="record-panel" data-bases-workspace hidden>
           <nav class="bases-modes" aria-label="Herramientas de las bases">

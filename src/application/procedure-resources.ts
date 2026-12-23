@@ -32,7 +32,7 @@ export function renderProcedure(report: Report, scope = 'all'): string {
 export function mountProcedure(root: HTMLElement,recordId: string,signal: AbortSignal) {
   const slots=[...root.querySelectorAll<HTMLElement>('[data-procedure-scope]')];
   let report: Report | null=null;let request: AbortController | null=null;
-  const visible=()=>slots.some(slot=>!slot.closest('[hidden]'))&&!document.hidden;
+  const visible=()=>!document.hidden && slots.some(slot=>!slot.closest('[hidden],details:not([open])'));
   const render=()=>{if(report)for(const slot of slots)slot.innerHTML=renderProcedure(report,slot.dataset.procedureScope);};
   const load=async()=>{
     if(signal.aborted||!visible()||request||report)return;
@@ -48,6 +48,7 @@ export function mountProcedure(root: HTMLElement,recordId: string,signal: AbortS
     }finally{if(request===active)request=null;}
   };
   const wake=()=>{if(!visible()){request?.abort();request=null;}else void load();};
+  root.querySelectorAll('[data-procedure-disclosure]').forEach(node => node.addEventListener('toggle', wake, {signal}));
   root.addEventListener('click',event=>{if((event.target as Element).closest('[data-procedure-retry]'))void load();},{signal});
   document.addEventListener('kipu:visibility',wake,{signal});
   document.addEventListener('visibilitychange',wake,{signal});
