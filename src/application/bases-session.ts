@@ -73,6 +73,9 @@ export async function restoreConversation(session: BasesSession, base: string, d
   const value = await read(id);
   if (signal.aborted || session.versionId!==versionId || session.conversations[context] !== id) return;
   if (value.id !== id || value.record_id !== session.recordId || value.document_id !== documentId) throw Error('La conversación no corresponde a estas bases.');
+  if (value.turns.length && (value.version_id ?? undefined) !== versionId) {
+    throw Error('No se pudo confirmar la versión de esta conversación. Revisa las bases seleccionadas.');
+  }
   const additions: Exchange[] = [];
   for (const turn of value.turns) {
     const existing = session.exchanges.find(entry => entry.jobId === turn.id);
@@ -155,6 +158,12 @@ export function watchQuestion(options: WatchOptions): { wake: () => void } {
       const value = await (options.read ? options.read(entry.jobId, active.signal)
         : api('answer', `${options.base}/chat/${entry.jobId}`, AbortSignal.any([signal, active.signal])));
       if (signal.aborted || active.signal.aborted) return;
+      if (value.id !== entry.jobId) {
+        entry.state = 'failed';
+        entry.error = 'La respuesta recibida no corresponde a esta consulta. La pregunta no se ha reenviado.';
+        if (!session.draft) session.draft = entry.question;
+        return;
+      }
       const recovered = entry.uncertain;
       entry.error = undefined; entry.uncertain = false;
       if (value.status === 'complete' && value.answer) {

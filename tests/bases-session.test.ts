@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../src/api';
-import { basesSession, pendingExchange, submitQuestion, watchQuestion } from '../src/application/bases-session';
+import { basesSession, pendingExchange, restoreConversation, submitQuestion, watchQuestion } from '../src/application/bases-session';
 
 afterEach(() => { vi.useRealTimers(); });
 const documentId = 'a'.repeat(64);
@@ -8,6 +8,43 @@ const answer = { claims: [], requires_review: true };
 const session = () => basesSession(crypto.randomUUID());
 
 describe('sesión del asistente independiente de la vista', () => {
+  it('descarta turnos de otra versión o sin versión y permite recuperar la correcta', async () => {
+    const state = session();
+    state.versionId = 'b'.repeat(64);
+    state.draft = 'Borrador personal';
+    const view = new AbortController();
+    const read = (version?: string) => (id: string) => Promise.resolve({
+      id, record_id: state.recordId, document_id: documentId, version_id: version,
+      turns: [{ id: crypto.randomUUID(), created_at: new Date().toISOString(),
+        question: '¿Cuál es el plazo?', status: 'complete' as const, answer }],
+    });
+    for (const version of ['f'.repeat(64), undefined]) {
+      await expect(restoreConversation(state, '/bases', documentId, view.signal, read(version))).rejects.toThrow('versión');
+      expect(state.exchanges).toHaveLength(0);
+      expect(state.hydrated.size).toBe(0);
+    }
+    await restoreConversation(state, '/bases', documentId, view.signal, read(state.versionId));
+    expect(state.exchanges).toHaveLength(1);
+    expect(state.draft).toBe('Borrador personal');
+  });
+
+  it('rechaza una respuesta de otro trabajo sin reenviar la pregunta ni borrar el siguiente borrador', async () => {
+    vi.useFakeTimers();
+    const state = session(); state.draft = 'Primera pregunta';
+    const post = vi.fn(async () => ({ id: crypto.randomUUID(), status: 'pending' as const }));
+    await submitQuestion(state, '/bases', documentId, post);
+    state.draft = 'Siguiente borrador';
+    const view = new AbortController();
+    const read = vi.fn(async () => ({id: crypto.randomUUID(), status: 'complete' as const, answer}));
+    watchQuestion({session: state, base: '/bases', signal: view.signal, visible: () => true, read});
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(state.exchanges[0].state).toBe('failed');
+    expect(state.exchanges[0].answer).toBeUndefined();
+    expect(state.draft).toBe('Siguiente borrador');
+    view.abort();
+  });
   it('no descarta un borrador al revisar más convocatorias que el historial en memoria', () => {
     const id = crypto.randomUUID();
     basesSession(id).draft = 'Borrador que debe conservarse';
