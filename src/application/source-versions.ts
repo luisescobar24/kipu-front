@@ -28,7 +28,11 @@ export function mountSourceVersions(root:HTMLElement,recordId:string,signal:Abor
       if(signal.aborted)return;
       const versions=data.versions||[],changes=data.changes||[],coverage=data.watch?.coverage||{};
       session.legacyVersionId=versions.find(v=>v.legacy)?.id;
-      if(!versions.length){host.innerHTML=`<p class="source-version-note">Seguimiento documental pendiente de la primera lectura. ${e(watchStatus(data.watch))}</p>`;return;}
+      if(!versions.length){
+        const warning=watchStatus(data.watch);
+        host.innerHTML=warning?`<p class="source-version-note">${e(warning)}</p>`:'';
+        return;
+      }
       const current=data.watch?.current_version_id||versions.find(v=>v.is_current)?.id;
       if(!session.versionId)session.versionId=current||versions[0]!.id;
       const selected=versions.find(v=>v.id===session.versionId);

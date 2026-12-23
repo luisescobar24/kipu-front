@@ -51,7 +51,7 @@ export async function loadFileInventory(recordId:string,versionId:string|undefin
     if(inventory.record_id!==recordId||versionId&&inventory.version_id&&inventory.version_id!==versionId)throw Error('El inventario corresponde a otra versión.');
     return {inventory,notice:''};
   }catch(error){
-    return {inventory:null,notice:error instanceof ApiError&&error.status===404?'':'No se pudo actualizar el inventario. Se conservan los archivos con lectura disponible.'};
+    return {inventory:null,notice:error instanceof ApiError&&error.status===404?'':'No se pudo actualizar el inventario de archivos.'};
   }
 }
 

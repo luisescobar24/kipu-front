@@ -150,6 +150,27 @@ test('avanzar desde el pie de una página larga muestra el inicio de la siguient
   await expect(page.locator('#bases-page-number')).toHaveValue('2');
 });
 
+test('sin primera lectura muestra un solo aviso y comprobar estado solo hace consultas', async ({page})=>{
+  const methods:string[]=[];
+  let checks=0;
+  await page.route('**/api/v1/records/test-record/bases**',route=>{
+    methods.push(route.request().method());
+    const path=new URL(route.request().url()).pathname;
+    const json=path.endsWith('/bases')?
+      {status:'pending',documents:[],chat_online:false,...(++checks>1?{processing:{status:'pending',worker_online:false}}:{})}:
+      {record_id:record.id,status:'pending',...(path.endsWith('/attachments')?{files:[]}:{versions:[]})};
+    return route.fulfill({json});
+  });
+  await page.goto('/#/convocatoria/test-record/documentos');
+  await expect(page.getByRole('heading',{name:'Bases pendientes de lectura'})).toBeVisible();
+  await expect(page.getByText(/Para saber si ya se publicaron/).filter({visible:true})).toHaveCount(1);
+  await expect(page.getByText(/Se muestran las lecturas conservadas|Seguimiento documental pendiente/)).toHaveCount(0);
+  await page.getByRole('button',{name:'Comprobar estado'}).click();
+  await expect(page.getByRole('heading',{name:'Lectura en espera'})).toBeVisible();
+  expect(checks).toBe(2);
+  expect([...new Set(methods)]).toEqual(['GET']);
+});
+
 test('recupera una lectura pendiente y explica la desconexión sin borrar lo consultado', async ({ page }) => {
   let ready = false, online = false;
   let processing = { status: 'pending', worker_online: true };
@@ -158,11 +179,11 @@ test('recupera una lectura pendiente y explica la desconexión sin borrar lo con
   await expect(page.getByRole('heading', { name: 'En cola de lectura', exact: true })).toBeVisible();
   for (const [status, worker_online, title] of [['running', true, 'Lectura en proceso'], ['retry', true, 'Lectura pendiente de reintento'], ['pending', false, 'Lectura en espera'], ['unavailable', true, 'No se pudo completar la lectura']] as const) {
     processing = { status, worker_online };
-    await page.getByRole('button', { name: 'Actualizar lectura', exact: true }).click();
+    await page.getByRole('button', { name: 'Comprobar estado', exact: true }).click();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
   ready = true;
-  await page.getByRole('button', { name: 'Actualizar lectura', exact: true }).click();
+  await page.getByRole('button', { name: 'Comprobar estado', exact: true }).click();
   await expect(page.getByText(answer.claims[0]!.quote, { exact: true })).toBeVisible();
   await section(page, 'asistente');
   await expect(page.getByRole('button', { name: 'Consultar las bases', exact: true })).toBeDisabled();

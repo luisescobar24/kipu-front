@@ -39,14 +39,14 @@ function heading(kind: keyof typeof headings) {
 }
 
 function processingNotice(state?: Processing | null): [string, string] {
-  if (state && ['pending', 'running', 'retry'].includes(state.status) && !state.worker_online) return ['Lectura en espera', 'El proceso local de lectura no registra actividad reciente. La tarea se conserva en cola.'];
+  if (state && ['pending', 'running', 'retry'].includes(state.status) && !state.worker_online) return ['Lectura en espera', 'El lector de Kipu no registra actividad reciente. La solicitud sigue en cola. Mientras tanto, consulta los originales en SEACE.'];
   switch (state?.status) {
     case 'pending': return ['En cola de lectura', 'Esta convocatoria está programada para descargar y leer sus bases administrativas. El texto y el resumen aparecerán al finalizar el procesamiento.'];
     case 'running': return ['Lectura en proceso', 'Se están descargando o leyendo las bases administrativas de esta convocatoria. Puedes actualizar esta sección para comprobar el avance.'];
     case 'retry': return ['Lectura pendiente de reintento', 'Hubo un inconveniente al descargar o leer las bases. La tarea está programada para volver a intentarse.'];
     case 'review': case 'complete': return ['Lectura por revisar', 'El procesamiento terminó sin una lectura publicable en esta sección. Requiere revisión; puedes consultar los documentos en SEACE.'];
     case 'unavailable': return ['No se pudo completar la lectura', 'Los intentos automáticos no pudieron recuperar una lectura de estas bases. Consulta los documentos originales en SEACE.'];
-    default: return ['Lectura de bases no disponible', 'Todavía no hay una lectura de las bases para esta convocatoria. Puedes consultar los documentos en SEACE o actualizar esta sección más tarde.'];
+    default: return ['Bases pendientes de lectura', 'Kipu aún no tiene el texto de las bases. Para saber si ya se publicaron, usa «Consultar en SEACE» y busca el código de la convocatoria.'];
   }
 }
 
@@ -67,7 +67,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
   const setBody = (kind: keyof typeof headings, html: string) => { panes[kind].querySelector<HTMLElement>('[data-bases-body]')!.innerHTML = html; };
   const empty = (message: string, title = 'Lectura de bases no disponible') => {
     for (const kind of ['summary', 'reader', 'chat'] as const) {
-      setBody(kind, `<div class="bases-empty"><h3>${e(title)}</h3><p>${e(message)}</p><button class="button outline" type="button" data-bases-refresh>Actualizar lectura ${icon('refresh')}</button></div>`);
+      setBody(kind, `<div class="bases-empty"><h3>${e(title)}</h3><p>${e(message)}</p><button class="button outline" type="button" data-bases-refresh>Comprobar estado ${icon('refresh')}</button></div>`);
       panes[kind].querySelector<HTMLButtonElement>('[data-bases-refresh]')!.onclick = () => void mountBases(recordId, panes, externalSignal);
     }
   };
@@ -85,7 +85,9 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     const documents=fileReadings(overview.documents,files.inventory);
     if (!documents.length) {
       const [title,message]=processingNotice(overview.processing);empty(message,title);
-      panes.reader.querySelector('[data-bases-body]')!.insertAdjacentHTML('afterbegin',renderFileInventory(files.inventory,files.notice));
+      if(files.inventory?.files?.length || files.inventory?.inventory_complete || files.notice){
+        panes.reader.querySelector('[data-bases-body]')!.insertAdjacentHTML('afterbegin',renderFileInventory(files.inventory,files.notice));
+      }
       return;
     }
     const sourceNames:Record<string,string>={documents:'Documentos del procedimiento',clarifications:'Consultas y respuestas',supervision_letters:'Oficios de supervisión',supervision_actions:'Acciones de supervisión',supervision_notifications:'Notificaciones de supervisión',general_actions:'Acciones generales',committee:'Comité y encargado'};
