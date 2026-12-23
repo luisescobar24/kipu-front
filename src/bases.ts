@@ -1,7 +1,7 @@
 import { API_BASE, api } from './api';
 import { basesSession, versionQuery, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
 import type { ApiContract, Citation as ContractCitation } from './generated/api-contract';
-import { escapeHtml as e, safeSource } from './format';
+import { dateTime, escapeHtml as e, safeSource } from './format';
 import { icon } from './ui/icons';
 import { bidBrief } from './application/bid-brief';
 import { fileReadings,readingLabel,readingLength,loadFileInventory,renderFileInventory } from './application/source-files';
@@ -43,7 +43,15 @@ function processingNotice(state?: Processing | null): [string, string] {
   switch (state?.status) {
     case 'pending': return ['En cola de lectura', 'Esta convocatoria está programada para descargar y leer sus bases administrativas. El texto y el resumen aparecerán al finalizar el procesamiento.'];
     case 'running': return ['Lectura en proceso', 'Se están descargando o leyendo las bases administrativas de esta convocatoria. Puedes actualizar esta sección para comprobar el avance.'];
-    case 'retry': return ['Lectura pendiente de reintento', 'Hubo un inconveniente al descargar o leer las bases. La tarea está programada para volver a intentarse.'];
+    case 'retry': {
+      const waiting = state.attempts === 0;
+      const message = waiting ? 'Las bases siguen en cola para su primera lectura.' : 'La última lectura quedó pendiente.';
+      const next = state.next_attempt_at;
+      const schedule = next && Date.parse(next) > Date.now()
+        ? `Kipu podrá volver a intentarlo a partir del ${dateTime(next)} (hora de Lima).`
+        : 'Kipu volverá a intentarlo cuando llegue su turno.';
+      return [waiting ? 'En cola de lectura' : 'Lectura pendiente de reintento', `${message} ${schedule}`];
+    }
     case 'review': case 'complete': return ['Lectura por revisar', 'El procesamiento terminó sin una lectura publicable en esta sección. Requiere revisión; puedes consultar los documentos en SEACE.'];
     case 'unavailable': return ['No se pudo completar la lectura', 'Los intentos automáticos no pudieron recuperar una lectura de estas bases. Consulta los documentos originales en SEACE.'];
     default: return ['Bases pendientes de lectura', 'Kipu aún no tiene el texto de las bases. Para saber si ya se publicaron, usa «Consultar en SEACE» y busca el código de la convocatoria.'];
@@ -94,7 +102,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     const documentLabel=(d:BasesDocument)=>`${readingLabel(d,files.inventory)} · ${readingLength(d)}`;
     const selectMarkup = (kind: string) => `<label class="bases-label" for="bases-document-${kind}">Documento consultado<select id="bases-document-${kind}" data-bases-select>${documents.map(d => `<option value="${e(d.id)}" title="${e(d.name)}">${e(documentLabel(d))}</option>`).join('')}</select></label>`;
     const coverage = (d: BasesDocument) => `${readingLength(d)}${d.kind==='docx'?' sin paginación física':''}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
-    setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts open><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
+    setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
     setBody('reader', `${renderFileInventory(files.inventory,files.notice)}<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div>${readingSearchMarkup}<form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
     setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" aria-describedby="bases-chat-privacy" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p id="bases-chat-privacy" class="quiet">Al consultar, tu pregunta y fragmentos públicos de las bases se envían a Claude. Evita datos confidenciales.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
     const query = <T extends HTMLElement>(kind: keyof typeof headings, selector: string) => panes[kind].querySelector<T>(selector)!;
@@ -277,9 +285,14 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       session.draft = input.value;
       await submitQuestion(session, base, chatDocument.id);
     };
+    const extracts = query<HTMLDetailsElement>('summary', '[data-bases-extracts]');
+    let userToggledExtracts = false;
+    extracts.querySelector('summary')!.addEventListener('click', () => { userToggledExtracts = true; }, { signal });
     briefController = bidBrief(query<HTMLElement>('summary', '[data-bid-brief]'), recordId, signal,
       openCitation,
-      structured => { query<HTMLDetailsElement>('summary', '[data-bases-extracts]').open = !structured; });
+      structured => {
+        if (!userToggledExtracts && !extracts.contains(document.activeElement)) extracts.open = !structured;
+      });
     renderSummary(); renderChat(); readerControls(); restore();
     if (!panes.reader.closest('[hidden]')) void showPage(readerDocument.id, currentPage);
   } catch (error) { if (!signal.aborted) empty(error instanceof Error ? error.message : 'No se pudo consultar la lectura de las bases. Intenta nuevamente.'); }

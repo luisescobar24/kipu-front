@@ -171,6 +171,22 @@ test('sin primera lectura muestra un solo aviso y comprobar estado solo hace con
   expect([...new Set(methods)]).toEqual(['GET']);
 });
 
+test('distingue la espera de la primera lectura de un intento fallido y respeta la hora de Lima',async({page})=>{
+  let processing={status:'retry',attempts:0,worker_online:true,next_attempt_at:'2099-05-12T02:30:00Z'};
+  await page.route('**/api/v1/records/test-record/bases',route=>route.fulfill({json:{
+    status:'pending',documents:[],chat_online:false,processing
+  }}));
+  await page.goto('/#/convocatoria/test-record/documentos');
+  const notice=page.locator('.bases-reader .bases-empty');
+  await expect(notice).toContainText('En cola de lectura');
+  await expect(notice).toContainText(/11.*2099.*9:30.*hora de Lima/);
+  processing={...processing,attempts:1,next_attempt_at:'2020-01-01T00:00:00Z'};
+  await notice.getByRole('button',{name:'Comprobar estado'}).click();
+  await expect(notice).toContainText('Lectura pendiente de reintento');
+  await expect(notice).toContainText('cuando llegue su turno');
+  await expect(notice).not.toContainText('2020');
+});
+
 test('recupera una lectura pendiente y explica la desconexión sin borrar lo consultado', async ({ page }) => {
   let ready = false, online = false;
   let processing = { status: 'pending', worker_online: true };

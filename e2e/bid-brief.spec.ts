@@ -25,6 +25,31 @@ async function fixtures(page: Page, report: (document: string) => ReturnType<typ
   });
 }
 
+test('un resumen tardío respeta el foco y la cita que el usuario ya abrió',async({page})=>{
+  await fixtures(page,doc=>bidReport(record.id,doc));
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/bases/brief?*',async route=>{
+    await gate;
+    await route.fulfill({json:bidReport(record.id,documentId)});
+  });
+  await page.goto('/#/convocatoria/bid-record/resumen');
+  const extracts=page.locator('[data-bases-extracts]');
+  const citation=extracts.getByRole('button',{name:/Ver página PDF 2/});
+  try{
+    await expect(page.locator('[data-bid-brief]')).toContainText('Leyendo condiciones');
+    await extracts.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(citation).toBeVisible();
+    await citation.focus();
+  }finally{release();}
+  await expect(page.getByRole('region',{name:'Resumen para preparar tu oferta',exact:true})).toBeVisible();
+  await expect(citation).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#bases-page-number')).toHaveValue('2');
+  await expect(page.locator('[data-bases-text]')).toContainText('ANEXO');
+});
+
 test('advierte importes distintos con sus fuentes sin elegir un monto ni crear trabajos',async({page},testInfo)=>{
   const writes:string[]=[];page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
   const literal='Experiencia del postor: S/ 20,000.00 (Noventa mil con 00/100 soles).';
