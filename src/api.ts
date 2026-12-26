@@ -33,6 +33,7 @@ async function responseFor(path: string, signal?: AbortSignal, body?: unknown, a
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
+      credentials: 'omit', redirect: 'error',
       method: body === undefined ? 'GET' : 'POST',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       headers: { Accept: accept, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
@@ -75,7 +76,7 @@ export function api<K extends keyof ApiContract>(kind: K, path: string, signal?:
 
 export async function listingRevision(signal: AbortSignal): Promise<string | null> {
   const response = await fetch(`${API_BASE}/api/v1/records`, {
-    method: 'HEAD', cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    credentials: 'omit', redirect: 'error', method: 'HEAD', cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
   });
   if ([404, 405, 501].includes(response.status)) return null;
   if (!response.ok) throw new ApiError('No pudimos comprobar las novedades.', response.status,

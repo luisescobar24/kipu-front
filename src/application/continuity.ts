@@ -24,6 +24,7 @@ export async function showContinuity(root: HTMLElement, signal: AbortSignal) {
   let markup: string;
   try {
     const result = await fetch(`${import.meta.env.BASE_URL}continuidad.json`, {
+      credentials: 'omit', redirect: 'error',
       signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]), cache: 'no-cache',
     });
     if (!result.ok) throw Error();

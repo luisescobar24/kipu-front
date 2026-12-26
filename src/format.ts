@@ -28,7 +28,7 @@ export function safeSource(value: string): string {
   const fallback = 'https://prod2.seace.gob.pe/seacebus-uiwd-pub/buscadorPublico/buscadorPublico.xhtml';
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && (url.hostname === 'seace.gob.pe' || url.hostname.endsWith('.seace.gob.pe') || url.hostname === 'contratacionesabiertas.oece.gob.pe') ? url.href : fallback;
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port && (url.hostname === 'seace.gob.pe' || url.hostname.endsWith('.seace.gob.pe') || url.hostname === 'contratacionesabiertas.oece.gob.pe') ? url.href : fallback;
   } catch { return fallback; }
 }
 export function resultUnit(total: number, unit: string): string {

@@ -1,5 +1,5 @@
 import { API_BASE, api } from './api';
-import { basesSession, versionQuery, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
+import { containsCredential, basesSession, versionQuery, pendingExchange, submitQuestion, watchQuestion, restoreConversation, startConversation } from './application/bases-session';
 import type { ApiContract, Citation as ContractCitation } from './generated/api-contract';
 import { dateTime, escapeHtml as e, safeSource } from './format';
 import { icon } from './ui/icons';
@@ -104,7 +104,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     const coverage = (d: BasesDocument) => `${readingLength(d)}${d.kind==='docx'?' sin paginación física':''}${d.unreadable.length ? ` · ${d.unreadable.length} por revisar` : ''}`;
     setBody('summary', `<div class="bases-document-context">${selectMarkup('summary')}<div class="bases-availability"><p class="quiet" data-bases-coverage></p><button type="button" class="text-button" data-bases-summary-refresh>Actualizar resumen ${icon('refresh')}</button></div></div><div data-bid-brief></div><details class="bases-previous-summary" data-bases-extracts><summary>Extractos del documento con citas</summary><div data-bases-summary></div></details>`);
     setBody('reader', `${renderFileInventory(files.inventory,files.notice)}<div class="bases-document-context">${selectMarkup('reader')}<p class="quiet" data-bases-coverage></p></div>${readingSearchMarkup}<form class="bases-page-controls" data-bases-page-form><label for="bases-page-number">Página o fragmento<input id="bases-page-number" type="number" min="1" step="1" value="1" required aria-describedby="bases-page-error" data-bases-number></label><button type="submit" class="button outline">Ver texto</button><a class="text-button" data-bases-original target="_blank" rel="noopener noreferrer" hidden>Abrir PDF original ${icon('external')}</a></form><p id="bases-page-error" class="field-error" role="alert" hidden></p><div class="bases-reader-toolbar"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Anterior</button><p data-bases-page-label role="status">Elige una página para comenzar.</p><button class="button outline" type="button" data-page-step="1">Siguiente ${icon('arrow')}</button></div><pre data-bases-text tabindex="0" aria-label="Texto de la página seleccionada">Elige una página o abre una referencia del resumen.</pre><div class="bases-reader-footer"><button class="button outline" type="button" data-page-step="-1">${icon('arrow')} Página anterior</button><button class="button outline" type="button" data-page-step="1">Página siguiente ${icon('arrow')}</button></div>`);
-    setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" aria-describedby="bases-chat-privacy" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p id="bases-chat-privacy" class="quiet">Al consultar, tu pregunta y fragmentos públicos de las bases se envían a Claude. Evita datos confidenciales.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
+    setBody('chat', `<div class="bases-document-context">${selectMarkup('chat')}<div class="bases-availability"><span data-bases-chat-status role="status"></span><button type="button" class="text-button" data-bases-availability>Actualizar disponibilidad</button></div></div><div class="bases-conversation" data-bases-messages role="log" aria-label="Conversación sobre las bases" aria-live="polite"></div><div class="bases-suggestions" data-bases-suggestions><h3>Empieza por una condición concreta</h3><p>Las respuestas incluyen referencias a las bases. Verifica las citas antes de decidir.</p><button type="button" class="button outline" data-question="¿Cuál es el plazo de entrega?">Plazo de entrega ${icon('arrow')}</button><button type="button" class="button outline" data-question="¿Qué experiencia debe acreditar el postor?">Experiencia del postor ${icon('arrow')}</button></div><form class="bases-question-form" data-bases-form><label class="bases-label" for="bases-question">Tu pregunta<textarea id="bases-question" aria-describedby="bases-chat-privacy" data-bases-question rows="4" maxlength="1200" required placeholder="¿Qué documentos debo presentar con la oferta?"></textarea></label><p id="bases-chat-privacy" class="quiet">Cuando Claude está activo, recibe tu pregunta y fragmentos públicos de las bases. Evita claves y datos confidenciales.</p><div class="bases-chat-actions"><button class="button primary" type="submit" data-bases-send>Consultar las bases ${icon('arrow')}</button><span data-bases-request-status role="status"></span></div></form>`);
     const query = <T extends HTMLElement>(kind: keyof typeof headings, selector: string) => panes[kind].querySelector<T>(selector)!;
     const findDocument = (id?: string) => documents.find(document => document.id === id) || documents[0]!;
     let summaryDocument = findDocument(session.summaryDocument), readerDocument = findDocument(session.readerDocument);
@@ -122,7 +122,14 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     query<HTMLSelectElement>('summary', '[data-bases-select]').value = summaryDocument.id;
     query<HTMLSelectElement>('reader', '[data-bases-select]').value = readerDocument.id;
     chatSelect.value = chatDocument.id; number.value = String(currentPage); input.value = session.draft;
-    input.oninput = () => { session.draft = input.value; };
+    const safeDraft = () => {
+      const blocked = containsCredential(input.value);
+      input.setCustomValidity(blocked ? 'Retira la credencial antes de enviar tu pregunta.' : '');
+      session.draft = blocked ? '' : input.value;
+      if (blocked) input.reportValidity();
+      return !blocked;
+    };
+    input.oninput = safeDraft;
     let briefController: ReturnType<typeof bidBrief> | null = null;
     const renderSummary = () => {
       query<HTMLElement>('summary', '[data-bases-coverage]').textContent = coverage(summaryDocument);
@@ -237,7 +244,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       const citation = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-bases-document]');
       if (citation)openCitation(citation.dataset.basesDocument!,Number(citation.dataset.basesPage));
     }, { signal });
-    panes.chat.querySelectorAll<HTMLButtonElement>('[data-question]').forEach(button => { button.onclick = () => { session.draft = input.value = button.dataset.question!; input.focus(); }; });
+    panes.chat.querySelectorAll<HTMLButtonElement>('[data-question]').forEach(button => { button.onclick = () => { session.draft = input.value = button.dataset.question!; safeDraft(); input.focus(); }; });
     query<HTMLButtonElement>('chat', '[data-bases-availability]').onclick = async event => {
       const button = event.currentTarget as HTMLButtonElement; button.disabled = true;
       try { const updated = await api('bases', base+versionQuery(session), signal); overview.chat_online = updated.chat_online; renderAvailability(); }
@@ -282,7 +289,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     for (const type of ['online', 'offline']) window.addEventListener(type, watching.wake, { signal });
     query<HTMLFormElement>('chat', '[data-bases-form]').onsubmit = async event => {
       event.preventDefault(); if (send.disabled) return;
-      session.draft = input.value;
+      if (!safeDraft()) return;
       await submitQuestion(session, base, chatDocument.id);
     };
     const extracts = query<HTMLDetailsElement>('summary', '[data-bases-extracts]');

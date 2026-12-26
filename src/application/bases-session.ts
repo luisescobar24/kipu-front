@@ -99,14 +99,19 @@ export function startConversation(session: BasesSession, documentId: string): bo
   try { localStorage.setItem(`kipu:conversation:v1:${session.recordId}:${context}`, id); } catch { /* Current tab remains usable. */ }
   notifySession(session); return true;
 }
+export function containsCredential(text: string): boolean {
+  return /(?:\bsk-(?:ant-|proj-)[\w-]{16,}|\bgh[pousr]_[\w-]{24,}|\b(?:postgres(?:ql)?|https?):\/\/[^\s/:@]+:[^\s/@]+@|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\bbearer\s+[a-z0-9._~-]{16,})/i.test(text);
+}
+
 export function questionHistory(session: BasesSession, documentId: string): string[] {
-  return session.exchanges.filter(entry => entry.documentId === documentId && entry.versionId===session.versionId && entry.state === 'complete').map(entry => entry.question).slice(-3);
+  return session.exchanges.filter(entry => entry.documentId === documentId && entry.versionId===session.versionId && entry.state === 'complete').map(entry => entry.question).filter(text => !containsCredential(text)).slice(-3);
 }
 
 /** The accepted job belongs to the tab's session, independently of its current view. */
 export async function submitQuestion(session: BasesSession, base: string, documentId: string,
   post = postQuestion): Promise<void> {
   if (pendingExchange(session) || !session.draft.trim()) return;
+  if (containsCredential(session.draft)) { session.draft = ''; notifySession(session); return; }
   const draft = session.draft;
   const key = crypto.randomUUID();
   const entry: Exchange = { key, jobId: key, documentId, versionId:session.versionId, question: draft.trim(), state: 'sending' };

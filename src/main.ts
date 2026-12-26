@@ -87,7 +87,10 @@ function renderSummary(summary: Summary) {
   el('#metrics').innerHTML = metrics.map(([label, value, hint], index) => `<article class="metric ${index === 0 ? 'featured' : ''}"><p>${label}</p><strong>${value}</strong><span>${hint}</span></article>`).join('');
   el('#chart-title').textContent = filters.dataset === 'historico' ? 'Procesos por año de convocatoria' : filters.dataset === 'all' ? 'Procesos por mes de publicación' : 'Publicaciones por mes';
   const max = Math.max(...summary.series.map(item => item.total), 1);
-  el('#chart').innerHTML = summary.series.length ? `<div class="bar-chart" role="img" aria-label="${e(summary.series.map(item => `${item.label || 'Sin fecha'}: ${item.total}`).join('; '))}">${summary.series.map(item => `<div class="bar-column" title="${e(item.label || 'Sin fecha')}: ${number(item.total)}"><span class="bar-value">${number(item.total)}</span><div class="bar-track"><div class="bar" style="height:${Math.max(item.total / max * 100, 3)}%"></div></div><span class="bar-label">${e(item.label || 'S/f')}</span></div>`).join('')}</div>` : '<p class="quiet">Sin datos para representar.</p>';
+  el('#chart').innerHTML = summary.series.length ? `<div class="bar-chart" role="img" aria-label="${e(summary.series.map(item => `${item.label || 'Sin fecha'}: ${item.total}`).join('; '))}">${summary.series.map(item => `<div class="bar-column" title="${e(item.label || 'Sin fecha')}: ${number(item.total)}"><span class="bar-value">${number(item.total)}</span><div class="bar-track"><div class="bar"></div></div><span class="bar-label">${e(item.label || 'S/f')}</span></div>`).join('')}</div>` : '<p class="quiet">Sin datos para representar.</p>';
+  el('#chart').querySelectorAll<HTMLElement>('.bar').forEach((bar, index) => {
+    bar.style.height = Math.max(summary.series[index].total / max * 100, 3) + '%';
+  });
   el('#top-entities').innerHTML = summary.top_entities.length ? summary.top_entities.map((item, index) => `<li><span class="entity-rank">0${index + 1}</span><span>${e(item.entity)}</span><strong>${number(item.total)}</strong></li>`).join('') : '<li class="quiet">Sin entidades en esta selección.</li>';
 }
 function renderPage(page: Page) {

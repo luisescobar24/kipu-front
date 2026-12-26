@@ -19,7 +19,7 @@ function project(row) {
 
 async function read(url, previous) {
   try {
-    const response = await fetch(url, {signal: AbortSignal.timeout(previous ? 12000 : 90000)});
+    const response = await fetch(url, {redirect:'error',signal: AbortSignal.timeout(previous ? 12000 : 90000)});
     if (!response.ok) return null;
     const page = await response.json();
     if (!Array.isArray(page.items) || !page.items.length || page.items.length > 20 ||
@@ -32,8 +32,11 @@ async function read(url, previous) {
   } catch { return null; }
 }
 
-const api = new URL(process.env.API_URL);
-if (api.protocol !== 'https:' || api.username || api.password) throw Error('Invalid public API');
+let api;
+try {
+  api = new URL(process.env.API_URL);
+  if (api.protocol !== 'https:' || ![api.origin, api.origin + '/'].includes(process.env.API_URL)) throw Error();
+} catch { throw Error('Invalid public API origin'); }
 const [current, previous] = await Promise.all([
   read(new URL('/api/v1/records?dataset=all&medical=match&sort=newest&page=1&page_size=20', api), false),
   read('https://luisescobar24.github.io/kipu-front/continuidad.json', true),
