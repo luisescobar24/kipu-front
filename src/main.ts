@@ -26,7 +26,7 @@ import { commercialWorkspace } from './application/commercial-workspace';
 import { renderCommercial, renderOperations } from './views/dashboards';
 import { API_BASE, api, ApiError, configurationError, downloadCsv, listingRevision } from './api';
 import { showContinuity } from './application/continuity';
-import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, validateDates } from './format';
+import { DEFAULT_FILTERS, dateTime, escapeHtml as e, number, queryParams, readSaved, resultUnit, validateDates } from './format';
 import type { CollectorStatus, Filters, Metadata, Page, Procurement, Summary } from './types';
 
 let filters: Filters = { ...DEFAULT_FILTERS };
@@ -80,7 +80,7 @@ el<HTMLDialogElement>('#dialog').addEventListener('click', event => { if (event.
 
 function renderSummary(summary: Summary) {
   const metrics = [
-    ['Resultados en la selección', number(summary.total), summary.unit],
+    ['Resultados en la selección', number(summary.total), resultUnit(summary.total, summary.unit)],
     ['Entidades convocantes', number(summary.entities), 'en los resultados filtrados'],
     ['Con coincidencia médica', number(summary.medical), `${number(summary.review)} con términos por revisar`],
   ];
@@ -99,7 +99,7 @@ function renderPage(page: Page) {
   const openedRows=new Set(Array.from(rows.querySelectorAll<HTMLDetailsElement>('[data-row-options][open]')).map(menu=>menu.dataset.rowOptions));
   const focusedMenu=(document.activeElement as HTMLElement)?.closest<HTMLDetailsElement>('[data-row-options]')?.dataset.rowOptions;
   currentPage = page;
-  el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q.trim() || 'Solo coincidencias médicas'}`;
+  el('#results-count').textContent = `${number(page.total)} ${resultUnit(page.total, page.unit)} · ${filters.q.trim() || 'Solo coincidencias médicas'}`;
   rows.innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
   rows.querySelectorAll<HTMLDetailsElement>('[data-row-options]').forEach(menu=>{
     menu.open=openedRows.has(menu.dataset.rowOptions);

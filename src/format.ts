@@ -31,6 +31,14 @@ export function safeSource(value: string): string {
     return url.protocol === 'https:' && (url.hostname === 'seace.gob.pe' || url.hostname.endsWith('.seace.gob.pe') || url.hostname === 'contratacionesabiertas.oece.gob.pe') ? url.href : fallback;
   } catch { return fallback; }
 }
+export function resultUnit(total: number, unit: string): string {
+  if (total !== 1) return unit;
+  if (unit === 'procesos') return 'proceso';
+  if (unit === 'publicaciones') return 'publicación';
+  if (unit === 'procesos consolidados') return 'proceso consolidado';
+  return unit;
+}
+
 export function queryParams(filters: Filters): URLSearchParams {
   const raw = filters.q.trim();
   const quoted = /^(?:"(.+)"|“(.+)”|«(.+)»)$/.exec(raw);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_FILTERS, dateTime, escapeHtml, money, queryParams, readSaved, safeSource, validateDates } from '../src/format';
+import { DEFAULT_FILTERS, dateTime, escapeHtml, money, queryParams, readSaved, resultUnit, safeSource, validateDates } from '../src/format';
 
 describe('datos de contratación', () => {
   it('conserva una fecha civil sin inventar una hora ni restarle un día', () => {
@@ -33,6 +33,11 @@ describe('datos de contratación', () => {
     const params = queryParams({ ...DEFAULT_FILTERS, q });
     expect(params.get('q')).toBe('equipo de venoclisis');
     expect(params.has('q_mode')).toBe(false);
+  });
+  it.each([['procesos', 'proceso'], ['publicaciones', 'publicación'], ['procesos consolidados', 'proceso consolidado']])('distingue una coincidencia en %s', (plural, singular) => {
+    expect(resultUnit(1, plural)).toBe(singular);
+    expect(resultUnit(0, plural)).toBe(plural);
+    expect(resultUnit(2, plural)).toBe(plural);
   });
   it('codifica frases y omite filtros vacíos', () => {
     const params = queryParams({ ...DEFAULT_FILTERS, q: 'equipo & médico' });
