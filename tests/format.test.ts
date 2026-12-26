@@ -19,6 +19,21 @@ describe('datos de contratación', () => {
     expect(safeSource('javascript:alert(1)')).toContain('prod2.seace.gob.pe');
     expect(safeSource('https://seace.gob.pe.evil.example')).toContain('prod2.seace.gob.pe');
   });
+  it('combina términos en una misma fila sin alterar la búsqueda guardada', () => {
+    const search = { ...DEFAULT_FILTERS, q: '  venoclisis INEN ', entity: 'Neoplásicas' };
+    const params = queryParams(search);
+    expect(params.get('q')).toBe('venoclisis INEN');
+    expect(params.get('q_mode')).toBe('terms');
+    expect(params.get('entity')).toBe('Neoplásicas');
+    expect(params.get('medical')).toBe('match');
+    expect(search.q).toBe('  venoclisis INEN ');
+    expect(queryParams({ ...DEFAULT_FILTERS, q: 'LP-ABR-38-2026-INEN-1' }).has('q_mode')).toBe(false);
+  });
+  it.each(['"equipo de venoclisis"', '“equipo de venoclisis”', '«equipo de venoclisis»'])('conserva la frase exacta %s', q => {
+    const params = queryParams({ ...DEFAULT_FILTERS, q });
+    expect(params.get('q')).toBe('equipo de venoclisis');
+    expect(params.has('q_mode')).toBe(false);
+  });
   it('codifica frases y omite filtros vacíos', () => {
     const params = queryParams({ ...DEFAULT_FILTERS, q: 'equipo & médico' });
     expect(params.get('q')).toBe('equipo & médico');

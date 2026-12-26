@@ -99,7 +99,7 @@ function renderPage(page: Page) {
   const openedRows=new Set(Array.from(rows.querySelectorAll<HTMLDetailsElement>('[data-row-options][open]')).map(menu=>menu.dataset.rowOptions));
   const focusedMenu=(document.activeElement as HTMLElement)?.closest<HTMLDetailsElement>('[data-row-options]')?.dataset.rowOptions;
   currentPage = page;
-  el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q ? `“${filters.q}”` : 'Solo coincidencias médicas'}`;
+  el('#results-count').textContent = `${number(page.total)} ${page.unit} · ${filters.q.trim() || 'Solo coincidencias médicas'}`;
   rows.innerHTML = page.items.map(record => renderOpportunityRow(record,page.antecedents?.[record.id])).join('');
   rows.querySelectorAll<HTMLDetailsElement>('[data-row-options]').forEach(menu=>{
     menu.open=openedRows.has(menu.dataset.rowOptions);
@@ -413,7 +413,7 @@ el('#alerts-info').onclick = alertsInfo;
 el('#help-open').onclick = () => {
   showDialog(`<h2 id="dialog-title">Cómo usar Kipu</h2>
     <ol class="steps">
-      <li><strong>Encuentra una convocatoria médica</strong><span>Busca un producto, una entidad o un código. El listado reúne publicaciones de SEACE e históricos. Guarda tus filtros en Mis búsquedas.</span></li>
+      <li><strong>Encuentra una convocatoria médica</strong><span>Combina producto, entidad o código en cualquier orden. Prueba con <strong>jeringas EsSalud</strong>. Usa comillas para buscar una frase exacta, como “equipo de venoclisis”.</span></li>
       <li><strong>Decide si te conviene postular</strong><span>En Resumen, revisa el cierre de ofertas, los requisitos y los factores que dan puntos. Confirma el cronograma en SEACE.</span></li>
       <li><strong>Comprueba las fuentes</strong><span>En Bases y chat, elige la versión y el documento. Puedes abrir las páginas citadas y consultar los adjuntos disponibles.</span></li>
       <li><strong>Revisa tus archivos</strong><span>Mi oferta compara los documentos en este navegador. Comprueba personalmente las alertas antes de presentar la oferta.</span></li>

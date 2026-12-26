@@ -270,6 +270,30 @@ test('dirige el foco al título de resultados si la convocatoria desaparece al a
   await expect(page.locator('#results-title')).toBeFocused();
 });
 
+test('combina producto y entidad y conserva la frase exacta en listado y resumen', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#loading')).toBeHidden();
+  const search = page.getByLabel('Producto o palabra clave');
+  for (const [typed, expected, mode] of [
+    ['venoclisis INEN', 'venoclisis INEN', 'terms'],
+    ['“equipo de venoclisis”', 'equipo de venoclisis', null],
+  ] as const) {
+    await search.fill(typed);
+    const requests = ['records', 'summary'].map(path => page.waitForRequest(request => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/v1/' + path && url.searchParams.get('q') === expected;
+    }));
+    await search.press('Enter');
+    for (const request of await Promise.all(requests)) {
+      const params = new URL(request.url()).searchParams;
+      expect(params.get('q_mode')).toBe(mode);
+      expect(params.get('medical')).toBe('match');
+    }
+    await expect(page.locator('#results-count')).toContainText(typed);
+    await expect(search).toHaveValue(typed);
+  }
+});
+
 test('actualizar resultados no toma el foco de los filtros', async ({ page }) => {
   await page.clock.install();
   let reads = 0;

@@ -32,7 +32,14 @@ export function safeSource(value: string): string {
   } catch { return fallback; }
 }
 export function queryParams(filters: Filters): URLSearchParams {
-  return new URLSearchParams(Object.entries({ ...filters, medical: 'match' }).filter(([, value]) => value !== '').map(([key, value]) => [key, String(value)]));
+  const raw = filters.q.trim();
+  const quoted = /^(?:"(.+)"|“(.+)”|«(.+)»)$/.exec(raw);
+  const phrase = quoted?.slice(1).find(Boolean)?.trim();
+  const q = phrase || raw;
+  const params = new URLSearchParams(Object.entries({ ...filters, q, medical: 'match' }).filter(([, value]) => value !== '').map(([key, value]) => [key, String(value)]));
+  params.delete('q_mode');
+  if (!phrase && /\S\s+\S/.test(q)) params.set('q_mode', 'terms');
+  return params;
 }
 export function validateDates(filters: Filters): string | null {
   return filters.date_from && filters.date_to && filters.date_from > filters.date_to ? 'La fecha inicial debe ser anterior o igual a la final.' : null;
