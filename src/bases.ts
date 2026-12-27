@@ -158,7 +158,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
       query<HTMLElement>('reader', '[data-bases-coverage]').textContent = coverage(readerDocument);
       panes.reader.querySelectorAll<HTMLButtonElement>('[data-page-step]').forEach(button => { button.disabled = busy || (Number(button.dataset.pageStep) < 0 ? currentPage <= 1 : currentPage >= readerDocument.page_count); });
       const original = query<HTMLAnchorElement>('reader', '[data-bases-original]'); original.hidden = !readerDocument.original_available;
-      original.href = `${API_BASE}${base}/${readerDocument.id}/original.pdf#page=${currentPage}`;
+      original.href = `${API_BASE}${base}/${readerDocument.id}/original.pdf${versionQuery(session)}#page=${currentPage}`;
     };
     const resetSearch = readingSearch(query('reader', '.reading-search'), base, session.versionId,
       () => readerDocument, (id, page) => void showPage(id, page, true), signal);
