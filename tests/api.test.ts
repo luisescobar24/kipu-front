@@ -8,6 +8,49 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
 describe('contrato y recuperación del cliente HTTP', () => {
+  it('mantiene las referencias del chat fuera de las direcciones de red y de peticiones públicas', async () => {
+    const fetch = vi.fn().mockImplementation(() => Promise.resolve(Response.json({ detail: 'No disponible' }, { status: 401 })));
+    vi.stubGlobal('fetch', fetch);
+    const { basesSession, restoreConversation, watchQuestion } = await import('../src/application/bases-session');
+    const { api } = await import('../src/api');
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    const state = basesSession('record');
+    const base = '/api/v1/records/record/bases';
+    const { signal } = new AbortController();
+    const doc = 'a'.repeat(64);
+    state.versionId = 'b'.repeat(64);
+    await expect(restoreConversation(state, base, doc, signal)).rejects.toMatchObject({ status: 401 });
+    const conversation = state.conversations[doc + ':' + state.versionId];
+    const job = crypto.randomUUID();
+    state.exchanges.push({ jobId: job, key: job, state: 'pending', question: 'Prueba', documentId: doc });
+    vi.useFakeTimers();
+    const view = new AbortController();
+    watchQuestion({ session: state, base, signal: view.signal, visible: () => true });
+    await vi.advanceTimersByTimeAsync(1);
+    view.abort();
+    await expect(api('page', '/page')).rejects.toMatchObject({ status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    const [historyRead, answerRead, other] = fetch.mock.calls;
+    expect(historyRead[0]).toBe('https://api.example.test' + base + '/conversations/current?document_id=' + doc + '&version_id=' + state.versionId);
+    expect(answerRead[0]).toBe('https://api.example.test' + base + '/chat/result');
+    for (const [index, ref] of [conversation, job].entries()) {
+      const [url, init] = fetch.mock.calls[index];
+      expect(url).not.toContain(ref);
+      expect(init).toMatchObject({ method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error' });
+      expect(new Headers(init.headers).get('authorization')).toBe('Bearer ' + ref);
+    }
+    expect(new Headers(other[1].headers).has('authorization')).toBe(false);
+  });
+  it('no envía referencias mal formadas ni las reintenta en la URL', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const { readChat } = await import('../src/api');
+    await expect(readChat('answer', '/api/v1/records/record/bases/chat/result', 'invalid-value',
+      new AbortController().signal)).rejects.toMatchObject({ kind: 'contract' });
+    await expect(readChat('answer', '/api/v1/records/record/bases/brief', crypto.randomUUID(),
+      new AbortController().signal)).rejects.toMatchObject({ kind: 'contract' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it('rechaza un JSON exitoso con una estructura incompatible', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ text: 42 })));
     const { api } = await import('../src/api');

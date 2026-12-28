@@ -1,4 +1,4 @@
-import { api, ApiError, postQuestion } from '../api';
+import { ApiError, postQuestion, readChat, validChatReference } from '../api';
 import type { ApiContract } from '../contracts';
 
 type Answer = NonNullable<ApiContract['answer']['answer']>;
@@ -50,8 +50,6 @@ export function versionQuery(session: BasesSession,hasQuery=false):string {
   return session.versionId ? `${hasQuery ? '&' : '?'}version_id=${encodeURIComponent(session.versionId)}` : '';
 }
 function slot(session:BasesSession,documentId:string) { return session.versionId ? `${documentId}:${session.versionId}` : documentId; }
-const validConversationId = (value: unknown): value is string =>
-  typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
 
 // The reference permits a history read. Keep new references out of Web Storage
 // shared with other applications on the same Pages host. Never change the URL.
@@ -61,7 +59,7 @@ function currentReferences(): ChatRef[] {
     const entries: unknown = history.state?.kipuChatRefs;
     if (Array.isArray(entries)) return entries.slice(-40).filter((item): item is ChatRef =>
       Array.isArray(item) && item.length === 2 && typeof item[0] === 'string' &&
-      item[0].length <= 512 && validConversationId(item[1]));
+      item[0].length <= 512 && validChatReference(item[1]));
   } catch { /* The in-memory session also works without the History API. */ }
   return [];
 }
@@ -86,7 +84,7 @@ function previousReference(session: BasesSession, documentId: string) {
   try {
     for (const key of previousKeys(session, documentId)) {
       const id = localStorage.getItem(key);
-      if (validConversationId(id)) return id;
+      if (validChatReference(id)) return id;
     }
   } catch { /* Legacy storage is optional. */ }
 }
@@ -101,7 +99,7 @@ export function conversationIdentity(session: BasesSession, documentId: string):
 }
 
 export async function restoreConversation(session: BasesSession, base: string, documentId: string, signal: AbortSignal,
-  read = (id: string) => api('conversation', `${base}/conversations/${id}?document_id=${encodeURIComponent(documentId)}${versionQuery(session,true)}`, signal)) {
+  read = (id: string) => readChat('conversation', `${base}/conversations/current?document_id=${encodeURIComponent(documentId)}${versionQuery(session,true)}`, id, signal)) {
   const context=slot(session,documentId),versionId=session.versionId;
   if (signal.aborted) return;
   const id = conversationIdentity(session, documentId);
@@ -192,11 +190,12 @@ export function watchQuestion(options: WatchOptions): { wake: () => void } {
   const { session, signal } = options;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let request: AbortController | undefined;
+  let deniedJob: string | undefined;
   const clear = () => { clearTimeout(timer); timer = undefined; };
   const schedule = (delay = 3000) => {
     if (signal.aborted || !options.visible()) { clear(); request?.abort(); return; }
     const entry = pendingExchange(session);
-    if (!entry || entry.state === 'sending' || request || timer !== undefined) return;
+    if (!entry || entry.state === 'sending' || entry.jobId === deniedJob || request || timer !== undefined) return;
     timer = setTimeout(() => { timer = undefined; void read(); }, delay);
   };
   const read = async () => {
@@ -206,7 +205,7 @@ export function watchQuestion(options: WatchOptions): { wake: () => void } {
     let delay = 3000;
     try {
       const value = await (options.read ? options.read(entry.jobId, active.signal)
-        : api('answer', `${options.base}/chat/${entry.jobId}`, AbortSignal.any([signal, active.signal])));
+        : readChat('answer', `${options.base}/chat/result`, entry.jobId, AbortSignal.any([signal, active.signal])));
       if (signal.aborted || active.signal.aborted) return;
       if (value.id !== entry.jobId) {
         entry.state = 'failed';
@@ -226,6 +225,11 @@ export function watchQuestion(options: WatchOptions): { wake: () => void } {
       } else entry.state = value.status;
     } catch (error) {
       if (signal.aborted || active.signal.aborted) return;
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        deniedJob = entry.jobId;
+        entry.error = 'No se autorizó la lectura. Vuelve a abrir esta sección para intentarlo de nuevo. Tu pregunta no se ha reenviado.';
+        return;
+      }
       if (error instanceof ApiError && error.status === 404) {
         entry.missingReads = (entry.missingReads || 0) + 1;
         if (!entry.uncertain || entry.missingReads >= 3) {
@@ -243,7 +247,12 @@ export function watchQuestion(options: WatchOptions): { wake: () => void } {
   };
   const changed = () => schedule();
   session.listeners.add(changed);
-  const wake = () => { clear(); if (!options.visible()) request?.abort(); else schedule(0); };
+  const wake = () => {
+    clear();
+    if (!options.visible()) { request?.abort(); return; }
+    deniedJob = undefined;
+    schedule(0);
+  };
   signal.addEventListener('abort', () => { clear(); request?.abort(); session.listeners.delete(changed); }, { once: true });
   schedule(0);
   return { wake };

@@ -71,6 +71,29 @@ describe('sesión del asistente independiente de la vista', () => {
     expect(state.exchanges[0].state).toBe('complete'); expect(post).toHaveBeenCalledTimes(1);
     nextView.abort();
   });
+  it.each([401, 403])('pausa la lectura ante %i y permite reanudar sin otro envío', async status => {
+    vi.useFakeTimers();
+    const state = session(); state.draft = 'Pregunta original';
+    const post = vi.fn(async () => ({ id: crypto.randomUUID(), status: 'pending' as const }));
+    await submitQuestion(state, '/bases', documentId, post);
+    const job = pendingExchange(state)!.jobId;
+    state.draft = 'Borrador siguiente';
+    const view = new AbortController();
+    const read = vi.fn().mockRejectedValueOnce(new ApiError('Acceso denegado', status))
+      .mockResolvedValueOnce({ id: job, status: 'complete', answer });
+    const watcher = watchQuestion({ session: state, base: '/bases', signal: view.signal, visible: () => true, read });
+    await vi.advanceTimersByTimeAsync(120000);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(pendingExchange(state)?.error).toContain('No se autorizó');
+    watcher.wake();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(read.mock.calls.every(([id]) => id === job)).toBe(true);
+    expect(state.exchanges[0].state).toBe('complete');
+    expect(state.draft).toBe('Borrador siguiente');
+    expect(post).toHaveBeenCalledTimes(1);
+    view.abort();
+  });
   it('cancela una lectura al ocultar la vista y reanuda el mismo trabajo', async () => {
     vi.useFakeTimers();
     const state = session(); state.draft = 'Pregunta';

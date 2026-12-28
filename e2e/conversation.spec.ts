@@ -25,15 +25,17 @@ test('un marco no inicia Kipu ni consulta el historial', async ({ page }) => {
 test('conversa, recupera el historial tras recargar y comienza otro contexto sin repetir preguntas', async ({ page }) => {
   test.setTimeout(60000);
   const conversations = new Map<string, any[]>(); const posts: any[] = []; const answers = new Map<string, any>();
-  await page.route('**/api/v1/**', route => {
+  await page.route('**/api/v1/**', async route => {
     const request = route.request(); const url = new URL(request.url()); let json: unknown;
     if (url.pathname.endsWith('/metadata')) json = { dictionary: { version: 'test', categorias: [], nota: '' }, years: [2026], objects: ['Bien'], coverage: {}, notes: [] };
     else if (url.pathname.endsWith('/collector/status')) json = { worker_online: false, runtime: {}, objects: {}, interval_seconds: 60, mode: 'consulta_periodica', note: '' };
     else if (url.pathname.endsWith('/summary')) json = { total: 1, entities: 1, medical: 1, review: 0, first_publication: record.published_at, last_publication: record.published_at, amounts: [], top_entities: [], series: [], dataset: 'all', unit: 'procesos' };
     else if (url.pathname.endsWith('/records/chat-record')) json = record;
     else if (url.pathname.endsWith('/bases')) json = { status: 'available', chat_online: true, documents: [{ id: doc, name: 'Bases de prueba.pdf', kind: 'pdf', page_count: 2, unreadable: [], summary: null, summary_error: null, original_available: false }] };
-    else if (url.pathname.includes('/conversations/')) {
-      const id = url.pathname.split('/').at(-1)!;
+    else if (url.pathname.endsWith('/conversations/current')) {
+      const id = (await request.headerValue('authorization'))?.replace(/^Bearer /, '') || '';
+      expect(id).toMatch(/^[a-f0-9-]{36}$/);
+      expect(request.url().includes(id)).toBe(false);
       json = { id, record_id: record.id, document_id: doc, turns: conversations.get(id) || [] };
     } else if (url.pathname.endsWith('/chat') && request.method() === 'POST') {
       const body = request.postDataJSON(); posts.push(body);
@@ -42,7 +44,12 @@ test('conversa, recupera el historial tras recargar y comienza otro contexto sin
       const turn = { id: body.request_id, question: body.question, status: 'complete', answer, created_at: new Date().toISOString() };
       conversations.set(body.conversation_id, [...conversations.get(body.conversation_id) || [], turn]); answers.set(turn.id, turn);
       return route.fulfill({ status: 202, json: { id: turn.id, status: 'pending' } });
-    } else if (url.pathname.includes('/chat/')) json = answers.get(url.pathname.split('/').at(-1)!);
+    } else if (url.pathname.endsWith('/chat/result')) {
+      const id = (await request.headerValue('authorization'))?.replace(/^Bearer /, '') || '';
+      expect(answers.has(id)).toBe(true);
+      expect(request.url().includes(id)).toBe(false);
+      json = answers.get(id);
+    }
     else if (url.pathname.includes('/pages/')) json = { position: 2, kind: 'pdf', name: 'Bases de prueba.pdf', text: 'La entrega se realiza en veinte días calendario desde la orden de compra.' };
     else json = { items: [record], total: 1, page: 1, page_size: 20, unit: 'procesos' };
     return route.fulfill({ json });

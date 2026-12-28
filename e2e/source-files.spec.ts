@@ -7,7 +7,7 @@ const sourceText='ACTUACIÓN OBSERVADA EN SEACE. Texto público conservado con s
 
 import { openRecordView as section } from './record-navigation';
 async function fixtures(page:Page){
-  await page.route('**/api/v1/**',route=>{
+  await page.route('**/api/v1/**',async route=>{
     const url=new URL(route.request().url()),path=url.pathname,version=url.searchParams.get('version_id')||latest;
     let json:unknown;
     if(path.endsWith('/records/'+record.id))json=record;
@@ -31,7 +31,7 @@ async function fixtures(page:Page){
       json=report;
     }
     else if(path.includes('/pages/'))json={text:path.includes(portal)?sourceText:'Contenido del archivo '+(path.includes(word)?'Word':'PDF')+' en versión '+version,position:1};
-    else if(path.includes('/bases/conversations/'))json={id:path.split('/').at(-1),record_id:record.id,document_id:url.searchParams.get('document_id'),turns:[],version_id:version};
+    else if(path.endsWith('/bases/conversations/current'))json={id:(await route.request().headerValue('authorization'))?.slice(7),record_id:record.id,document_id:url.searchParams.get('document_id'),turns:[],version_id:version};
     else if(path.endsWith('/procedure'))json={record_id:record.id,status:'pending',resources:[],note:'Actividad de prueba.'};
     else if(path.endsWith('/metadata'))json={dictionary:{version:'test',categorias:[],nota:''},years:[2026],objects:['Bien'],coverage:{},notes:[]};
     else if(path.endsWith('/collector/status'))json={worker_online:false,runtime:{},objects:{},interval_seconds:60,mode:'consulta_periodica',note:''};

@@ -26,7 +26,10 @@ function retryAfter(value: string | null): number | null {
   return Number.isFinite(seconds) ? Math.min(86400, Math.max(0, Math.ceil(seconds))) : null;
 }
 
-async function responseFor(path: string, signal?: AbortSignal, body?: unknown, accept = 'application/json'): Promise<{ response: Response; timeout: AbortSignal }> {
+export const validChatReference = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+
+async function responseFor(path: string, signal?: AbortSignal, body?: unknown, accept = 'application/json', reference?: string): Promise<{ response: Response; timeout: AbortSignal }> {
   const error = configurationError();
   if (error) throw new ApiError(error, 0, 'configuration');
   const timeout = AbortSignal.timeout(body === undefined ? REQUEST_TIMEOUT_MS : 30000);
@@ -36,7 +39,9 @@ async function responseFor(path: string, signal?: AbortSignal, body?: unknown, a
       credentials: 'omit', redirect: 'error',
       method: body === undefined ? 'GET' : 'POST',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      headers: { Accept: accept, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      headers: { Accept: accept, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(reference ? { Authorization: 'Bearer ' + reference } : {}) },
+      ...(reference ? { cache: 'no-store' } : {}),
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
@@ -56,8 +61,8 @@ async function responseFor(path: string, signal?: AbortSignal, body?: unknown, a
   return { response, timeout };
 }
 
-async function requestJson<K extends keyof ApiContract>(kind: K, path: string, signal?: AbortSignal, body?: unknown): Promise<ApiContract[K]> {
-  const { response, timeout } = await responseFor(path, signal, body);
+async function requestJson<K extends keyof ApiContract>(kind: K, path: string, signal?: AbortSignal, body?: unknown, reference?: string): Promise<ApiContract[K]> {
+  const { response, timeout } = await responseFor(path, signal, body, undefined, reference);
   try {
     if (!/application\/(?:[\w.+-]+\+)?json\b/i.test(response.headers.get('Content-Type') || '')) throw new ContractError();
     const value: unknown = await response.json();
@@ -72,6 +77,18 @@ async function requestJson<K extends keyof ApiContract>(kind: K, path: string, s
 
 export function api<K extends keyof ApiContract>(kind: K, path: string, signal?: AbortSignal): Promise<ApiContract[K]> {
   return requestJson(kind, path, signal);
+}
+
+// These two references grant access to anonymous chat data. Never append them
+// to a URL, including when a proxy refuses or drops the Authorization header.
+export function readChat<K extends 'conversation' | 'answer'>(kind: K, path: string, reference: string, signal: AbortSignal): Promise<ApiContract[K]> {
+  const validPath = kind === 'answer'
+    ? /^\/api\/v1\/records\/[^/?#]+\/bases\/chat\/result$/
+    : /^\/api\/v1\/records\/[^/?#]+\/bases\/conversations\/current\?document_id=[a-f0-9]{64}(?:&version_id=[a-f0-9]{64})?$/;
+  if (!validPath.test(path) || !validChatReference(reference)) {
+    return Promise.reject(new ApiError('La referencia de consulta no es válida.', 0, 'contract'));
+  }
+  return requestJson(kind, path, signal, undefined, reference);
 }
 
 export async function listingRevision(signal: AbortSignal): Promise<string | null> {

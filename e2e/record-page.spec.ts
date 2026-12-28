@@ -243,8 +243,9 @@ test('retoma una aceptación demorada tras revisar otra convocatoria y conserva 
     const id = route.request().postDataJSON().request_id; posts.push(id); await gate;
     await route.fulfill({ status: 202, json: { id, status: 'pending' } });
   });
-  await page.route('**/api/v1/records/test-record/bases/chat/*', route => {
-    const id = new URL(route.request().url()).pathname.split('/').at(-1)!; reads.push(id);
+  await page.route('**/api/v1/records/test-record/bases/chat/result', async route => {
+    const id = (await route.request().headerValue('authorization'))?.slice(7) || '';
+    reads.push(id);
     return route.fulfill({ json: { id, status: 'complete', answer } });
   });
   await page.goto('/#/convocatoria/test-record/asistente');
