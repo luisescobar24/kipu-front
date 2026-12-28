@@ -4,6 +4,24 @@ const record = { id: 'chat-record', dataset: 'recientes', entity: 'HOSPITAL DE P
   published_at: '2026-12-10T10:00:00-05:00', object: 'Bien', amount: null, currency: 'PEN', medical_mask: 1, review_mask: 0, evidence: [], source_url: 'https://prod2.seace.gob.pe/', source_id: null, version: '3', first_seen: null };
 const doc = 'a'.repeat(64);
 
+test('un marco no inicia Kipu ni consulta el historial', async ({ page }) => {
+  const calls: string[] = [];
+  await page.route('**/api/v1/**', route => {
+    calls.push(route.request().method());
+    return route.fulfill({ status: 503, json: {} });
+  });
+  await page.route('**/frame-host', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<iframe title="marco" src="/#/convocatoria/chat-record/asistente"></iframe>',
+  }));
+  await page.goto('/frame-host');
+  const frame = page.frameLocator('iframe');
+  const link = frame.getByRole('link', { name: 'Abrir Kipu en otra pestaña' });
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(frame.locator('[data-bases-question]')).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
+
 test('conversa, recupera el historial tras recargar y comienza otro contexto sin repetir preguntas', async ({ page }) => {
   test.setTimeout(60000);
   const conversations = new Map<string, any[]>(); const posts: any[] = []; const answers = new Map<string, any>();
@@ -36,6 +54,8 @@ test('conversa, recupera el historial tras recargar y comienza otro contexto sin
   await firstAnswer;
   await expect(page.locator('[data-bases-messages]')).toContainText('El equipo se entrega en veinte días calendario.');
   const conversation = posts[0].conversation_id;
+  const stored = await page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage), location.href]);
+  for (const value of stored) expect(value.includes(conversation)).toBe(false);
   await page.reload();
   await expect(page.locator('[data-bases-messages]')).toContainText('¿Cuál es el plazo de entrega?');
   expect(posts).toHaveLength(1);

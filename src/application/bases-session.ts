@@ -50,26 +50,62 @@ export function versionQuery(session: BasesSession,hasQuery=false):string {
   return session.versionId ? `${hasQuery ? '&' : '?'}version_id=${encodeURIComponent(session.versionId)}` : '';
 }
 function slot(session:BasesSession,documentId:string) { return session.versionId ? `${documentId}:${session.versionId}` : documentId; }
-export function conversationIdentity(session: BasesSession, documentId: string): string {
-  const context=slot(session,documentId);
-  if (session.conversations[context]) return session.conversations[context]!;
-  const key = `kipu:conversation:v1:${session.recordId}:${context}`;
-  let id: string | null = null;
+const validConversationId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+
+// The reference permits a history read. Keep new references out of Web Storage
+// shared with other applications on the same Pages host. Never change the URL.
+type ChatRef = [string, string];
+function currentReferences(): ChatRef[] {
   try {
-    id = localStorage.getItem(key);
-    if(!id&&session.versionId===session.legacyVersionId)id=localStorage.getItem(`kipu:conversation:v1:${session.recordId}:${documentId}`);
-  } catch { /* The conversation remains usable in this tab. */ }
-  if (!id || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)) id = crypto.randomUUID();
+    const entries: unknown = history.state?.kipuChatRefs;
+    if (Array.isArray(entries)) return entries.slice(-40).filter((item): item is ChatRef =>
+      Array.isArray(item) && item.length === 2 && typeof item[0] === 'string' &&
+      item[0].length <= 512 && validConversationId(item[1]));
+  } catch { /* The in-memory session also works without the History API. */ }
+  return [];
+}
+function remember(session: BasesSession, context: string, id: string) {
   session.conversations[context] = id;
-  try { localStorage.setItem(key, id); } catch { /* No persistent browser storage. */ }
+  const key = JSON.stringify([session.recordId, context]);
+  try {
+    const refs = new Map(currentReferences());
+    if (refs.get(key) === id) return;
+    refs.delete(key);
+    refs.set(key, id);
+    history.replaceState({ ...history.state, kipuChatRefs: [...refs].slice(-40) }, '');
+  } catch { /* Keep the conversation in memory when history writes are unavailable. */ }
+}
+function previousKeys(session: BasesSession, documentId: string) {
+  const prefix = `kipu:conversation:v1:${session.recordId}:`;
+  const keys = [prefix + slot(session, documentId)];
+  if (session.versionId && session.versionId === session.legacyVersionId) keys.push(prefix + documentId);
+  return keys;
+}
+function previousReference(session: BasesSession, documentId: string) {
+  try {
+    for (const key of previousKeys(session, documentId)) {
+      const id = localStorage.getItem(key);
+      if (validConversationId(id)) return id;
+    }
+  } catch { /* Legacy storage is optional. */ }
+}
+export function conversationIdentity(session: BasesSession, documentId: string): string {
+  const context = slot(session, documentId);
+  const key = JSON.stringify([session.recordId, context]);
+  const current = Object.hasOwn(session.conversations, context) ? session.conversations[context] : undefined;
+  const id = current ?? new Map(currentReferences()).get(key)
+    ?? previousReference(session, documentId) ?? crypto.randomUUID();
+  remember(session, context, id);
   return id;
 }
 
 export async function restoreConversation(session: BasesSession, base: string, documentId: string, signal: AbortSignal,
   read = (id: string) => api('conversation', `${base}/conversations/${id}?document_id=${encodeURIComponent(documentId)}${versionQuery(session,true)}`, signal)) {
   const context=slot(session,documentId),versionId=session.versionId;
-  if (session.hydrated.has(context) || signal.aborted) return;
+  if (signal.aborted) return;
   const id = conversationIdentity(session, documentId);
+  if (session.hydrated.has(context)) return;
   const value = await read(id);
   if (signal.aborted || session.versionId!==versionId || session.conversations[context] !== id) return;
   if (value.id !== id || value.record_id !== session.recordId || value.document_id !== documentId) throw Error('La conversación no corresponde a estas bases.');
@@ -92,11 +128,20 @@ export function startConversation(session: BasesSession, documentId: string): bo
   if (pendingExchange(session)) return false;
   const id = crypto.randomUUID();
   const context=slot(session,documentId);
-  session.conversations[context] = id;
+  const previous = session.conversations[context];
+  remember(session, context, id);
   session.hydrated.add(context);
   session.exchanges = session.exchanges.filter(entry => entry.documentId !== documentId || entry.versionId!==session.versionId);
   session.draft = '';
-  try { localStorage.setItem(`kipu:conversation:v1:${session.recordId}:${context}`, id); } catch { /* Current tab remains usable. */ }
+  // Only an explicit reset may retire a matching, pre-migration reference.
+  // Do not remove a different conversation selected in another tab.
+  if (previous) {
+    try {
+      for (const key of previousKeys(session, documentId)) {
+        if (localStorage.getItem(key) === previous) localStorage.removeItem(key);
+      }
+    } catch { /* A storage failure must not resubmit a question. */ }
+  }
   notifySession(session); return true;
 }
 export function containsCredential(text: string): boolean {

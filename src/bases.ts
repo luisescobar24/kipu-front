@@ -225,7 +225,7 @@ export async function mountBases(recordId: string, panes: BasesPanes, externalSi
     const restore = () => {
       if (document.hidden || panes.chat.closest('[hidden]')) return;
       void restoreConversation(session, base, chatDocument.id, signal).then(() => {
-        if (!signal.aborted && !memoryNote.textContent) memoryNote.textContent = 'Puedes retomar esta conversación desde este navegador.';
+        if (!signal.aborted && !memoryNote.textContent) memoryNote.textContent = 'Puedes retomar la conversación al recargar esta pestaña.';
       }).catch(() => { if (!signal.aborted) memoryNote.textContent = 'No se pudo recuperar el historial. Puedes continuar la consulta y volver a intentarlo al abrir esta sección.'; });
     };
     document.addEventListener('kipu:visibility', restore, { signal });

@@ -12,7 +12,7 @@ Personas que investigan oportunidades de contratación pública de equipos, disp
 
 ## Product Purpose
 
-El asistente convierte la lectura de bases en una conversación con respuestas y citas comprobables. Retoma el contexto en el mismo navegador al recargar y permite comenzar otra conversación por documento. No certifica la oferta de la empresa ni completa datos no encontrados. Su disponibilidad depende del trabajador local.
+El asistente convierte la lectura de bases en una conversación con respuestas y citas comprobables. Retoma el contexto al recargar la misma pestaña y permite comenzar otra conversación por documento. No certifica la oferta de la empresa ni completa datos no encontrados. Su disponibilidad depende del trabajador local.
 
 El chat utiliza Claude Haiku 5.5 mediante n8n, por elección del usuario. Envía la pregunta, un contexto breve de preguntas anteriores y extractos públicos de la versión seleccionada; el formulario lo informa antes del envío. La clave permanece cifrada en n8n. Kipu rechaza citas no literales y cifras sin respaldo, omite afirmaciones fallidas y conserva una respuesta estructurada si no hay evidencia, disponibilidad o presupuesto. El cambio de modelo conserva el historial y el presupuesto ya consumido. Esta comprobación no certifica la interpretación. Los archivos de Revisar mi oferta permanecen en el navegador y no se envían a Claude.
 

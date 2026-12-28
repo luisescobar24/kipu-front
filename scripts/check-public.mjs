@@ -25,19 +25,36 @@ function snapshot(data) {
 
 export async function checkPublic(root, requireSnapshot = false) {
   const seen = new Set();
+  const application = /^assets\/main-[\w-]{8}\.(?:js|css)$/;
+  const chunks = [];
+  const entries = new Map();
+  let html = '';
   async function visit(dir) {
     for (const item of await readdir(join(root,dir), {withFileTypes:true})) {
       const name = dir + item.name;
       if (item.isDirectory() && name === 'assets') { await visit('assets/'); continue; }
-      if (!item.isFile() || !files.test(name)) fail();
+      if (!item.isFile() || (!files.test(name) && !application.test(name))) fail();
       const data = await readFile(join(root,name),'utf8');
       if (restricted.test(data)) fail();
+      if (name === 'index.html') html = data;
+      if (application.test(name)) chunks.push(name);
+      if (/^assets\/index-[\w-]+\.js$/.test(name)) entries.set(name, data);
       if (name === 'continuidad.json') snapshot(JSON.parse(data));
       seen.add(name);
     }
   }
   try { await visit(''); } catch { fail(); }
   if (!seen.has('index.html') || (requireSnapshot && !seen.has('continuidad.json'))) fail();
+  if (chunks.length || entries.size) {
+    // Only one JS/CSS pair from the compiled app, referenced by the actual bootstrap.
+    if (entries.size !== 1 || chunks.length !== 2 || !chunks.some(name => name.endsWith('.js')) ||
+        !chunks.some(name => name.endsWith('.css'))) fail();
+    const [[entry, source]] = entries;
+    if (!html.includes('src="./' + entry + '"')) fail();
+    const imports = new Set(Array.from(source.matchAll(/["'](?:\.\/|assets\/)(main-[\w-]{8}\.(?:css|js))["']/g),
+      match => 'assets/' + match[1]));
+    if (imports.size !== 2 || chunks.some(name => !imports.has(name))) fail();
+  }
   console.log('Archivos públicos revisados',seen.size);
 }
 
